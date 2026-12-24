@@ -1,7 +1,12 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import { createHmac } from "crypto";
 
 const SECRET = "test-webhook-secret";
+
+// No GitHub App registered: only WEBHOOK_SECRET can sign a delivery here.
+vi.mock("../db/index", () => ({
+  db: { query: { githubApps: { findMany: async () => [] } } },
+}));
 
 /**
  * WebhookService reads WEBHOOK_SECRET at module load, so the env has to be in

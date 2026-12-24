@@ -10,7 +10,6 @@ import { serverRouter } from "./server";
 import { sshKeyRouter } from "./ssh-key";
 import { statusRouter } from "./status";
 import { composeRouter } from "./compose";
-import { projectRouter } from "./project";
 import { metricsRouter } from "./metrics";
 import { templateRouter } from "./template";
 import { databaseRouter } from "./database";
@@ -20,7 +19,7 @@ import { gameServerRouter } from "./game-server";
 import { settingsRouter } from "./settings";
 import { apiTokenRouter } from "./api-token";
 import { notificationRouter } from "./notification";
-import { projectMemberRouter } from "./project-member";
+import { projectRouter, projectMemberRouter } from "../modules/projects/projects.module";
 
 export const appRouter = router({
   auth: authRouter,

@@ -18,11 +18,57 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`routers/`** — tRPC routers (auth, project, application, database, compose, template, server, user, audit, metrics, notification, dashboard, projectMember)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`, and the project-role rules)
+- **`shared/`** — What modules share: `DomainError`, the `Actor`, the `AuditLog` port and its adapter
+- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, application, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, webhook processing, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers: deploy, compose-deploy, backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
+
+### Modules (clean architecture)
+
+Modules follow <https://dev.to/kubabuilds/clean-architecture-in-nestjs-a-practical-guide-101p>,
+adapted to Fastify + tRPC. `modules/projects` is the reference:
+
+```
+modules/projects/
+  domain/          project.entity.ts, project.repository.ts (port), project-role.ts, …
+  application/
+    commands/      create-project.command.ts + create-project.handler.ts, …
+    queries/       get-project.query.ts + get-project.handler.ts, project.read-model.ts (port), …
+    testing/       in-memory ports for unit tests
+  infrastructure/
+    persistence/   drizzle-project.repository.ts, drizzle-project.read-model.ts, …
+    runtime/       Docker and queue adapters
+    trpc/          projects.router.ts, dto/*.dto.ts
+  projects.module.ts
+```
+
+Dependencies point inwards only: `infrastructure` → `application` → `domain`.
+The two inner layers import nothing but each other and their `shared/`
+counterparts — not even a type from `db/`, `lib/` or a package.
+`src/architecture.test.ts` fails otherwise.
+
+- **Domain** — entities hold the rules and change only through their methods;
+  `toState()` gives a plain copy. Ports are interfaces here.
+- **Commands** load an entity, call it, save it and audit. Project-level
+  authorization is the handler's job. They refuse with `DomainError`, which
+  `trpc.ts` translates into the `TRPCError` of the same code; a tRPC `ctx` is
+  structurally an `Actor`.
+- **Queries** skip entities and read a view through a read-model port, whose
+  adapter strips secrets.
+- **Repositories** map with private `toDomain` / `toOrm`. `save` writes only
+  the changed columns, so simultaneous edits do not undo each other.
+- **Routers** pick the procedure builder, validate the DTO and run one handler.
+- **`<name>.module.ts`** is the composition root, the only file that knows every
+  layer. It replaces Nest's DI container: handlers are plain classes, called
+  directly rather than through a command bus, which would lose tRPC's types.
+
+To move a router into a module, first write `<name>.contract.test.ts` against
+the *existing* router, through `appRouter` on `createTestDb()`
+(`test/test-db.ts`: an in-memory PostgreSQL built by the real migrations), and
+see it pass. Then move the code without editing that test.
 
 ### Authorization & RBAC (READ BEFORE TOUCHING ANY ROUTER)
 
@@ -40,7 +86,8 @@ procedure builder in `trpc.ts`:
   privilege field) from client input** (e.g. `auth.updateProfile` accepts `email` only).
 
 **2. Project role** (`project_members.role`, per-project) — enforced **inside the handler**
-via helpers in `lib/permissions.ts`:
+(or, in a module, inside the use case) via helpers in `lib/permissions.ts`, which
+re-exports them from `modules/projects`:
 - `getProjectRole(user, projectId)` / `getProjectRoleByAppId(user, appId)` /
   `getProjectRoleByDbId(user, dbId)` / `getProjectRoleByComposeId(user, stackId)` →
   returns the effective role or `null` (no access).

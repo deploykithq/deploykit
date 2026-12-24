@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { initTRPC, TRPCError } from "@trpc/server";
 
 import { db } from "./db/index";
+import { DomainError } from "./shared/domain/errors";
 import { isApiToken, resolveApiToken, tokenAllowsCall } from "./lib/api-tokens";
 
 import type { UserT } from "./db/schema/index";
@@ -60,7 +61,18 @@ const createContext = async (req: FastifyRequest): Promise<Context> => {
 const t = initTRPC.context<Context>().create();
 
 const router = t.router;
-const publicProcedure = t.procedure;
+
+/** Use cases throw transport-agnostic errors; clients see the tRPC ones. */
+const translateDomainErrors = t.middleware(async ({ next }) => {
+  const result = await next();
+  if (!result.ok && result.error.cause instanceof DomainError) {
+    const { code, message } = result.error.cause;
+    throw new TRPCError({ code, message, cause: result.error.cause });
+  }
+  return result;
+});
+
+const publicProcedure = t.procedure.use(translateDomainErrors);
 
 /**
  * A `read` API token may only call queries. Checked by every authenticated
@@ -129,9 +141,9 @@ const isOperatorOrAbove = t.middleware(({ ctx, type, next }) => {
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
-const adminProcedure = t.procedure.use(isAdmin);
-const operatorProcedure = t.procedure.use(isOperatorOrAbove);
-const protectedProcedure = t.procedure.use(isAuthenticated);
+const adminProcedure = publicProcedure.use(isAdmin);
+const operatorProcedure = publicProcedure.use(isOperatorOrAbove);
+const protectedProcedure = publicProcedure.use(isAuthenticated);
 /** Authenticated with a session, never an API token. */
 const sessionProcedure = protectedProcedure.use(isSession);
 /** Global admin with a session, never an API token. */

@@ -1,4 +1,6 @@
 import type { Context } from "../../trpc";
+import type { UserT } from "../../db/schema/index";
+import type { ApiTokenContextT } from "../api-tokens";
 
 import { auditLogs } from "../../db/schema/index";
 
@@ -9,7 +11,10 @@ import { LogActionOptsI } from "./audit.interfaces";
  * block the actual operation.
  */
 export const logAction = async (
-  ctx: Pick<Context, "db" | "user" | "ip"> & Partial<Pick<Context, "apiToken">>,
+  ctx: Pick<Context, "db" | "ip"> & {
+    user: Pick<UserT, "id" | "email"> | null;
+    apiToken?: Pick<ApiTokenContextT, "id" | "name"> | null;
+  },
   opts: LogActionOptsI,
 ): Promise<void> => {
   // An action taken with an API token records which one, so an agent's
