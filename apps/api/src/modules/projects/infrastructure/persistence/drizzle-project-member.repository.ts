@@ -5,8 +5,8 @@ import { ProjectMember } from "../../domain/project-member.entity";
 
 import type { DB } from "../../../../db/index";
 import type { NewProjectMemberT, ProjectMemberT } from "../../../../db/schema/index";
+import type { ProjectRole } from "../../../../shared/domain/project-role";
 import type { ProjectMemberRepository } from "../../domain/project-member.repository";
-import type { ProjectRole } from "../../domain/project-role";
 
 export class DrizzleProjectMemberRepository implements ProjectMemberRepository {
   /** Members that came from the database: `save` updates these, never inserts. */

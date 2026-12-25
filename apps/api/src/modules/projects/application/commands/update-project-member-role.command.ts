@@ -1,5 +1,5 @@
 import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectRole } from "../../domain/project-role";
+import type { ProjectRole } from "../../../../shared/domain/project-role";
 
 export class UpdateProjectMemberRoleCommand {
   constructor(

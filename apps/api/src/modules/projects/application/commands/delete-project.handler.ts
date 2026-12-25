@@ -12,11 +12,17 @@ export class DeleteProjectHandler {
 
   async execute({ actor, projectId }: DeleteProjectCommand): Promise<void> {
     const project = await this.projects.findById(projectId);
-    const { applications, databases, gameServers } = await this.services.find(projectId);
+    const { applications, databases, stacks, gameServers } = await this.services.find(projectId);
 
     // Best effort: a container that is already gone must not keep the project.
-    for (const { containerId } of [...applications, ...databases]) {
-      if (containerId) await this.services.removeContainer(containerId).catch(() => {});
+    for (const application of applications) {
+      await this.services.removeApplication(application).catch(() => {});
+    }
+    for (const database of databases) {
+      await this.services.removeDatabase(database).catch(() => {});
+    }
+    for (const stack of stacks) {
+      await this.services.removeStack(stack).catch(() => {});
     }
     for (const { id } of gameServers) {
       await this.services.unscheduleGameBackups(id);
@@ -32,6 +38,7 @@ export class DeleteProjectHandler {
       metadata: {
         appsDeleted: applications.length,
         dbsDeleted: databases.length,
+        stacksDeleted: stacks.length,
         gameServersDeleted: gameServers.length,
       },
     });

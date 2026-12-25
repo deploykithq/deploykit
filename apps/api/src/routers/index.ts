@@ -14,7 +14,7 @@ import { metricsRouter } from "./metrics";
 import { templateRouter } from "./template";
 import { databaseRouter } from "./database";
 import { dashboardRouter } from "./dashboard";
-import { applicationRouter } from "./application";
+import { applicationRouter } from "../modules/applications/applications.module";
 import { gameServerRouter } from "./game-server";
 import { settingsRouter } from "./settings";
 import { apiTokenRouter } from "./api-token";

@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
 import { projects } from "../../../../db/schema/index";
+import { changedFields } from "../../../../shared/infrastructure/changed-fields";
 import { Project } from "../../domain/project.entity";
-import { changedFields } from "./changed-fields";
 
 import type { DB } from "../../../../db/index";
 import type { NewProjectT, ProjectT } from "../../../../db/schema/index";

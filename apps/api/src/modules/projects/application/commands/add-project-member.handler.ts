@@ -3,7 +3,7 @@ import { ProjectMember } from "../../domain/project-member.entity";
 import { requireAdmin } from "../authorization";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectAccess } from "../../domain/project-access";
+import type { ProjectAccess } from "../../../../shared/domain/project-access";
 import type { ProjectMemberState } from "../../domain/project-member.entity";
 import type { ProjectMemberRepository } from "../../domain/project-member.repository";
 import type { UserDirectory } from "../../domain/user-directory";

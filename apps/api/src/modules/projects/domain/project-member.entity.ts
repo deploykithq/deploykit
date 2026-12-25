@@ -1,7 +1,7 @@
 import { DomainError } from "../../../shared/domain/errors";
-import { isGlobalAdmin } from "./project-role";
+import { isGlobalAdmin } from "../../../shared/domain/project-role";
 
-import type { ProjectRole } from "./project-role";
+import type { ProjectRole } from "../../../shared/domain/project-role";
 
 export interface ProjectMemberState {
   id: string;

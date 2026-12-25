@@ -1,5 +1,5 @@
+import { isGlobalAdmin } from "../../../../shared/domain/project-role";
 import { ProjectMember } from "../../domain/project-member.entity";
-import { isGlobalAdmin } from "../../domain/project-role";
 import { Project } from "../../domain/project.entity";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";

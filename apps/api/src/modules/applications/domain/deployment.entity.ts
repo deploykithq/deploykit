@@ -1,0 +1,108 @@
+import { DomainError } from "../../../shared/domain/errors";
+
+/** What the image scanner found. */
+export interface ScanResults {
+  summary: Record<"critical" | "high" | "medium" | "low" | "unknown" | "total", number>;
+  top: Record<"id" | "pkg" | "severity" | "installed" | "fixed" | "title" | "url", string>[];
+  scannedAt: number;
+}
+
+export interface DeploymentState {
+  id: string;
+  /** Null when it is a Compose stack's. */
+  applicationId: string | null;
+  composeServiceId: string | null;
+  commitHash: string | null;
+  commitMessage: string | null;
+  status: string;
+  buildLogs: string | null;
+  deployLogs: string | null;
+  errorMessage: string | null;
+  imageName: string | null;
+  scanStatus: string | null;
+  scanResults: ScanResults | null;
+  scanFinishedAt: Date | null;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+  createdAt: Date;
+}
+
+/** Nothing else may reach the shell that clones the repository. */
+const BRANCH_REGEX = /^[a-zA-Z0-9._\-\/]+$/;
+
+const NEW: Omit<DeploymentState, "id" | "applicationId" | "createdAt"> = {
+  composeServiceId: null,
+  commitHash: null,
+  commitMessage: null,
+  status: "queued",
+  buildLogs: null,
+  deployLogs: null,
+  errorMessage: null,
+  imageName: null,
+  scanStatus: null,
+  scanResults: null,
+  scanFinishedAt: null,
+  startedAt: null,
+  finishedAt: null,
+};
+
+export class Deployment {
+  constructor(private state: DeploymentState) {}
+
+  /** Of the application's own branch, or of another one, once. */
+  static queue(applicationId: string, branch?: string): Deployment {
+    if (branch !== undefined && !BRANCH_REGEX.test(branch)) {
+      throw new DomainError("BAD_REQUEST", "Invalid branch name");
+    }
+    return Deployment.create(applicationId, {
+      commitMessage: branch === undefined ? null : `Manual deploy from branch: ${branch}`,
+    });
+  }
+
+  /** Runs the image of an earlier deployment again. */
+  static rollback(applicationId: string, target: Deployment): Deployment {
+    const { id, commitHash, imageName } = target.state;
+    return Deployment.create(applicationId, {
+      status: "deploying",
+      commitHash,
+      commitMessage: `Rollback to ${commitHash || id.slice(0, 8)}`,
+      imageName,
+      startedAt: new Date(),
+    });
+  }
+
+  private static create(applicationId: string, state: Partial<DeploymentState>): Deployment {
+    return new Deployment({
+      ...NEW,
+      ...state,
+      id: crypto.randomUUID(),
+      applicationId,
+      createdAt: new Date(),
+    });
+  }
+
+  get id(): string {
+    return this.state.id;
+  }
+
+  belongsTo(applicationId: string): boolean {
+    return this.state.applicationId === applicationId;
+  }
+
+  /** Null before it is built, and after its image is cleaned up. */
+  get imageName(): string | null {
+    return this.state.imageName;
+  }
+
+  succeed(): void {
+    this.state = { ...this.state, status: "success", finishedAt: new Date() };
+  }
+
+  fail(errorMessage: string): void {
+    this.state = { ...this.state, status: "failed", errorMessage, finishedAt: new Date() };
+  }
+
+  toState(): DeploymentState {
+    return { ...this.state };
+  }
+}

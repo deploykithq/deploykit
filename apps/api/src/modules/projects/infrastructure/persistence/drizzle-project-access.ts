@@ -8,10 +8,10 @@ import {
   gameServers,
   projectMembers,
 } from "../../../../db/schema/index";
-import { isGlobalAdmin } from "../../domain/project-role";
+import { isGlobalAdmin } from "../../../../shared/domain/project-role";
 
-import type { ProjectAccess } from "../../domain/project-access";
-import type { ProjectRole } from "../../domain/project-role";
+import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { ProjectRole } from "../../../../shared/domain/project-role";
 
 interface UserRefI {
   id: string;

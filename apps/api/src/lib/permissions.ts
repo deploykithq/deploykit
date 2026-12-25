@@ -1,9 +1,9 @@
 /**
- * Project-level authorization, as every router outside the projects module
- * uses it. The rules live in `modules/projects/domain/project-role.ts` and the
- * lookups in `modules/projects/infrastructure/persistence/drizzle-project-access.ts`.
+ * Project-level authorization, as the routers outside a module use it. The
+ * rules live in `shared/domain/project-role.ts` and the lookups in
+ * `modules/projects/infrastructure/persistence/drizzle-project-access.ts`.
  *
- * Import those files here, never `projects.module.ts`: it builds the routers,
+ * Import that file here, never `projects.module.ts`: it builds the routers,
  * which would close an import cycle through this file.
  */
 export {
@@ -11,7 +11,7 @@ export {
   canOperate,
   isAdmin,
   canViewSecrets,
-} from "../modules/projects/domain/project-role";
+} from "../shared/domain/project-role";
 export {
   getProjectRole,
   getProjectRoleByAppId,

@@ -1,0 +1,84 @@
+/**
+ * Composition root: the only file that knows every layer. Each port gets its
+ * adapter here, and each handler the ports it asks for.
+ */
+import { db } from "../../db/index";
+import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
+import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { AddDomainHandler } from "./application/commands/add-domain.handler";
+import { CreateApplicationHandler } from "./application/commands/create-application.handler";
+import { DeleteApplicationHandler } from "./application/commands/delete-application.handler";
+import { DeletePreviewHandler } from "./application/commands/delete-preview.handler";
+import { DeployApplicationHandler } from "./application/commands/deploy-application.handler";
+import { DeployBranchHandler } from "./application/commands/deploy-branch.handler";
+import { RemoveDomainHandler } from "./application/commands/remove-domain.handler";
+import { RollbackApplicationHandler } from "./application/commands/rollback-application.handler";
+import { SetMaintenanceHandler } from "./application/commands/set-maintenance.handler";
+import { StartApplicationHandler } from "./application/commands/start-application.handler";
+import { StopApplicationHandler } from "./application/commands/stop-application.handler";
+import { UpdateApplicationHandler } from "./application/commands/update-application.handler";
+import { UpdateEnvironmentHandler } from "./application/commands/update-environment.handler";
+import { DeploymentLauncher } from "./application/deployment-launcher";
+import { GetApplicationLogsHandler } from "./application/queries/get-application-logs.handler";
+import { GetApplicationStatsHandler } from "./application/queries/get-application-stats.handler";
+import { GetApplicationHandler } from "./application/queries/get-application.handler";
+import { ListApplicationInstancesHandler } from "./application/queries/list-application-instances.handler";
+import { ListDeploymentsHandler } from "./application/queries/list-deployments.handler";
+import { ListPreviewsHandler } from "./application/queries/list-previews.handler";
+import { DrizzleApplicationReadModel } from "./infrastructure/persistence/drizzle-application.read-model";
+import { DrizzleApplicationRepository } from "./infrastructure/persistence/drizzle-application.repository";
+import { DrizzleDeploymentRepository } from "./infrastructure/persistence/drizzle-deployment.repository";
+import { DrizzleDomainRepository } from "./infrastructure/persistence/drizzle-domain.repository";
+import { aesSecretBox as secrets } from "./infrastructure/runtime/aes-secret-box";
+import { BullmqDeploymentQueue } from "./infrastructure/runtime/bullmq-deployment-queue";
+import { DockerApplicationRuntime } from "./infrastructure/runtime/docker-application-runtime";
+import { GithubAppConnections } from "./infrastructure/runtime/github-app-connections";
+import { socketStatusEvents as events } from "./infrastructure/runtime/socket-status-events";
+import { TraefikMaintenancePage } from "./infrastructure/runtime/traefik-maintenance-page";
+import { createApplicationsRouter } from "./infrastructure/trpc/applications.router";
+
+import type { ApplicationAccess } from "./domain/application-access";
+
+const access: ApplicationAccess = { roleIn: getProjectRole, roleOn: getProjectRoleByAppId };
+const audit = createAuditLog(db);
+const applications = new DrizzleApplicationRepository(db);
+const deployments = new DrizzleDeploymentRepository(db);
+const domains = new DrizzleDomainRepository(db);
+const views = new DrizzleApplicationReadModel(db);
+const runtime = new DockerApplicationRuntime();
+const page = new TraefikMaintenancePage();
+const queue = new BullmqDeploymentQueue();
+const github = new GithubAppConnections();
+const launcher = new DeploymentLauncher(applications, deployments, queue);
+
+export const applicationRouter = createApplicationsRouter({
+  get: new GetApplicationHandler(access, views, secrets),
+  create: new CreateApplicationHandler(access, applications, secrets, github, audit),
+  update: new UpdateApplicationHandler(access, applications, secrets, github, audit),
+  delete: new DeleteApplicationHandler(access, applications, runtime, page, audit),
+  updateEnvironment: new UpdateEnvironmentHandler(access, applications, secrets, audit),
+  addDomain: new AddDomainHandler(access, applications, domains, page, audit),
+  removeDomain: new RemoveDomainHandler(access, applications, domains, page, audit),
+  deploy: new DeployApplicationHandler(access, applications, launcher, audit),
+  deployBranch: new DeployBranchHandler(access, applications, launcher, audit),
+  rollback: new RollbackApplicationHandler(
+    access,
+    applications,
+    deployments,
+    domains,
+    secrets,
+    runtime,
+    queue,
+    events,
+    audit,
+  ),
+  start: new StartApplicationHandler(access, applications, runtime, audit),
+  stop: new StopApplicationHandler(access, applications, runtime, audit),
+  setMaintenance: new SetMaintenanceHandler(access, applications, domains, page, audit),
+  logs: new GetApplicationLogsHandler(access, applications, runtime),
+  stats: new GetApplicationStatsHandler(access, applications, runtime),
+  instances: new ListApplicationInstancesHandler(access, applications, runtime),
+  listDeployments: new ListDeploymentsHandler(access, views),
+  listPreviews: new ListPreviewsHandler(access, views),
+  deletePreview: new DeletePreviewHandler(access, applications, runtime, audit),
+});

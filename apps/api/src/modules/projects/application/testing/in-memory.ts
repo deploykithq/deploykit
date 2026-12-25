@@ -1,13 +1,15 @@
-import { Project } from "../../domain/project.entity";
 import { ProjectMember } from "../../domain/project-member.entity";
+import { Project } from "../../domain/project.entity";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { AuditEntry } from "../../../../shared/application/audit.port";
-import type { ProjectAccess } from "../../domain/project-access";
 import type { ProjectMemberState } from "../../domain/project-member.entity";
 import type { ProjectMemberRepository } from "../../domain/project-member.repository";
-import type { ProjectRole } from "../../domain/project-role";
-import type { ProjectServices, RunningServices } from "../../domain/project-services";
+import type {
+  ApplicationRef,
+  DatabaseRef,
+  ProjectServices,
+  RunningServices,
+  StackRef,
+} from "../../domain/project-services";
 import type { ProjectState } from "../../domain/project.entity";
 import type { ProjectRepository } from "../../domain/project.repository";
 import type { DirectoryUser, UserDirectory } from "../../domain/user-directory";
@@ -72,19 +74,6 @@ export class InMemoryUserDirectory implements UserDirectory {
   }
 }
 
-/** Everyone has the same role in every project. */
-export class FixedProjectAccess implements ProjectAccess {
-  constructor(private readonly role: ProjectRole | null) {}
-
-  async roleIn() {
-    return this.role;
-  }
-
-  async memberProjectIds() {
-    return [];
-  }
-}
-
 /** Notes each removal in `log`; one listed in `failing` is refused. */
 export class RecordingProjectServices implements ProjectServices {
   readonly log: string[] = [];
@@ -98,8 +87,16 @@ export class RecordingProjectServices implements ProjectServices {
     return this.running;
   }
 
-  async removeContainer(id: string) {
-    this.note(`container ${id}`);
+  async removeApplication({ id }: ApplicationRef) {
+    this.note(`application ${id}`);
+  }
+
+  async removeDatabase({ containerId }: DatabaseRef) {
+    this.note(`database ${containerId}`);
+  }
+
+  async removeStack({ id }: StackRef) {
+    this.note(`stack ${id}`);
   }
 
   async unscheduleGameBackups(id: string) {
@@ -115,17 +112,3 @@ export class RecordingProjectServices implements ProjectServices {
     if (this.failing.includes(removal)) throw new Error(`cannot remove ${removal}`);
   }
 }
-
-export class InMemoryAuditLog {
-  readonly entries: AuditEntry<string, string>[] = [];
-
-  record = async (_actor: Actor, entry: AuditEntry<string, string>) => {
-    this.entries.push(entry);
-  };
-}
-
-export const actorWithRole = (role: string): Actor => ({
-  user: { id: `${role}-id`, email: `${role}@example.com`, role },
-  ip: "10.0.0.1",
-  apiToken: null,
-});

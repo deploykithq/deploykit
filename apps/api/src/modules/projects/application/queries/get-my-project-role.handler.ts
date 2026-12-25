@@ -1,5 +1,5 @@
-import type { ProjectAccess } from "../../domain/project-access";
-import type { ProjectRole } from "../../domain/project-role";
+import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { ProjectRole } from "../../../../shared/domain/project-role";
 import type { GetMyProjectRoleQuery } from "./get-my-project-role.query";
 
 export class GetMyProjectRoleHandler {

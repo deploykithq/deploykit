@@ -18,9 +18,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`, and the project-role rules)
-- **`shared/`** — What modules share: `DomainError`, the `Actor`, the `AuditLog` port and its adapter
-- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, application, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`) and `applications` (`application.*`)
+- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
+- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, webhook processing, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers: deploy, compose-deploy, backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
@@ -33,7 +33,7 @@ adapted to Fastify + tRPC. `modules/projects` is the reference:
 
 ```
 modules/projects/
-  domain/          project.entity.ts, project.repository.ts (port), project-role.ts, …
+  domain/          project.entity.ts, project.repository.ts (port), project-services.ts (port), …
   application/
     commands/      create-project.command.ts + create-project.handler.ts, …
     queries/       get-project.query.ts + get-project.handler.ts, project.read-model.ts (port), …
@@ -87,7 +87,7 @@ procedure builder in `trpc.ts`:
 
 **2. Project role** (`project_members.role`, per-project) — enforced **inside the handler**
 (or, in a module, inside the use case) via helpers in `lib/permissions.ts`, which
-re-exports them from `modules/projects`:
+re-exports them from `shared/domain/project-role.ts` and `modules/projects`:
 - `getProjectRole(user, projectId)` / `getProjectRoleByAppId(user, appId)` /
   `getProjectRoleByDbId(user, dbId)` / `getProjectRoleByComposeId(user, stackId)` →
   returns the effective role or `null` (no access).

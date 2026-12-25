@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import {
+  actorWithRole,
+  FixedProjectAccess,
+  InMemoryAuditLog,
+} from "../../../shared/application/testing/in-memory";
 import { Project } from "../domain/project.entity";
 import { AddProjectMemberCommand } from "./commands/add-project-member.command";
 import { AddProjectMemberHandler } from "./commands/add-project-member.handler";
@@ -12,9 +17,6 @@ import { UpdateProjectHandler } from "./commands/update-project.handler";
 import { UpdateStatusPageCommand } from "./commands/update-status-page.command";
 import { UpdateStatusPageHandler } from "./commands/update-status-page.handler";
 import {
-  actorWithRole,
-  FixedProjectAccess,
-  InMemoryAuditLog,
   InMemoryProjectMemberRepository,
   InMemoryProjectRepository,
   InMemoryUserDirectory,
@@ -86,8 +88,9 @@ describe("UpdateStatusPageHandler", () => {
 
 describe("DeleteProjectHandler", () => {
   const running = {
-    applications: [{ containerId: "a" }, { containerId: null }],
-    databases: [{ containerId: "d" }],
+    applications: [{ id: "a", serverId: null }],
+    databases: [{ containerId: "d", serverId: null }],
+    stacks: [{ id: "s", name: "stack", serverId: null }],
     gameServers: [{ id: "g" }],
   };
   const remove = (services: RecordingProjectServices) =>
@@ -96,9 +99,15 @@ describe("DeleteProjectHandler", () => {
     );
 
   it("goes on when a container cannot be removed", async () => {
-    const services = new RecordingProjectServices(running, ["container a", "game g"]);
+    const services = new RecordingProjectServices(running, ["application a", "stack s", "game g"]);
     await remove(services);
-    expect(services.log).toEqual(["container a", "container d", "schedule g", "game g"]);
+    expect(services.log).toEqual([
+      "application a",
+      "database d",
+      "stack s",
+      "schedule g",
+      "game g",
+    ]);
     expect(projects.rows.size).toBe(0);
   });
 

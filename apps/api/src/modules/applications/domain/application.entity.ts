@@ -1,0 +1,301 @@
+import { DomainError } from "../../../shared/domain/errors";
+import { assertValidVolume } from "./volume";
+
+export interface ApplicationState {
+  id: string;
+  projectId: string;
+  name: string;
+  // Source
+  sourceType: string;
+  repositoryUrl: string | null;
+  branch: string;
+  /** Sealed, like every other secret here: see `SecretBox`. */
+  sourceToken: string | null;
+  rootDirectory: string | null;
+  githubInstallationId: string | null;
+  githubRepoId: number | null;
+  githubRepoFullName: string | null;
+  commitStatusEnabled: boolean;
+  webhookSecret: string | null;
+  // Build
+  buildType: string;
+  dockerfilePath: string | null;
+  buildArgs: Record<string, string> | null;
+  startCommand: string | null;
+  // Runtime
+  envVars: string | null;
+  volumes: string[] | null;
+  port: number | null;
+  serverId: string | null;
+  // Resources. Null is unlimited.
+  cpuLimit: number | null;
+  memoryLimit: number | null;
+  replicas: number;
+  autoscaleEnabled: boolean;
+  autoscaleMin: number;
+  autoscaleMax: number;
+  autoscaleCpuTarget: number | null;
+  autoscaleMemTarget: number | null;
+  autoscaleCooldown: number;
+  // Container
+  status: string;
+  containerId: string | null;
+  containerImage: string | null;
+  // Health check
+  healthCheckType: string;
+  healthCheckPath: string | null;
+  healthCheckTimeout: number;
+  healthCheckInterval: number;
+  healthCheckRetries: number;
+  healthCheckRequired: boolean;
+  statusPageVisible: boolean;
+  /** Null inherits the instance's default. */
+  scanEnabled: boolean | null;
+  // Pull request previews
+  previewEnabled: boolean;
+  previewDomain: string | null;
+  isPreview: boolean;
+  parentApplicationId: string | null;
+  previewPrNumber: number | null;
+  previewBranch: string | null;
+  previewPrCommentId: number | null;
+  // Maintenance
+  maintenanceEnabled: boolean;
+  maintenanceMessage: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** What an operator may set directly. The rest changes through its own method. */
+export type ApplicationSettings = Partial<
+  Pick<
+    ApplicationState,
+    | "name"
+    | "sourceType"
+    | "repositoryUrl"
+    | "branch"
+    | "buildType"
+    | "dockerfilePath"
+    | "port"
+    | "serverId"
+    | "commitStatusEnabled"
+    | "cpuLimit"
+    | "memoryLimit"
+    | "replicas"
+    | "autoscaleEnabled"
+    | "autoscaleMin"
+    | "autoscaleMax"
+    | "autoscaleCpuTarget"
+    | "autoscaleMemTarget"
+    | "autoscaleCooldown"
+    | "healthCheckType"
+    | "healthCheckPath"
+    | "healthCheckTimeout"
+    | "healthCheckInterval"
+    | "healthCheckRetries"
+    | "healthCheckRequired"
+    | "previewEnabled"
+    | "previewDomain"
+    | "statusPageVisible"
+    | "scanEnabled"
+    | "rootDirectory"
+    | "startCommand"
+    | "volumes"
+  >
+>;
+
+export type NewApplication = ApplicationSettings &
+  Pick<ApplicationState, "projectId" | "name" | "sourceType">;
+
+/** A repository reached through the instance's GitHub App. */
+export interface ConnectedRepository {
+  installationId: string;
+  repoId: number;
+  fullName: string;
+  url: string;
+  defaultBranch: string;
+}
+
+/** An application as clients see it: whether its secrets are set, not what they are. */
+export type PublicApplication = Omit<ApplicationState, "sourceToken" | "webhookSecret"> & {
+  hasSourceToken: boolean;
+  hasWebhookSecret: boolean;
+};
+
+const DEFAULT_BRANCH = "main";
+
+const withoutUndefined = <T extends object>(value: T): T =>
+  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+
+export class Application {
+  constructor(private state: ApplicationState) {}
+
+  static create(input: NewApplication): Application {
+    const now = new Date();
+    input.volumes?.forEach(assertValidVolume);
+    return new Application({
+      id: crypto.randomUUID(),
+      repositoryUrl: null,
+      branch: DEFAULT_BRANCH,
+      sourceToken: null,
+      rootDirectory: null,
+      githubInstallationId: null,
+      githubRepoId: null,
+      githubRepoFullName: null,
+      commitStatusEnabled: true,
+      webhookSecret: null,
+      buildType: "nixpacks",
+      dockerfilePath: "./Dockerfile",
+      buildArgs: null,
+      startCommand: null,
+      envVars: null,
+      port: null,
+      serverId: null,
+      cpuLimit: null,
+      memoryLimit: null,
+      replicas: 1,
+      autoscaleEnabled: false,
+      autoscaleMin: 1,
+      autoscaleMax: 3,
+      autoscaleCpuTarget: null,
+      autoscaleMemTarget: null,
+      autoscaleCooldown: 180,
+      status: "idle",
+      containerId: null,
+      containerImage: null,
+      healthCheckType: "http",
+      healthCheckPath: "/",
+      healthCheckTimeout: 5,
+      healthCheckInterval: 10,
+      healthCheckRetries: 6,
+      healthCheckRequired: false,
+      statusPageVisible: false,
+      scanEnabled: null,
+      previewEnabled: false,
+      previewDomain: null,
+      isPreview: false,
+      parentApplicationId: null,
+      previewPrNumber: null,
+      previewBranch: null,
+      previewPrCommentId: null,
+      maintenanceEnabled: false,
+      maintenanceMessage: null,
+      ...withoutUndefined(input),
+      volumes: input.volumes?.length ? input.volumes : null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  get id(): string {
+    return this.state.id;
+  }
+
+  get projectId(): string {
+    return this.state.projectId;
+  }
+
+  get name(): string {
+    return this.state.name;
+  }
+
+  get serverId(): string | null {
+    return this.state.serverId;
+  }
+
+  /** Null until its first deployment. */
+  get containerId(): string | null {
+    return this.state.containerId;
+  }
+
+  /** Changes only what it is given. An empty directory, command or list unsets it. */
+  updateSettings(settings: ApplicationSettings): void {
+    const { rootDirectory, startCommand, volumes, ...rest } = settings;
+    volumes?.forEach(assertValidVolume);
+    this.change({
+      ...withoutUndefined(rest),
+      ...(rootDirectory !== undefined && { rootDirectory: rootDirectory || null }),
+      ...(startCommand !== undefined && { startCommand: startCommand || null }),
+      ...(volumes !== undefined && { volumes: volumes?.length ? volumes : null }),
+    });
+  }
+
+  /** From now on it authenticates through the App, so any token it had is dropped. */
+  connectRepository(repository: ConnectedRepository): void {
+    this.change({
+      githubInstallationId: repository.installationId,
+      githubRepoId: repository.repoId,
+      githubRepoFullName: repository.fullName,
+      repositoryUrl: repository.url,
+      sourceToken: null,
+    });
+  }
+
+  /** A branch left at the default follows the repository's. */
+  followDefaultBranch(repository: ConnectedRepository): void {
+    if (!this.state.branch || this.state.branch === DEFAULT_BRANCH) {
+      this.change({ branch: repository.defaultBranch });
+    }
+  }
+
+  /** Keeps the URL and token it has. */
+  disconnectRepository(): void {
+    this.change({ githubInstallationId: null, githubRepoId: null, githubRepoFullName: null });
+  }
+
+  replaceSourceToken(sealed: string | null): void {
+    this.change({ sourceToken: sealed });
+  }
+
+  replaceWebhookSecret(sealed: string | null): void {
+    this.change({ webhookSecret: sealed });
+  }
+
+  replaceEnvironment(sealed: string): void {
+    this.change({ envVars: sealed });
+  }
+
+  assertHasRepository(): void {
+    if (!this.state.repositoryUrl) {
+      throw new DomainError("BAD_REQUEST", "Application has no repository URL configured");
+    }
+  }
+
+  changeStatus(status: "building" | "deploying" | "running" | "stopped" | "error"): void {
+    this.change({ status });
+  }
+
+  /** It now runs in this container. */
+  runIn(containerId: string, image: string): void {
+    this.change({ containerId, containerImage: image, status: "running" });
+  }
+
+  /** While closed, a maintenance page answers on every domain instead of it. */
+  close(message: string | undefined, domainCount: number): void {
+    if (domainCount === 0) {
+      throw new DomainError(
+        "BAD_REQUEST",
+        "Add a domain first — maintenance mode answers on the app's domains",
+      );
+    }
+    this.change({ maintenanceEnabled: true, maintenanceMessage: message || null });
+  }
+
+  /** Keeps the message for the next time. */
+  reopen(): void {
+    this.change({ maintenanceEnabled: false });
+  }
+
+  toState(): ApplicationState {
+    return { ...this.state };
+  }
+
+  toPublic(): PublicApplication {
+    const { sourceToken, webhookSecret, ...rest } = this.state;
+    return { ...rest, hasSourceToken: !!sourceToken, hasWebhookSecret: !!webhookSecret };
+  }
+
+  private change(changes: Partial<ApplicationState>): void {
+    this.state = { ...this.state, ...changes, updatedAt: new Date() };
+  }
+}

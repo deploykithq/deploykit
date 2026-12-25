@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   applications,
@@ -11,6 +11,7 @@ import {
   gameServers,
   projectMembers,
   projects,
+  servers,
   users,
 } from "../../db/schema/index";
 
@@ -25,7 +26,9 @@ import type { UserT } from "../../db/schema/index";
 
 const h = vi.hoisted(() => ({
   db: undefined as any,
-  stopAndRemove: vi.fn(),
+  /** Every removal outside the database, as "server: what". */
+  removed: [] as string[],
+  remove: vi.fn(),
   removeGameServer: vi.fn(),
   removeGameBackupSchedule: vi.fn(),
 }));
@@ -45,12 +48,29 @@ vi.mock("../../lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../services/docker", async (orig) => ({
-  ...(await orig<typeof import("../../services/docker")>()),
-  DockerService: class {
-    stopAndRemove = h.stopAndRemove;
-  },
-}));
+vi.mock("../../services/docker-factory", () => {
+  const on = (serverId: string | null | undefined) => async (what: string) => {
+    h.removed.push(`${serverId ? "remote" : "local"}: ${what}`);
+    await h.remove(what);
+  };
+  return {
+    getDockerForServer: async (serverId?: string | null) => ({
+      isRemote: !!serverId,
+      docker: {
+        stopAndRemove: (id: string) => on(serverId)(`container ${id}`),
+        removeServiceContainers: (id: string) => on(serverId)(`replicas of ${id}`),
+      },
+    }),
+    getComposeRunnerForServer: async (serverId?: string | null) => ({
+      isRemote: !!serverId,
+      runner: {
+        down: ({ stackId, stackName, removeVolumes }: any) =>
+          on(serverId)(`stack ${stackId} ${stackName}${removeVolumes ? " and volumes" : ""}`),
+        removeStack: (id: string) => on(serverId)(`directory of ${id}`),
+      },
+    }),
+  };
+});
 vi.mock("../../services/game-server", async (orig) => ({
   ...(await orig<typeof import("../../services/game-server")>()),
   removeGameServer: h.removeGameServer,
@@ -118,7 +138,8 @@ const memberOf = async (who: Person) =>
   (await db.select().from(projectMembers).where(eq(projectMembers.userId, people[who].id)))[0]!;
 
 beforeEach(async () => {
-  for (const mock of [h.stopAndRemove, h.removeGameServer, h.removeGameBackupSchedule]) {
+  h.removed.length = 0;
+  for (const mock of [h.remove, h.removeGameServer, h.removeGameBackupSchedule]) {
     mock.mockReset().mockResolvedValue(undefined);
   }
   await db.execute(sql`truncate table users, projects, audit_logs restart identity cascade`);
@@ -246,7 +267,10 @@ const projectAdmins = (denied: string) => ({
   globalAdmin: "ok",
 });
 
-const ACCESS: Record<string, { call: (c: Caller) => Promise<unknown>; expected: Record<Who, string> }> = {
+const ACCESS: Record<
+  string,
+  { call: (c: Caller) => Promise<unknown>; expected: Record<Who, string> }
+> = {
   "project.list": { call: (c) => c.project.list(), expected: everyone("ok") },
   "project.byId": {
     call: (c) => c.project.byId({ id: projectId }),
@@ -318,7 +342,7 @@ describe("who may call what", () => {
       if (result === "ok") return;
       // A refusal must leave no trace.
       expect(await audit()).toEqual([]);
-      expect(h.stopAndRemove).not.toHaveBeenCalled();
+      expect(h.removed).toEqual([]);
       expect(await db.$count(projects)).toBe(2);
       expect(await db.$count(projectMembers)).toBe(6);
     });
@@ -408,7 +432,10 @@ describe("project mutations", () => {
 
   it("updates only what it is given", async () => {
     await as("operatorAsOperator").project.update({ id: projectId, description: "first" });
-    const updated = await as("operatorAsOperator").project.update({ id: projectId, name: "Renamed" });
+    const updated = await as("operatorAsOperator").project.update({
+      id: projectId,
+      name: "Renamed",
+    });
     expect(updated).toMatchObject({ name: "Renamed", description: "first" });
     expect(updated.updatedAt.getTime()).toBeGreaterThan(updated.createdAt.getTime());
     expect((await audit()).at(-1)).toMatchObject({
@@ -500,23 +527,38 @@ describe("status page", () => {
 
 describe("project.delete", () => {
   it("removes containers and schedules first, then the rows", async () => {
+    const [undeployed] = await db
+      .select()
+      .from(applications)
+      .where(eq(applications.name, "never-deployed"));
     const rowsLeft: number[] = [];
     const recordRows = async () => {
       rowsLeft.push(await db.$count(projects, eq(projects.id, projectId)));
     };
-    h.stopAndRemove.mockImplementation(recordRows);
+    h.remove.mockImplementation(recordRows);
     h.removeGameServer.mockImplementation(recordRows);
 
     expect(await as("globalAdmin").project.delete({ id: projectId })).toEqual({ success: true });
 
-    expect(h.stopAndRemove.mock.calls).toEqual([["app-container"], ["db-container"]]);
+    expect([...h.removed].sort()).toEqual(
+      [
+        // By label, so every replica goes, not only the one in `containerId`.
+        `local: replicas of ${appId}`,
+        `local: container dk-maint-${appId}`,
+        `local: replicas of ${undeployed!.id}`,
+        `local: container dk-maint-${undeployed!.id}`,
+        "local: container db-container",
+        // Its volumes and directory stay, like a game server's.
+        `local: stack ${stackId} stack`,
+      ].sort(),
+    );
     expect(h.removeGameBackupSchedule.mock.calls).toEqual([[gameId]]);
     expect(h.removeGameServer).toHaveBeenCalledTimes(1);
     const [game, deleteData] = h.removeGameServer.mock.calls[0]!;
     // The whole row: removal reads the spec. `false` keeps volumes and backups.
     expect(game).toMatchObject({ id: gameId, spec: { marker: "SPEC" } });
     expect(deleteData).toBe(false);
-    expect(rowsLeft).toEqual([1, 1, 1]);
+    expect(rowsLeft).toEqual(Array(7).fill(1));
 
     expect((await db.select().from(projects)).map((p) => p.id)).toEqual([otherProjectId]);
     for (const table of [applications, databases, gameServers, composeServices, projectMembers]) {
@@ -527,13 +569,26 @@ describe("project.delete", () => {
         action: "project.delete",
         resourceId: projectId,
         resourceName: "Shop",
-        metadata: { appsDeleted: 2, dbsDeleted: 1, gameServersDeleted: 1 },
+        metadata: { appsDeleted: 2, dbsDeleted: 1, gameServersDeleted: 1, stacksDeleted: 1 },
       },
     ]);
   });
 
+  it("removes each service from the server it runs on", async () => {
+    const [server] = await db
+      .insert(servers)
+      .values({ name: "remote", host: "192.0.2.1" } as any)
+      .returning();
+    for (const table of [applications, databases, composeServices]) {
+      await db.update(table).set({ serverId: server!.id });
+    }
+    await as("globalAdmin").project.delete({ id: projectId });
+    expect(h.removed).toHaveLength(6);
+    expect(h.removed.filter((r) => !r.startsWith("remote: "))).toEqual([]);
+  });
+
   it("deletes the project even when containers cannot be removed", async () => {
-    h.stopAndRemove.mockRejectedValue(new Error("no such container"));
+    h.remove.mockRejectedValue(new Error("no such container"));
     h.removeGameServer.mockRejectedValue(new Error("docker is down"));
     expect(await outcome(as("globalAdmin").project.delete({ id: projectId }))).toBe("ok");
     expect(await db.$count(projects)).toBe(1);
@@ -560,13 +615,24 @@ describe("project members", () => {
   it("lists members in joining order, without password hashes", async () => {
     const members = await as("viewerAsViewer").projectMember.list({ projectId });
     expect(members.map((m) => m.email)).toEqual(
-      ["viewerAsViewer", "viewerAsOperator", "viewerAsAdmin", "operatorAsViewer", "operatorAsOperator", "operatorAsAdmin"].map(
-        (n) => `${n}@example.com`,
-      ),
+      [
+        "viewerAsViewer",
+        "viewerAsOperator",
+        "viewerAsAdmin",
+        "operatorAsViewer",
+        "operatorAsOperator",
+        "operatorAsAdmin",
+      ].map((n) => `${n}@example.com`),
     );
-    expect(Object.keys(members[0]!).sort()).toEqual(
-      ["createdAt", "email", "globalRole", "id", "projectId", "role", "userId"],
-    );
+    expect(Object.keys(members[0]!).sort()).toEqual([
+      "createdAt",
+      "email",
+      "globalRole",
+      "id",
+      "projectId",
+      "role",
+      "userId",
+    ]);
     expect(members[1]).toMatchObject({ role: "operator", globalRole: "viewer" });
   });
 
@@ -588,7 +654,11 @@ describe("project members", () => {
 
   it("adds a member", async () => {
     const userId = people.outsiderViewer.id;
-    const member = await as("viewerAsAdmin").projectMember.add({ projectId, userId, role: "operator" });
+    const member = await as("viewerAsAdmin").projectMember.add({
+      projectId,
+      userId,
+      role: "operator",
+    });
     expect(member).toMatchObject({ projectId, userId, role: "operator" });
     expect(await audit()).toMatchObject([
       {
@@ -641,7 +711,9 @@ describe("project members", () => {
 
   it("reports a membership that does not exist", async () => {
     const c = as("globalAdmin");
-    expect(await outcome(c.projectMember.remove({ id: MISSING }))).toBe("NOT_FOUND: Member not found");
+    expect(await outcome(c.projectMember.remove({ id: MISSING }))).toBe(
+      "NOT_FOUND: Member not found",
+    );
     expect(await outcome(c.projectMember.updateRole({ id: MISSING, role: "viewer" }))).toBe(
       "NOT_FOUND: Member not found",
     );

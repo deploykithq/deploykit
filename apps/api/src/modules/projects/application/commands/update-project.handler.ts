@@ -1,7 +1,7 @@
 import { requireOperator } from "../authorization";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectAccess } from "../../domain/project-access";
+import type { ProjectAccess } from "../../../../shared/domain/project-access";
 import type { ProjectState } from "../../domain/project.entity";
 import type { ProjectRepository } from "../../domain/project.repository";
 import type { UpdateProjectCommand } from "./update-project.command";
