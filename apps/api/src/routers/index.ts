@@ -15,7 +15,7 @@ import { templateRouter } from "./template";
 import { databaseRouter } from "../modules/databases/databases.module";
 import { dashboardRouter } from "./dashboard";
 import { applicationRouter } from "../modules/applications/applications.module";
-import { gameServerRouter } from "./game-server";
+import { gameServerRouter } from "../modules/game-servers/game-servers.module";
 import { settingsRouter } from "./settings";
 import { apiTokenRouter } from "./api-token";
 import { notificationRouter } from "./notification";

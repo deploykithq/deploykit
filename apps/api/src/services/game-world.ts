@@ -25,6 +25,10 @@ import type { GameServerT } from "../db/schema/index";
 
 type WorldRowT = Pick<GameServerT, "gameId" | "spec">;
 
+/** Why a world cannot be regenerated. */
+const NO_WORLD =
+  "This game does not declare where its world lives, so it cannot be regenerated";
+
 const NOTHING_TO_BACK_UP = /^Nothing to back up yet/;
 
 /**
@@ -49,7 +53,7 @@ const worldInfo = async (row: WorldRowT & Pick<GameServerT, "config" | "secretCo
   if (!world) {
     return {
       available: false as const,
-      reason: "This game does not declare where its world lives, so it cannot be regenerated",
+      reason: NO_WORLD,
     };
   }
   const values = allValues(row);
@@ -125,4 +129,4 @@ const clearWorld = async (helper: Docker.Container, world: GameWorldT): Promise<
   }
 };
 
-export { worldFor, worldInfo, checkWorldValues, mayRegenerate, clearWorld, type WorldRowT };
+export { NO_WORLD, worldFor, worldInfo, checkWorldValues, mayRegenerate, clearWorld, type WorldRowT };

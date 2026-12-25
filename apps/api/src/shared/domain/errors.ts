@@ -1,4 +1,12 @@
-type DomainErrorCodeT = "NOT_FOUND" | "FORBIDDEN" | "CONFLICT" | "BAD_REQUEST";
+type DomainErrorCodeT =
+  | "NOT_FOUND"
+  | "FORBIDDEN"
+  | "CONFLICT"
+  | "BAD_REQUEST"
+  | "PAYLOAD_TOO_LARGE"
+  | "TOO_MANY_REQUESTS"
+  | "PRECONDITION_FAILED"
+  | "SERVICE_UNAVAILABLE";
 
 /**
  * A request the business rules refuse. It knows nothing of the transport:

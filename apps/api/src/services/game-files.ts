@@ -4,6 +4,7 @@ import tar from "tar-stream";
 
 import { docker } from "../lib/docker";
 import { GAME_HARDENING } from "../lib/game-isolation";
+import { DomainError } from "../shared/domain/errors";
 
 import type Docker from "dockerode";
 import type { GameServerT } from "../db/schema/index";
@@ -36,12 +37,9 @@ const MAX_LIST_ENTRIES = 2_000;
 const MAX_TEXT_BYTES = 1024 * 1024;
 const MAX_PATH_LENGTH = 1_024;
 
-class GameFilesError extends Error {
-  constructor(
-    readonly code: "BAD_REQUEST" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE",
-    message: string,
-  ) {
-    super(message);
+class GameFilesError extends DomainError {
+  constructor(code: "BAD_REQUEST" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE", message: string) {
+    super(code, message);
     this.name = "GameFilesError";
   }
 }

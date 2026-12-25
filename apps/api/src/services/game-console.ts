@@ -4,6 +4,7 @@ import { docker } from "../lib/docker";
 import { GAME_NETWORK } from "../lib/game-isolation";
 import { emitContainerLog } from "../lib/socket";
 import { decryptEnvVars } from "../lib/encryption";
+import { DomainError } from "../shared/domain/errors";
 
 import { rconExec, RconError } from "./rcon";
 
@@ -26,9 +27,9 @@ import type { GameServerT } from "../db/schema/index";
  *   `inject`), with the command as one argv element; output echoed likewise.
  */
 
-class GameConsoleError extends Error {
+class GameConsoleError extends DomainError {
   constructor(message: string) {
-    super(message);
+    super("BAD_REQUEST", message);
     this.name = "GameConsoleError";
   }
 }

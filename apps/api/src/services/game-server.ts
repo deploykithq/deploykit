@@ -6,10 +6,7 @@ import {
   CONTRACT_STOP_MARGIN_SEC,
   contractPortEnv,
   contractVarEnv,
-  validateGameValues,
-  type CreateGameServerInputT,
   type GameSpecT,
-  type UpdateGameServerInputT,
 } from "@deploykit/shared";
 
 import { db } from "../db/index";
@@ -17,21 +14,14 @@ import { gameServers, gameServerPorts } from "../db/schema/index";
 import { docker } from "../lib/docker";
 import { GAME_HARDENING, GAME_NETWORK } from "../lib/game-isolation";
 import { emitServiceStatus } from "../lib/socket";
-import { encryptEnvVars, decryptEnvVars } from "../lib/encryption";
+import { DomainError } from "../shared/domain/errors";
+import { decryptEnvVars } from "../lib/encryption";
 
 import { getDockerForServer } from "./docker-factory";
-import { getGame } from "./game-catalog";
 import { forgetConsole, isRunning, sendConsoleCommand } from "./game-console";
-import { loadModEnv, resolveModpack } from "./game-mods";
+import { loadModEnv } from "./game-mods";
 import { modEnvForProvision, snapshotModEnv } from "./game-mods-env";
-import {
-  collectUsedPorts,
-  describeConflicts,
-  resolvePortPlan,
-  type PlannedPortI,
-} from "./game-ports";
-import { resolveHostAddress } from "./stack-domain";
-import { resolveVariables, substitute } from "./template-variables";
+import { substitute } from "./template-variables";
 
 import type { GameServerT, GameServerPortT } from "../db/schema/index";
 
@@ -64,13 +54,10 @@ const gameBackupDir = (id: string) => path.posix.join(GAME_BACKUP_ROOT, id);
 
 type GameServerErrorCodeT = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT";
 
-/** A failure worth showing a user; the router maps `code` to a tRPC error. */
-class GameServerError extends Error {
-  constructor(
-    readonly code: GameServerErrorCodeT,
-    message: string,
-  ) {
-    super(message);
+/** A failure worth showing a user. */
+class GameServerError extends DomainError {
+  constructor(code: GameServerErrorCodeT, message: string) {
+    super(code, message);
     this.name = "GameServerError";
   }
 }
@@ -84,45 +71,12 @@ const allValues = (row: Pick<GameServerT, "config" | "secretConfig">) => ({
   ...readSecrets(row),
 });
 
-/** Split values into the plain `config` and the encrypted `secret_config`. */
-const splitValues = (
-  spec: Pick<GameSpecT, "variables">,
-  values: Record<string, string>,
-): { config: Record<string, string>; secrets: Record<string, string> } => {
-  const secretKeys = new Set(spec.variables.filter((v) => v.secret).map((v) => v.key));
-  const config: Record<string, string> = {};
-  const secrets: Record<string, string> = {};
-  for (const [key, value] of Object.entries(values)) {
-    (secretKeys.has(key) ? secrets : config)[key] = value;
-  }
-  return { config, secrets };
-};
-
-const formatValueErrors = (
-  spec: Pick<GameSpecT, "variables">,
-  errors: Record<string, string>,
-): string =>
-  Object.entries(errors)
-    .map(([key, message]) => {
-      const label = spec.variables.find((v) => v.key === key)?.label ?? key;
-      return message.startsWith(label) ? message : `${label}: ${message}`;
-    })
-    .join("; ");
-
 interface PortRowI {
   name: string;
   protocol: "tcp" | "udp";
   containerPort: number;
   hostPort: number;
 }
-
-const toPortRows = (plan: PlannedPortI[]): PortRowI[] =>
-  plan.map((p) => ({
-    name: p.name,
-    protocol: p.protocol,
-    containerPort: p.container,
-    hostPort: p.host,
-  }));
 
 /**
  * The values `${name}` may reference: the user's, plus DeployKit's built-ins.
@@ -321,9 +275,6 @@ const provisionInBackground = (row: GameServerT): void => {
     });
 };
 
-const isUniqueViolation = (err: any) =>
-  err?.code === "23505" || err?.cause?.code === "23505";
-
 /** Throws when the server is meant to run somewhere other than this host. */
 const assertLocal = async (serverId: string | null | undefined) => {
   if (!serverId) return;
@@ -334,128 +285,6 @@ const assertLocal = async (serverId: string | null | undefined) => {
       "Game servers run on the local server in this version",
     );
   }
-};
-
-/**
- * Create a game server and, unless `start` is false, start it.
- *
- * The container is provisioned in the background (see provisionInBackground);
- * if that fails the row is kept in `error` so Start can retry. Without
- * `start` the row stays `idle` with no container, so mods can be added before
- * the first start generates the world.
- *
- * @returns the row and the secrets that were generated (shown to the user once).
- */
-const createGameServer = async (input: CreateGameServerInputT) => {
-  await assertLocal(input.serverId);
-
-  const spec = await getGame(input.gameId);
-  if (!spec) throw new GameServerError("NOT_FOUND", "Game not found in the catalogue");
-
-  if (input.memoryMb < spec.resources.memoryMb.min) {
-    throw new GameServerError(
-      "BAD_REQUEST",
-      `${spec.name} needs at least ${spec.resources.memoryMb.min} MB of memory`,
-    );
-  }
-
-  const checked = validateGameValues(spec, input.values, "create");
-  if (Object.keys(checked.errors).length > 0) {
-    throw new GameServerError("BAD_REQUEST", formatValueErrors(spec, checked.errors));
-  }
-
-  const modpack = input.modpack ? await resolveModpack(spec, input.modpack) : null;
-
-  const generators = Object.fromEntries(
-    checked.toGenerate.map((key) => [
-      key,
-      spec.variables.find((v) => v.key === key)!.generator!,
-    ]),
-  );
-  const generated = resolveVariables(generators, { domain: "localhost" });
-  const { config, secrets } = splitValues(spec, { ...checked.values, ...generated });
-
-  const existing = await db.query.gameServers.findFirst({
-    where: eq(gameServers.name, input.name),
-    columns: { id: true },
-  });
-  if (existing) {
-    throw new GameServerError("CONFLICT", `A game server named "${input.name}" already exists`);
-  }
-  // No row has this id yet, so any container with the name is someone else's.
-  await assertNameIsOurs(gameContainerName(input.name), "");
-
-  const { plan, conflicts } = resolvePortPlan(
-    spec.ports,
-    input.ports ?? {},
-    await collectUsedPorts(LOCAL_SERVER_KEY),
-  );
-  if (conflicts.length > 0) {
-    throw new GameServerError("CONFLICT", describeConflicts(conflicts));
-  }
-  const portRows = toPortRows(plan);
-
-  // Resolve the image now so a bad select value fails before anything exists.
-  const image = resolveImage(
-    spec,
-    substitutionValues(
-      { name: input.name, memoryMb: input.memoryMb, spec },
-      { ...config, ...secrets },
-      portRows,
-    ),
-  );
-
-  let row: GameServerT;
-  try {
-    row = await db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(gameServers)
-        .values({
-          projectId: input.projectId,
-          serverId: input.serverId ?? null,
-          name: input.name,
-          gameId: spec.id,
-          gameName: spec.name,
-          specVersion: spec.version,
-          spec,
-          image,
-          config,
-          secretConfig: Object.keys(secrets).length > 0 ? encryptEnvVars(secrets) : null,
-          memoryMb: input.memoryMb,
-          cpuMillicores: input.cpuMillicores ?? null,
-          modpack,
-          status: input.start ? "provisioning" : "idle",
-        })
-        .returning();
-      await tx.insert(gameServerPorts).values(
-        portRows.map((p) => ({
-          ...p,
-          gameServerId: created!.id,
-          serverKey: LOCAL_SERVER_KEY,
-        })),
-      );
-      return created!;
-    });
-  } catch (err) {
-    if (isUniqueViolation(err)) {
-      throw new GameServerError(
-        "CONFLICT",
-        "That name or one of those ports was just taken. Try again.",
-      );
-    }
-    throw err;
-  }
-
-  if (input.start) provisionInBackground(row);
-
-  return {
-    row,
-    generatedSecrets: Object.fromEntries(
-      Object.keys(generated)
-        .filter((key) => key in secrets)
-        .map((key) => [key, secrets[key]!]),
-    ),
-  };
 };
 
 const startGameServer = async (row: GameServerT): Promise<{ provisioned: boolean }> => {
@@ -534,98 +363,6 @@ const restartGameServer = async (row: GameServerT): Promise<void> => {
 };
 
 /**
- * Apply a settings change. Env is baked into a container, so the container is
- * recreated (volumes persist). A stopped server stays stopped.
- *
- * @returns whether the server was restarted to apply the change.
- */
-const updateGameServer = async (
-  row: GameServerT,
-  input: UpdateGameServerInputT,
-): Promise<{ restarted: boolean }> => {
-  const spec = row.spec;
-  let config = row.config;
-  let secrets = readSecrets(row);
-
-  if (input.values) {
-    const checked = validateGameValues(spec, input.values, "update", { ...config, ...secrets });
-    if (Object.keys(checked.errors).length > 0) {
-      throw new GameServerError("BAD_REQUEST", formatValueErrors(spec, checked.errors));
-    }
-    const split = splitValues(spec, checked.values);
-    config = { ...config, ...split.config };
-    secrets = { ...secrets, ...split.secrets };
-  }
-
-  if (input.memoryMb !== undefined && input.memoryMb < spec.resources.memoryMb.min) {
-    throw new GameServerError(
-      "BAD_REQUEST",
-      `${spec.name} needs at least ${spec.resources.memoryMb.min} MB of memory`,
-    );
-  }
-
-  let portRows: PortRowI[] | null = null;
-  if (input.ports) {
-    const current = await loadPorts(row.id);
-    const overrides = {
-      ...Object.fromEntries(current.map((p) => [p.name, p.hostPort])),
-      ...input.ports,
-    };
-    const { plan, conflicts } = resolvePortPlan(
-      spec.ports,
-      overrides,
-      await collectUsedPorts(LOCAL_SERVER_KEY, row.id),
-    );
-    if (conflicts.length > 0) {
-      throw new GameServerError("CONFLICT", describeConflicts(conflicts));
-    }
-    portRows = toPortRows(plan);
-  }
-
-  const next: GameServerT = {
-    ...row,
-    config,
-    secretConfig: Object.keys(secrets).length > 0 ? encryptEnvVars(secrets) : null,
-    memoryMb: input.memoryMb ?? row.memoryMb,
-    cpuMillicores: input.cpuMillicores === undefined ? row.cpuMillicores : input.cpuMillicores,
-  };
-  // Fail on a bad image before touching anything.
-  next.image = resolveImage(
-    spec,
-    substitutionValues(next, { ...config, ...secrets }, portRows ?? (await loadPorts(row.id))),
-  );
-
-  try {
-    await db.transaction(async (tx) => {
-      await tx
-        .update(gameServers)
-        .set({
-          config: next.config,
-          secretConfig: next.secretConfig,
-          memoryMb: next.memoryMb,
-          cpuMillicores: next.cpuMillicores,
-          image: next.image,
-          updatedAt: new Date(),
-        })
-        .where(eq(gameServers.id, row.id));
-      if (portRows) {
-        await tx.delete(gameServerPorts).where(eq(gameServerPorts.gameServerId, row.id));
-        await tx.insert(gameServerPorts).values(
-          portRows.map((p) => ({ ...p, gameServerId: row.id, serverKey: LOCAL_SERVER_KEY })),
-        );
-      }
-    });
-  } catch (err) {
-    if (isUniqueViolation(err)) {
-      throw new GameServerError("CONFLICT", "One of those ports was just taken. Try again.");
-    }
-    throw err;
-  }
-
-  return recreateGameServer(row, next);
-};
-
-/**
  * Rebuild the container from the row as it is now (settings, mods), keeping
  * it stopped if it was stopped. A server never provisioned is left alone: its
  * first start picks everything up.
@@ -688,17 +425,6 @@ const removeGameServer = async (row: GameServerT, deleteData: boolean): Promise<
   }
 };
 
-/** Where players connect: the host's public address and each port. */
-const connectInfo = async (ports: GameServerPortT[]) => {
-  const host = (await resolveHostAddress(null)) ?? null;
-  return ports.map((p) => ({
-    name: p.name,
-    protocol: p.protocol,
-    port: p.hostPort,
-    address: host ? `${host}:${p.hostPort}` : null,
-  }));
-};
-
 export {
   LOCAL_SERVER_KEY,
   GAME_BACKUP_ROOT,
@@ -709,18 +435,17 @@ export {
   readSecrets,
   allValues,
   buildContainerSpec,
-  createGameServer,
+  assertLocal,
+  assertNameIsOurs,
   provisionGameContainer,
   provisionInBackground,
   startGameServer,
   stopGameServer,
   restartGameServer,
   stopContainerGracefully,
-  updateGameServer,
   recreateGameServer,
   removeGameServer,
   removeHelpers,
-  connectInfo,
   resolveImage,
   substitutionValues,
   setStatus as setGameServerStatus,

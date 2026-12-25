@@ -1,0 +1,30 @@
+import { assertRestorable } from "../../domain/game-backup";
+
+import type { GameBackupRepository } from "../../domain/game-backup.repository";
+import type { GameServerJobs } from "../../domain/game-server-jobs";
+import type { BackupLauncher } from "../backup-launcher";
+import type { GameServerAudit } from "../game-server-audit";
+import type { GameServerFinder } from "../game-server-finder";
+import type { RestoreBackupCommand } from "./restore-backup.command";
+
+export class RestoreBackupHandler {
+  constructor(
+    private readonly finder: GameServerFinder,
+    private readonly backups: GameBackupRepository,
+    private readonly launcher: BackupLauncher,
+    private readonly jobs: GameServerJobs,
+    private readonly audit: GameServerAudit,
+  ) {}
+
+  async execute(command: RestoreBackupCommand): Promise<void> {
+    const { actor, serverId, backupId, safetyBackup } = command;
+    const server = await this.finder.findOperable(actor, serverId);
+    const backup = await this.backups.find(server.id, backupId);
+    assertRestorable(backup);
+    server.assertCanRestore();
+
+    if (safetyBackup) await this.launcher.launch(actor, server, "pre-restore");
+    await this.jobs.restore(backup);
+    await this.audit.record(actor, server, "game_server.restore", { backupId, safetyBackup });
+  }
+}

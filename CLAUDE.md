@@ -18,7 +18,7 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`) and `compose` (`compose.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`) and `game-servers` (`gameServer.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
@@ -208,6 +208,11 @@ Deployments are shared: `deployments.application_id` is nullable and
 set. Any code reading `application_id` must handle a stack deployment.
 
 ### Game servers
+
+The use cases and rules are in `modules/game-servers`. What moves containers and
+files stays in `services/game-*.ts`, because `workers/game-backup.worker.ts` (which
+runs every queued job) and `routes/game-files.ts` share it; the module reaches it
+through its adapters. Those services throw `DomainError` subclasses.
 
 A **game server** (`game_servers`) is a third kind of service: one container built
 from a game definition, `games/<id>/game.json` in the same template registry

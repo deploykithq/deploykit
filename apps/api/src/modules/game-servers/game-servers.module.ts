@@ -1,0 +1,141 @@
+/**
+ * Composition root: the only file that knows every layer. Each port gets its
+ * adapter here, and each handler the ports it asks for.
+ */
+import { db } from "../../db/index";
+import { getProjectRoleByGameServerId } from "../../lib/permissions";
+import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { BackupLauncher } from "./application/backup-launcher";
+import { AddModHandler } from "./application/commands/add-mod.handler";
+import { ApplyModsHandler } from "./application/commands/apply-mods.handler";
+import { CreateBackupHandler } from "./application/commands/create-backup.handler";
+import { CreateGameServerHandler } from "./application/commands/create-game-server.handler";
+import { DeleteBackupHandler } from "./application/commands/delete-backup.handler";
+import { DeleteGameServerHandler } from "./application/commands/delete-game-server.handler";
+import { DeletePathHandler } from "./application/commands/delete-path.handler";
+import { MakeDirectoryHandler } from "./application/commands/make-directory.handler";
+import { PlanBackupsHandler } from "./application/commands/plan-backups.handler";
+import { RegenerateWorldHandler } from "./application/commands/regenerate-world.handler";
+import { RemoveModHandler } from "./application/commands/remove-mod.handler";
+import { RenamePathHandler } from "./application/commands/rename-path.handler";
+import { RestartGameServerHandler } from "./application/commands/restart-game-server.handler";
+import { RestoreBackupHandler } from "./application/commands/restore-backup.handler";
+import { SendConsoleCommandHandler } from "./application/commands/send-console-command.handler";
+import { SetModpackHandler } from "./application/commands/set-modpack.handler";
+import { StartGameServerHandler } from "./application/commands/start-game-server.handler";
+import { StopGameServerHandler } from "./application/commands/stop-game-server.handler";
+import { UpdateGameServerHandler } from "./application/commands/update-game-server.handler";
+import { UpdateImageHandler } from "./application/commands/update-image.handler";
+import { UpdateModHandler } from "./application/commands/update-mod.handler";
+import { WriteFileHandler } from "./application/commands/write-file.handler";
+import { GameServerAudit } from "./application/game-server-audit";
+import { GameServerFinder } from "./application/game-server-finder";
+import { CheckImageHandler } from "./application/queries/check-image.handler";
+import { CheckModUpdatesHandler } from "./application/queries/check-mod-updates.handler";
+import { GetGameServerHandler } from "./application/queries/get-game-server.handler";
+import { GetGameServerStatsHandler } from "./application/queries/get-game-server-stats.handler";
+import { GetWorldHandler } from "./application/queries/get-world.handler";
+import { ListBackupsHandler } from "./application/queries/list-backups.handler";
+import { ListFilesHandler } from "./application/queries/list-files.handler";
+import { ListGameServersHandler } from "./application/queries/list-game-servers.handler";
+import { ListModSourcesHandler } from "./application/queries/list-mod-sources.handler";
+import { ListModVersionsHandler } from "./application/queries/list-mod-versions.handler";
+import { ListModsHandler } from "./application/queries/list-mods.handler";
+import { ReadFileHandler } from "./application/queries/read-file.handler";
+import { SearchModpacksHandler } from "./application/queries/search-modpacks.handler";
+import { SearchModsHandler } from "./application/queries/search-mods.handler";
+import { DrizzleGameBackupRepository } from "./infrastructure/persistence/drizzle-game-backup.repository";
+import { DrizzleGameServerReadModel } from "./infrastructure/persistence/drizzle-game-server.read-model";
+import { DrizzleGameServerRepository } from "./infrastructure/persistence/drizzle-game-server.repository";
+import { DrizzleModRepository } from "./infrastructure/persistence/drizzle-mod.repository";
+import { bullmqGameServerJobs as jobs } from "./infrastructure/runtime/bullmq-game-server-jobs";
+import { DockerGameServerRuntime } from "./infrastructure/runtime/docker-game-server-runtime";
+import { dockerHostPorts as ports } from "./infrastructure/runtime/docker-host-ports";
+import { formGameSettings as settings } from "./infrastructure/runtime/form-game-settings";
+import { helperGameFiles as files } from "./infrastructure/runtime/helper-game-files";
+import { registryGameCatalog as games } from "./infrastructure/runtime/registry-game-catalog";
+import {
+  backupArchives,
+  backupSchedule,
+  gameConsole,
+  gameImages,
+  gameWorlds,
+  hostAddress,
+  redisRateLimiter as limiter,
+} from "./infrastructure/runtime/service-adapters";
+import { siteModCatalog as modCatalog } from "./infrastructure/runtime/site-mod-catalog";
+import { createGameServersRouter } from "./infrastructure/trpc/game-servers.router";
+
+import type { GameServerAccess } from "./domain/game-server-access";
+
+const access: GameServerAccess = { ...projectAccess, roleOn: getProjectRoleByGameServerId };
+const audit = new GameServerAudit(createAuditLog(db));
+const servers = new DrizzleGameServerRepository(db);
+const backups = new DrizzleGameBackupRepository(db);
+const mods = new DrizzleModRepository(db);
+const views = new DrizzleGameServerReadModel(db);
+const runtime = new DockerGameServerRuntime();
+const finder = new GameServerFinder(access, servers);
+const launcher = new BackupLauncher(backups, jobs);
+
+export const gameServerRouter = createGameServersRouter({
+  games,
+  list: new ListGameServersHandler(access, views),
+  byId: new GetGameServerHandler(finder, views, secretBox, hostAddress),
+  stats: new GetGameServerStatsHandler(finder, runtime),
+  create: new CreateGameServerHandler(
+    access,
+    servers,
+    games,
+    settings,
+    modCatalog,
+    ports,
+    secretBox,
+    runtime,
+    audit,
+  ),
+  update: new UpdateGameServerHandler(finder, servers, settings, ports, secretBox, runtime, audit),
+  start: new StartGameServerHandler(finder, runtime, audit),
+  stop: new StopGameServerHandler(finder, runtime, audit),
+  restart: new RestartGameServerHandler(finder, runtime, audit),
+  delete: new DeleteGameServerHandler(finder, servers, backupSchedule, runtime, audit),
+  consoleSend: new SendConsoleCommandHandler(finder, limiter, gameConsole, audit),
+  listFiles: new ListFilesHandler(finder, files),
+  readFile: new ReadFileHandler(finder, files),
+  writeFile: new WriteFileHandler(finder, files, audit),
+  makeDirectory: new MakeDirectoryHandler(finder, files, audit),
+  deletePath: new DeletePathHandler(finder, files, audit),
+  renamePath: new RenamePathHandler(finder, files, audit),
+  checkImage: new CheckImageHandler(finder, limiter, gameImages),
+  updateImage: new UpdateImageHandler(finder, servers, gameImages, runtime, launcher, jobs, audit),
+  world: new GetWorldHandler(finder, gameWorlds),
+  regenerateWorld: new RegenerateWorldHandler(
+    finder,
+    servers,
+    gameWorlds,
+    runtime,
+    launcher,
+    jobs,
+    audit,
+  ),
+  listBackups: new ListBackupsHandler(finder, backups),
+  createBackup: new CreateBackupHandler(finder, launcher, audit),
+  restoreBackup: new RestoreBackupHandler(finder, backups, launcher, jobs, audit),
+  deleteBackup: new DeleteBackupHandler(finder, backups, backupArchives, audit),
+  planBackups: new PlanBackupsHandler(finder, servers, backupSchedule, audit),
+  mods: {
+    sources: new ListModSourcesHandler(finder, games, modCatalog),
+    search: new SearchModsHandler(finder, limiter, modCatalog),
+    searchModpacks: new SearchModpacksHandler(limiter, games, modCatalog),
+    versions: new ListModVersionsHandler(finder, limiter, games, modCatalog),
+    list: new ListModsHandler(finder, mods, modCatalog, files),
+    checkUpdates: new CheckModUpdatesHandler(finder, limiter, mods, modCatalog),
+    add: new AddModHandler(finder, mods, modCatalog, audit),
+    update: new UpdateModHandler(finder, mods, modCatalog, audit),
+    remove: new RemoveModHandler(finder, mods, audit),
+    setModpack: new SetModpackHandler(finder, servers, modCatalog, audit),
+    apply: new ApplyModsHandler(finder, modCatalog, launcher, jobs, audit),
+  },
+});
