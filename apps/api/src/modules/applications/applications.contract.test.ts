@@ -261,6 +261,7 @@ beforeEach(async () => {
       previewPrNumber: 5,
       containerId: "preview-container",
       sourceToken: "CIPHER-preview",
+      envVars: "CIPHER-env",
     })
     .returning();
   previewId = preview!.id;
@@ -417,7 +418,7 @@ describe("who may call what", () => {
 /** Every column but the secrets, plus whether they are set. */
 const publicKeys = (row: object) =>
   [
-    ...Object.keys(row).filter((k) => k !== "sourceToken" && k !== "webhookSecret"),
+    ...Object.keys(row).filter((k) => !["sourceToken", "webhookSecret", "envVars"].includes(k)),
     "hasSourceToken",
     "hasWebhookSecret",
   ].sort();
@@ -436,7 +437,14 @@ describe("byId", () => {
       deployments: [{ id: deploymentId }],
     });
     expect(Object.keys(app).sort()).toEqual(
-      [...publicKeys(await appRow()), "canViewEnv", "projectRole", "domains", "deployments"].sort(),
+      [
+        ...publicKeys(await appRow()),
+        "envVars",
+        "canViewEnv",
+        "projectRole",
+        "domains",
+        "deployments",
+      ].sort(),
     );
     expect(JSON.stringify(app)).not.toContain("CIPHER");
   });
@@ -513,7 +521,7 @@ describe("create", () => {
     });
     expect(encryption.decrypt(row.sourceToken!)).toBe("ghp_x");
 
-    const { sourceToken: _t, webhookSecret: _w, ...rest } = row;
+    const { sourceToken: _t, webhookSecret: _w, envVars: _e, ...rest } = row;
     expect(created).toEqual({ ...rest, hasSourceToken: true, hasWebhookSecret: false });
     expect(await audit()).toMatchObject([
       {
@@ -667,7 +675,7 @@ describe("update", () => {
     });
     expect(after.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime());
 
-    const { sourceToken: _t, webhookSecret: _w, ...rest } = after;
+    const { sourceToken: _t, webhookSecret: _w, envVars: _e, ...rest } = after;
     expect(updated).toEqual({ ...rest, hasSourceToken: true, hasWebhookSecret: true });
     expect((await audit())[0]).toMatchObject({
       action: "application.update",
@@ -794,7 +802,7 @@ describe("updateEnvVars", () => {
     expect(JSON.stringify(logged)).not.toContain("hush");
   });
 
-  it("does not return the source token or webhook secret", async () => {
+  it("returns no secret, not even encrypted", async () => {
     const updated = await operator().updateEnvVars({ id: appId, envVars: {} });
     expect(Object.keys(updated).sort()).toEqual(publicKeys(await appRow()));
     expect(JSON.stringify(updated)).not.toContain("CIPHER");

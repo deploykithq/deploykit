@@ -18,7 +18,7 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`) and `applications` (`application.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`) and `compose` (`compose.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
@@ -137,6 +137,22 @@ resolves it by its SHA-256 — the only form stored — and sets `ctx.apiToken`.
   terminal; `routes/game-files.ts` rejects tokens explicitly.
 - `logAction` records `metadata.apiToken` (`id`, `name`) for anything done with
   a token.
+
+### Database backups
+
+`modules/databases/infrastructure/runtime/`: `engine-commands.ts` holds how each
+engine is dumped and restored, `local-backup-files.ts` the files, and
+`workers/backup.worker.ts` only calls it. Rules that are easy to break:
+
+- **Commands run inside the database's own container**, through
+  `docker.execInContainer` (`services/container-exec.ts`), locally or over SSH.
+  The password is read from the container's environment, so it never travels.
+- **A failed dump must not look like a backup.** Never pipe a dump to `gzip`
+  without `pipefail`; the file is written as `*.partial` and renamed at the end.
+- **A restore replaces what is there.** PostgreSQL empties its schemas in the
+  same transaction as the dump; Redis is told `SHUTDOWN NOSAVE`, or it would
+  write its memory over the restored file.
+- **`mariadb:11` has no `mysql*` binaries**, only `mariadb*` ones.
 
 ### Compose stacks & templates
 

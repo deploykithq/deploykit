@@ -180,6 +180,7 @@ beforeEach(async () => {
       containerId: "app-container",
       sourceToken: "CIPHER-token",
       webhookSecret: "CIPHER-hook",
+      envVars: "CIPHER-env",
     })
     .returning();
   await db.insert(applications).values({ projectId, name: "never-deployed" });

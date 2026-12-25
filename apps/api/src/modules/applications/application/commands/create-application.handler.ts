@@ -3,11 +3,11 @@ import { Application } from "../../domain/application.entity";
 import { findRepository } from "../find-repository";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";
+import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
 import type { PublicApplication } from "../../domain/application.entity";
 import type { ApplicationRepository } from "../../domain/application.repository";
 import type { GithubConnections } from "../../domain/github-connections";
-import type { SecretBox } from "../../domain/secret-box";
 import type { CreateApplicationCommand } from "./create-application.command";
 
 export class CreateApplicationHandler {

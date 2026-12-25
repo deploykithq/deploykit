@@ -1,3 +1,4 @@
+import type { ContainerStats } from "../../../shared/domain/container-stats";
 import type { Application } from "./application.entity";
 import type { Domain } from "./domain";
 
@@ -5,12 +6,6 @@ import type { Domain } from "./domain";
 export interface ApplicationRef {
   id: string;
   serverId: string | null;
-}
-
-export interface ContainerStats {
-  cpu: number;
-  memory: { used: number; total: number; percent: number };
-  network: { rx: number; tx: number };
 }
 
 export interface ContainerInstance {

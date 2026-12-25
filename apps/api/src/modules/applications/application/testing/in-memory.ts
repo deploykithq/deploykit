@@ -2,6 +2,7 @@ import { Application } from "../../domain/application.entity";
 import { Deployment } from "../../domain/deployment.entity";
 
 import type { ProjectRole } from "../../../../shared/domain/project-role";
+import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
 import type { ApplicationRuntime, RunSpec } from "../../domain/application-runtime";
 import type { ApplicationState } from "../../domain/application.entity";
@@ -12,7 +13,6 @@ import type { DeploymentRepository } from "../../domain/deployment.repository";
 import type { Domain } from "../../domain/domain";
 import type { DomainRepository } from "../../domain/domain.repository";
 import type { MaintenancePage } from "../../domain/maintenance-page";
-import type { SecretBox } from "../../domain/secret-box";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

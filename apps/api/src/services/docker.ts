@@ -3,6 +3,9 @@ import { PassThrough } from "stream";
 import { docker, ensureNetwork, connectToNetwork } from "../lib/docker";
 import { buildTraefikLabels } from "../lib/traefik";
 
+import { execInLocalContainer } from "./container-exec";
+
+import type { ContainerExecOptsI } from "./container-exec";
 import type { OneOffSpecI } from "./task-runner";
 
 interface CreateContainerOptsI {
@@ -560,6 +563,19 @@ export class DockerService {
    * secrets never appear in the host's process list. AutoRemove is off because
    * we need `wait()`'s status code before the container disappears.
    */
+  async getStartedAt(containerId: string): Promise<string | null> {
+    const { State } = await docker.getContainer(containerId).inspect();
+    return State.StartedAt || null;
+  }
+
+  execInContainer(
+    containerId: string,
+    argv: string[],
+    opts: ContainerExecOptsI,
+  ): Promise<void> {
+    return execInLocalContainer(containerId, argv, opts);
+  }
+
   async runOneOff(
     spec: OneOffSpecI,
     onLog: (chunk: string) => void,

@@ -3,8 +3,10 @@ import { injectToken, sanitizeGitRef, credentialStoreLine } from "./git";
 import { shellEscape } from "../lib/shell";
 import { buildTraefikLabels } from "../lib/traefik";
 
+import { execInRemoteContainer } from "./container-exec";
 import { explainStartFailure } from "./docker";
 
+import type { ContainerExecOptsI } from "./container-exec";
 import type { OneOffSpecI } from "./task-runner";
 import type { OneOffResultI } from "./docker";
 
@@ -562,6 +564,22 @@ export class RemoteDockerService {
     await this.exec(
       `printf '%s' ${shellEscape(lines)} > ${shellEscape(dirPath)}/.env`,
     );
+  }
+
+  async getStartedAt(containerId: string): Promise<string | null> {
+    const result = await this.exec(
+      this.docker(`inspect -f '{{.State.StartedAt}}' ${shellEscape(containerId)}`),
+    );
+    if (result.code !== 0) throw new Error(result.stderr || result.stdout);
+    return result.stdout.trim() || null;
+  }
+
+  execInContainer(
+    containerId: string,
+    argv: string[],
+    opts: ContainerExecOptsI,
+  ): Promise<void> {
+    return execInRemoteContainer(this.opts, `${this.s}docker`, containerId, argv, opts);
   }
 
   /**

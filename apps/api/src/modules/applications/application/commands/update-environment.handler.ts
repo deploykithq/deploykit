@@ -2,10 +2,10 @@ import { assertCanOperate } from "../../../../shared/domain/project-role";
 import { findExisting } from "../find-application";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";
+import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
 import type { PublicApplication } from "../../domain/application.entity";
 import type { ApplicationRepository } from "../../domain/application.repository";
-import type { SecretBox } from "../../domain/secret-box";
 import type { UpdateEnvironmentCommand } from "./update-environment.command";
 
 export class UpdateEnvironmentHandler {

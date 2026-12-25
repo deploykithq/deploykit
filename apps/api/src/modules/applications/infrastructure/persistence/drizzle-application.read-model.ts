@@ -12,7 +12,8 @@ const findDetail = async (db: DB, id: string) => {
     where: eq(applications.id, id),
     with: { domains: true, deployments: true },
   });
-  return row ? toPublicApplication(row) : null;
+  // Sealed, for the handler to open if the caller may see it.
+  return row ? { ...toPublicApplication(row), envVars: row.envVars } : null;
 };
 
 const listPreviews = async (db: DB, parentId: string) => {

@@ -3,11 +3,11 @@ import { getDockerForServer } from "../../../../services/docker-factory";
 
 import type { DockerService } from "../../../../services/docker";
 import type { DockerServiceI } from "../../../../services/docker-factory";
+import type { ContainerStats } from "../../../../shared/domain/container-stats";
 import type {
   ApplicationRef,
   ApplicationRuntime,
   ContainerInstance,
-  ContainerStats,
   RunSpec,
 } from "../../domain/application-runtime";
 

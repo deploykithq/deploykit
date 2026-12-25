@@ -2,8 +2,8 @@ import { canView, canViewSecrets } from "../../../../shared/domain/project-role"
 import { applicationNotFound } from "../find-application";
 
 import type { ProjectRole } from "../../../../shared/domain/project-role";
+import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
-import type { SecretBox } from "../../domain/secret-box";
 import type { ApplicationDetail, ApplicationReadModel } from "./application.read-model";
 import type { GetApplicationQuery } from "./get-application.query";
 

@@ -1,7 +1,8 @@
 import { findVisible } from "../find-application";
 
+import type { ContainerStats } from "../../../../shared/domain/container-stats";
 import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime, ContainerStats } from "../../domain/application-runtime";
+import type { ApplicationRuntime } from "../../domain/application-runtime";
 import type { ApplicationRepository } from "../../domain/application.repository";
 import type { GetApplicationStatsQuery } from "./get-application-stats.query";
 

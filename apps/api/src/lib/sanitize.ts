@@ -14,15 +14,19 @@
 type WithAppSecrets = {
   sourceToken?: string | null;
   webhookSecret?: string | null;
+  envVars?: string | null;
 };
 
 type WithDbSecrets = {
   dbPassword?: string | null;
 };
 
-/** Drop an application's encrypted columns, keeping "is it set?" visible. */
+/**
+ * Drop an application's encrypted columns, keeping "is it set?" visible. The
+ * environment goes without a flag: `application.byId` is where to read it.
+ */
 const toPublicApplication = <T extends WithAppSecrets>(app: T) => {
-  const { sourceToken, webhookSecret, ...rest } = app;
+  const { sourceToken, webhookSecret, envVars: _envVars, ...rest } = app;
   return {
     ...rest,
     hasSourceToken: !!sourceToken,

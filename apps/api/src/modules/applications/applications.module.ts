@@ -4,6 +4,7 @@
  */
 import { db } from "../../db/index";
 import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
+import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
 import { AddDomainHandler } from "./application/commands/add-domain.handler";
 import { CreateApplicationHandler } from "./application/commands/create-application.handler";
@@ -29,7 +30,6 @@ import { DrizzleApplicationReadModel } from "./infrastructure/persistence/drizzl
 import { DrizzleApplicationRepository } from "./infrastructure/persistence/drizzle-application.repository";
 import { DrizzleDeploymentRepository } from "./infrastructure/persistence/drizzle-deployment.repository";
 import { DrizzleDomainRepository } from "./infrastructure/persistence/drizzle-domain.repository";
-import { aesSecretBox as secrets } from "./infrastructure/runtime/aes-secret-box";
 import { BullmqDeploymentQueue } from "./infrastructure/runtime/bullmq-deployment-queue";
 import { DockerApplicationRuntime } from "./infrastructure/runtime/docker-application-runtime";
 import { GithubAppConnections } from "./infrastructure/runtime/github-app-connections";

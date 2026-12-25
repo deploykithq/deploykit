@@ -11,6 +11,7 @@ import {
 } from "./compose-runner";
 
 import type { OneOffSpecI } from "./task-runner";
+import type { ContainerExecOptsI } from "./container-exec";
 import type { OneOffResultI } from "./docker";
 
 // Shared local instance
@@ -88,6 +89,10 @@ export interface DockerServiceI {
     memory: { used: number; total: number; percent: number };
     network: { rx: number; tx: number };
   } | null>;
+  /** Null when it never started. Changes every time it does. */
+  getStartedAt(containerId: string): Promise<string | null>;
+  /** Rejects with what it printed to stderr unless it exits with 0. */
+  execInContainer(containerId: string, argv: string[], opts: ContainerExecOptsI): Promise<void>;
   runOneOff(
     spec: OneOffSpecI,
     onLog: (chunk: string) => void,

@@ -5,6 +5,7 @@ import { alreadyDeploying } from "../deployment-launcher";
 import { applicationNotFound } from "../find-application";
 
 import type { AuditLog } from "../../../../shared/application/audit.port";
+import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
 import type { ApplicationRuntime } from "../../domain/application-runtime";
 import type { Application } from "../../domain/application.entity";
@@ -14,7 +15,6 @@ import type { DeploymentState } from "../../domain/deployment.entity";
 import type { DeploymentRepository } from "../../domain/deployment.repository";
 import type { Domain } from "../../domain/domain";
 import type { DomainRepository } from "../../domain/domain.repository";
-import type { SecretBox } from "../../domain/secret-box";
 import type { StatusEvents } from "../../domain/status-events";
 import type { RollbackApplicationCommand } from "./rollback-application.command";
 

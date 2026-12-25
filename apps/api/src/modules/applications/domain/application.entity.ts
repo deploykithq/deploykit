@@ -116,8 +116,11 @@ export interface ConnectedRepository {
   defaultBranch: string;
 }
 
-/** An application as clients see it: whether its secrets are set, not what they are. */
-export type PublicApplication = Omit<ApplicationState, "sourceToken" | "webhookSecret"> & {
+/** An application as clients see it: without its secrets, not even sealed. */
+export type PublicApplication = Omit<
+  ApplicationState,
+  "sourceToken" | "webhookSecret" | "envVars"
+> & {
   hasSourceToken: boolean;
   hasWebhookSecret: boolean;
 };
@@ -291,7 +294,7 @@ export class Application {
   }
 
   toPublic(): PublicApplication {
-    const { sourceToken, webhookSecret, ...rest } = this.state;
+    const { sourceToken, webhookSecret, envVars: _envVars, ...rest } = this.state;
     return { ...rest, hasSourceToken: !!sourceToken, hasWebhookSecret: !!webhookSecret };
   }
 
