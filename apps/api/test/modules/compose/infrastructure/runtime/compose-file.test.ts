@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
 
-import { ComposeFileError, transformCompose, listComposeServices } from "../../src/services/compose";
+import { ComposeFileError, transformCompose, listComposeServices } from "../../../../../src/modules/compose/infrastructure/runtime/compose-file";
 
 const BASE = `
 services:

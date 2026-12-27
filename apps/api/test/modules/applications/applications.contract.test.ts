@@ -81,8 +81,8 @@ vi.mock("../../../src/services/docker-factory", () => ({
     ),
   }),
 }));
-vi.mock("../../../src/services/github-app", async (orig) => ({
-  ...(await orig<typeof import("../../../src/services/github-app")>()),
+vi.mock("../../../src/modules/github/infrastructure/runtime/github-app", async (orig) => ({
+  ...(await orig<typeof import("../../../src/modules/github/infrastructure/runtime/github-app")>()),
   getInstallationById: h.installation,
   installationCanAccessRepo: h.repo,
 }));

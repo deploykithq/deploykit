@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { applications, composeServices, databases } from "../../../../db/schema/index";
 import { decrypt, decryptEnvVars } from "../../../../lib/encryption";
-import { listComposeServices } from "../../../../services/compose";
+import { listComposeServices } from "../../../compose/compose.api";
 import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
 import { targetOf } from "../../domain/task-target";
 import { buildOneOffSpec, oneOffName } from "./one-off-spec";

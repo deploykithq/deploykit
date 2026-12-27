@@ -1,7 +1,5 @@
 import { Server as SocketServer } from "socket.io";
 
-import { registerTerminalHandlers } from "../services/terminal";
-
 import {
   verifySocketAuth,
   canViewDeployment,
@@ -11,6 +9,7 @@ import {
 
 import type { UserT } from "../db/schema/index";
 import type { Server as HttpServer } from "http";
+import type { Socket } from "socket.io";
 
 let io: SocketServer | null = null;
 
@@ -24,6 +23,8 @@ interface LogStreamHooks {
 const initSocket = (
   httpServer: HttpServer,
   logHooks: LogStreamHooks = {},
+  /** Given every socket that connects, for the events of a module. */
+  gateways: ((socket: Socket) => void)[] = [],
 ): SocketServer => {
   if (!process.env.WEB_URL && process.env.NODE_ENV === "production") {
     console.warn(
@@ -111,8 +112,7 @@ const initSocket = (
       console.log(`[socket] Client disconnected: ${socket.id}`);
     });
 
-    // Terminal (web shell)
-    registerTerminalHandlers(socket);
+    for (const register of gateways) register(socket);
   });
 
   return io;

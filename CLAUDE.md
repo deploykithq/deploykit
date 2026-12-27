@@ -18,11 +18,11 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`), `terminal` (the web shell, over Socket.IO) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — What several modules use: Docker operations (local and over SSH), Compose, SSH, GitHub's API, notifications. What only one uses lives in it
+- **`services/`** — Technical pieces several modules share: Docker and Compose (local and over SSH), SSH, the template registry. What belongs to a module lives in it
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -41,6 +41,7 @@ modules/projects/
     runtime/       Docker and queue adapters
     trpc/          projects.router.ts, dto/*.dto.ts
   projects.module.ts
+  projects.api.ts  what other modules may use of it
 ```
 
 Dependencies point inwards only: `infrastructure` → `application` → `domain`.
@@ -59,6 +60,9 @@ counterparts — not even a type from `db/`, `lib/` or a package.
 - **Repositories** map with private `toDomain` / `toOrm`. `save` writes only
   the changed columns, so simultaneous edits do not undo each other.
 - **Routers** pick the procedure builder, validate the DTO and run one handler.
+- **`<name>.api.ts`** is the only door of a module: others import it, never its
+  insides. Only a `.module.ts`, or a file outside the modules, may also import
+  another `.module.ts`. `shared/` imports no module. The same test checks it.
 - **`<name>.module.ts`** is the composition root, the only file that knows every
   layer. It replaces Nest's DI container: handlers are plain classes, called
   directly rather than through a command bus, which would lose tRPC's types.
@@ -193,6 +197,17 @@ changing a rule takes `canOperate` there, and `channelConfig` (it may hold a
 secret URL) is only shown to operators. Live events go through `emitToViewers`
 in `lib/socket.ts`, never `io.emit`, which reaches everyone connected.
 
+### Notifications and the web terminal
+
+- **A kind of notification channel is one file** in
+  `modules/notifications/infrastructure/channels/` and a line in its `index.ts`.
+  An address a user wrote goes through `postJsonToUser`, which checks it.
+- **Never trust the data of a Socket.IO event**: nobody catches what a listener
+  throws, and it stops the whole API. `terminal.gateway.ts` reads every field
+  through a check; do the same in any new one.
+- A module listens to sockets through a gateway given to `initSocket` in
+  `index.ts`; `lib/socket.ts` knows no module.
+
 ### Sessions
 
 `modules/accounts/infrastructure/runtime/jwt-sessions.ts`. An access token lasts
@@ -262,7 +277,7 @@ catalogue holding `docker-compose.yml` + `template.json` (+ an optional logo):
   pnpm --filter @deploykit/shared schema:emit -- --out ../../../deploykit-templates/schema/template.schema.json
   ```
 
-`services/compose.ts` injects, at deploy time only, the `deploykit.*` ownership labels
+`compose-file.ts` (`modules/compose/infrastructure/runtime/`) injects, at deploy time only, the `deploykit.*` ownership labels
 (which is how logs, metrics and the terminal find a stack's containers), the Traefik
 labels for routed services, and the shared network. The user's Compose file is never
 rewritten on disk.
@@ -450,7 +465,7 @@ detectable under Node ESM.
 
 **Authorization: both layers, always.** Defining or running a command is
 `operatorProcedure` **and** project `canOperate` — running an arbitrary command
-in a container is the web terminal in power, and `services/terminal.ts` gates
+in a container is the web terminal in power, and `modules/terminal` gates
 that on the *global* role, so gating only on the project role would hand
 arbitrary execution to a global viewer who is operator of one project. Run
 metadata is `canView`; run **output** is `canViewSecrets`, because a migration
@@ -488,7 +503,7 @@ only place that decides, and `git-source-code.ts` just asks it.
   id, so `syncInstallation` asks each App until one owns it.
 - **Installation tokens expire in an hour**, so they are cached in Redis
   (encrypted, like every other secret) and the in-process promise map in
-  `services/github-app.ts` gives single-flight: N concurrent deploys of one
+  `modules/github/infrastructure/runtime/github-app.ts` gives single-flight: N concurrent deploys of one
   installation mint once. That map is registered *before* the function's first
   `await` — checking it after one lets every caller race past.
 - **Repositories are identified by GitHub's numeric id**, not by URL.
@@ -502,7 +517,7 @@ only place that decides, and `git-source-code.ts` just asks it.
   body silently dropped deliveries whose JSON escaping differed.
 - **`deployments.commit_hash` holds the full 40-character SHA**, because
   GitHub's statuses API rejects an abbreviated one. Everything a human or
-  Docker sees shortens it with `shortSha()` from `services/git.ts` or the domain's `shortHash()` — including
+  Docker sees shortens it with `shortHash()` from `shared/domain/built-image.ts` — including
   the image tag, which would otherwise be 40 characters long.
 - **Nothing in `github-status.ts` (`modules/applications/infrastructure/runtime/`) may fail a deploy.** Every entry
   point swallows its errors, and callers use `void`: GitHub being unreachable

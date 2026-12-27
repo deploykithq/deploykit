@@ -159,7 +159,7 @@ vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/game-catalo
     return { cleared: 3 };
   },
 }));
-vi.mock("../../../src/services/instance-settings", () => ({
+vi.mock("../../../src/modules/game-servers/infrastructure/runtime/instance-settings", () => ({
   getSetting: async (key: string) => h.settings[key] ?? null,
 }));
 vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => {

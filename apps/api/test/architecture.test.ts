@@ -50,11 +50,27 @@ const violations = (file: string, source: string): string[] => {
     .map((target) => `${file} → ${target}`);
 };
 
-const sourceFiles = ["modules", "shared"].flatMap((root) =>
-  readdirSync(join(SRC, root), { recursive: true, encoding: "utf8" })
-    .map((path) => posix(join(root, path)))
-    .filter((path) => path.endsWith(".ts")),
-);
+const sourceFiles = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+  .map(posix)
+  .filter((path) => path.endsWith(".ts"));
+
+/**
+ * A module is used through its `<name>.api.ts`, or `<name>.module.ts` by those
+ * who put things together: never through its insides. `shared/` uses none.
+ */
+const trespasses = (file: string, source: string): string[] => {
+  const moduleOf = (path: string) => /^modules\/([^/]+)\//.exec(path)?.[1];
+  const isRoot = !file.startsWith("modules/") || file.endsWith(".module.ts");
+  return importsOf(file, source)
+    .filter((target) => {
+      const owner = moduleOf(target);
+      if (!owner || owner === moduleOf(file)) return false;
+      if (file.startsWith("shared/")) return true;
+      const door = `modules/${owner}/${owner}`;
+      return target !== `${door}.api` && !(isRoot && target === `${door}.module`);
+    })
+    .map((target) => `${file} → ${target}`);
+};
 
 describe("the dependency rule", () => {
   it("holds in every module", () => {
@@ -62,6 +78,25 @@ describe("the dependency rule", () => {
     expect(
       sourceFiles.flatMap((file) => violations(file, readFileSync(join(SRC, file), "utf8"))),
     ).toEqual([]);
+  });
+
+  it("lets nobody into the insides of a module", () => {
+    expect(
+      sourceFiles.flatMap((file) => trespasses(file, readFileSync(join(SRC, file), "utf8"))),
+    ).toEqual([]);
+
+    const bad = (file: string, target: string) =>
+      trespasses(file, `import { x } from "${target}";`).length > 0;
+    const adapter = "modules/x/infrastructure/runtime/a.ts";
+    expect(bad(adapter, "../../../y/infrastructure/runtime/b")).toBe(true);
+    expect(bad(adapter, "../../../y/y.module")).toBe(true);
+    expect(bad("lib/a.ts", "../modules/y/domain/y")).toBe(true);
+    expect(bad("shared/infrastructure/a.ts", "../../modules/y/y.api")).toBe(true);
+
+    expect(bad(adapter, "../../../y/y.api")).toBe(false);
+    expect(bad(adapter, "./b")).toBe(false);
+    expect(bad("modules/x/x.module.ts", "../y/y.module")).toBe(false);
+    expect(bad("index.ts", "./modules/y/y.module")).toBe(false);
   });
 
   it("catches what it is meant to catch", () => {

@@ -5,7 +5,7 @@ import { gameServerMods } from "../../../../db/schema/index";
 import { newestVersion, pickVersion } from "../../domain/mod";
 import { DomainError } from "../../../../shared/domain/errors";
 
-import { getSetting } from "../../../../services/instance-settings";
+import { getSetting } from "../runtime/instance-settings";
 import { adapterFor, contextFor, resolveVersionAlias, ModSourceError } from "./mod-sources/index";
 import {
   compatFilter,

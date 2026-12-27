@@ -7,7 +7,7 @@ import { auditLogs, containerLogs } from "../../db/schema/index";
 import { redis } from "../../lib/redis";
 import { serviceRole } from "../../lib/socket-auth";
 import { repeat, repeatDaily } from "../../shared/infrastructure/schedule";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { ManageAlertRulesHandler } from "./application/commands/manage-alert-rules.handler";
 import { AlertWatcher } from "./application/jobs/alert-watcher";
 import { CollectLogsHandler } from "./application/jobs/collect-logs.handler";

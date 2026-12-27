@@ -1,4 +1,4 @@
-import { getInstallationById, installationCanAccessRepo } from "../../../../services/github-app";
+import { getInstallationById, installationCanAccessRepo } from "../../../github/github.api";
 
 import type { GithubConnections, GithubInstallation } from "../../domain/github-connections";
 

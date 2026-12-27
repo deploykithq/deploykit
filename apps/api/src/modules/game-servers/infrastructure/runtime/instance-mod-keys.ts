@@ -1,4 +1,4 @@
-import { setSetting, settingStatus } from "../../../../services/instance-settings";
+import { setSetting, settingStatus } from "./instance-settings";
 import { ModSourceError, validateModKey } from "../catalogues/mod-sources/index";
 import { DomainError } from "../../../../shared/domain/errors";
 

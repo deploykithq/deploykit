@@ -9,7 +9,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("../../../../../src/db/index", () => ({ db: {} }));
 vi.mock("../../../../../src/lib/redis", () => ({ redis: { get: vi.fn(async () => null), set: vi.fn() } }));
-vi.mock("../../../../../src/services/instance-settings", () => ({ getSetting: vi.fn(async () => null) }));
+vi.mock("../../../../../src/modules/game-servers/infrastructure/runtime/instance-settings", () => ({ getSetting: vi.fn(async () => null) }));
 vi.mock("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
   ...(await orig<typeof import("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),
   resolveVersionAlias: vi.fn(async () => "1.21.4"),

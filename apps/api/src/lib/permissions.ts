@@ -19,4 +19,4 @@ export {
   getProjectRoleByComposeId,
   getProjectRoleByGameServerId,
   getAccessibleProjectIds,
-} from "../modules/projects/infrastructure/persistence/drizzle-project-access";
+} from "../modules/projects/projects.api";

@@ -5,7 +5,7 @@
 import { db } from "../../db/index";
 import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { repeatDaily } from "../../shared/infrastructure/schedule";
 import { CheckServerHealthHandler } from "./application/commands/check-server-health.handler";
 import { CreateLocalServerHandler } from "./application/commands/create-local-server.handler";

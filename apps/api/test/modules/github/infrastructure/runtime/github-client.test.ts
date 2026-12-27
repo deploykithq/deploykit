@@ -4,7 +4,7 @@ import {
   ghRequest,
   ghPaginate,
   GitHubApiError,
-} from "../../src/services/github-client";
+} from "../../../../../src/modules/github/infrastructure/runtime/github-client";
 
 const jsonResponse = (
   body: unknown,
@@ -84,9 +84,7 @@ describe("ghRequest", () => {
   });
 
   it("never leaks the credential into the error", async () => {
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse({ message: "Bad credentials" }, { status: 401 }),
-    );
+    fetchMock.mockResolvedValueOnce(jsonResponse({ message: "Bad credentials" }, { status: 401 }));
 
     const secret = "ghs_supersecrettokenvalue0123456789";
     const err = await ghRequest("/app", {
@@ -161,9 +159,7 @@ describe("ghRequest", () => {
   });
 
   it("reports a timeout as a GitHubApiError rather than an AbortError", async () => {
-    fetchMock.mockRejectedValueOnce(
-      Object.assign(new Error("aborted"), { name: "TimeoutError" }),
-    );
+    fetchMock.mockRejectedValueOnce(Object.assign(new Error("aborted"), { name: "TimeoutError" }));
 
     await expect(ghRequest("/app")).rejects.toMatchObject({
       status: 0,
@@ -185,9 +181,7 @@ describe("ghPaginate", () => {
           },
         ),
       )
-      .mockResolvedValueOnce(
-        jsonResponse({ repositories: [{ full_name: "acme/two" }] }),
-      );
+      .mockResolvedValueOnce(jsonResponse({ repositories: [{ full_name: "acme/two" }] }));
 
     const { items, truncated } = await ghPaginate<string>(
       "/installation/repositories",

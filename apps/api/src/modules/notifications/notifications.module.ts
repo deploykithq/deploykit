@@ -3,9 +3,9 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { sendTestNotification } from "../../services/notifier";
+import { sendTestNotification } from "./infrastructure/runtime/notifier";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { ChannelGuard } from "./application/channel-guard";
 import { ManageChannelsHandler } from "./application/commands/manage-channels.handler";
 import { ListChannelsHandler } from "./application/queries/list-channels.handler";

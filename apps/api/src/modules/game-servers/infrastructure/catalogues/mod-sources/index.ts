@@ -1,4 +1,4 @@
-import { getSetting } from "../../../../../services/instance-settings";
+import { getSetting } from "../../runtime/instance-settings";
 
 import { curseforge } from "./curseforge";
 import { modrinth } from "./modrinth";

@@ -1,4 +1,4 @@
-import { fireNotification } from "../../../../services/notifier";
+import { fireNotification } from "../../../notifications/notifications.api";
 
 import type { BackupNews } from "../../domain/backup-news";
 import type { Database } from "../../domain/database.entity";

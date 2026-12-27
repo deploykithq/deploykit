@@ -58,7 +58,7 @@ vi.mock("../../../src/lib/socket", () => ({
   emitTaskLog: (...args: unknown[]) => h.emitted.push(["log", ...args]),
   emitTaskStatus: (...args: unknown[]) => h.emitted.push(["status", ...args]),
 }));
-vi.mock("../../../src/services/notifier", () => ({
+vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     h.notified.push(event);
     throw new Error("nobody listens");

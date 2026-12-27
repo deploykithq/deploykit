@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../db/index";
-import { instanceSettings } from "../db/schema/index";
-import { encrypt, decrypt } from "../lib/encryption";
+import { db } from "../../../../db/index";
+import { instanceSettings } from "../../../../db/schema/index";
+import { encrypt, decrypt } from "../../../../lib/encryption";
 
 /**
  * Instance-wide settings an admin edits at runtime — today, the CurseForge
@@ -51,9 +51,7 @@ const settingStatus = async (
   key: string,
 ): Promise<{ configured: boolean; last4: string | null }> => {
   const value = await getSetting(key);
-  return value
-    ? { configured: true, last4: value.slice(-4) }
-    : { configured: false, last4: null };
+  return value ? { configured: true, last4: value.slice(-4) } : { configured: false, last4: null };
 };
 
 export { getSetting, setSetting, settingStatus, clearSettingsCache };

@@ -1,4 +1,4 @@
-import { ComposeFileError, listComposeServices } from "../../../../services/compose";
+import { ComposeFileError, listComposeServices } from "./compose-file";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { ComposeFiles } from "../../domain/compose-files";

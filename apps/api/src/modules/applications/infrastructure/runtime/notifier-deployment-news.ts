@@ -1,4 +1,4 @@
-import { fireNotification } from "../../../../services/notifier";
+import { fireNotification } from "../../../notifications/notifications.api";
 import { shortHash } from "../../../../shared/domain/built-image";
 
 import type { Application } from "../../domain/application.entity";

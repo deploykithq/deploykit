@@ -120,7 +120,7 @@ vi.mock("../../../src/lib/socket", () => ({
   emitDeployStatus: (...args: unknown[]) => did("status", ...args),
   emitServiceStatus: vi.fn(),
 }));
-vi.mock("../../../src/services/notifier", () => ({
+vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     did("notify", event);
     throw new Error("nobody listens");
@@ -131,7 +131,7 @@ vi.mock("../../../src/modules/applications/infrastructure/runtime/github-status"
   reportDeployOutcome: async (...args: unknown[]) => did("outcome", ...args),
   upsertPreviewComment: vi.fn(),
 }));
-vi.mock("../../../src/services/github-app", () => ({
+vi.mock("../../../src/modules/github/infrastructure/runtime/github-app", () => ({
   getInstallationById: async (id: string) => (h.fail.installation ? null : { id }),
   getInstallationToken: async () => {
     did("token");

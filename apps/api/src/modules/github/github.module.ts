@@ -3,10 +3,10 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { invalidateRepositoryCache } from "../../services/github-app";
+import { invalidateRepositoryCache } from "./infrastructure/runtime/github-app";
 import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { AppRegistrar } from "./application/app-registrar";
 import { CompleteManifestHandler } from "./application/commands/complete-manifest.handler";
 import { ConnectAppHandler } from "./application/commands/connect-app.handler";

@@ -37,17 +37,6 @@ const credentialStoreLine = (url: string, token: string): string | null => {
 };
 
 /**
- * Abbreviate a commit SHA for anything a human or Docker reads.
- *
- * Deployments store the full 40-character SHA because GitHub's commit status
- * API rejects an abbreviated one, so every display path shortens it here
- * instead. Anything that isn't a full SHA (notably the "latest" placeholder
- * and "unknown") is passed through untouched.
- */
-const shortSha = (hash: string, len = 7): string =>
-  /^[0-9a-f]{40}$/i.test(hash) ? hash.slice(0, len) : hash;
-
-/**
  * Sanitize a git ref (branch/tag name) to prevent shell injection.
  * Git refs only allow: alphanumeric, -, _, ., /
  */
@@ -59,4 +48,4 @@ const sanitizeGitRef = (ref: string): string => {
   return sanitized;
 };
 
-export { injectToken, sanitizeGitRef, shortSha, credentialStoreLine };
+export { injectToken, sanitizeGitRef, credentialStoreLine };

@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 
 import { redis } from "../../../../lib/redis";
 import { isLiterallyPublicUrl } from "../../../../lib/ssrf";
-import { ghRequest } from "../../../../services/github-client";
+import { ghRequest } from "./github-client";
 
 /**
  * GitHub App registration through the manifest flow.

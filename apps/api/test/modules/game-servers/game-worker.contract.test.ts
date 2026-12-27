@@ -68,7 +68,7 @@ vi.mock("../../../src/lib/docker", async (orig) => ({
   docker: { modem: { demuxStream: (stream: Readable, out: any) => stream.pipe(out) } },
 }));
 vi.mock("../../../src/lib/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../src/services/notifier", () => ({
+vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async ({ event, title }: any) => did("notify", event, title),
 }));
 vi.mock("../../../src/services/docker-factory", () => ({

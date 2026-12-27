@@ -35,7 +35,7 @@ vi.mock("../../../src/lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/services/notifier", () => ({
+vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: vi.fn(),
   notify: vi.fn(),
   sendTestNotification: async (...args: unknown[]) => {

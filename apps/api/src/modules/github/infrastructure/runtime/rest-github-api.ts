@@ -1,9 +1,5 @@
-import {
-  appAuth,
-  listInstallationRepositories,
-  listRepositoryBranches,
-} from "../../../../services/github-app";
-import { ghRequest, GitHubApiError } from "../../../../services/github-client";
+import { appAuth, listInstallationRepositories, listRepositoryBranches } from "./github-app";
+import { ghRequest, GitHubApiError } from "./github-client";
 import { askingGithub } from "./github-errors";
 import { installationFrom } from "./github-json";
 

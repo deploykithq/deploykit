@@ -1,8 +1,4 @@
-import {
-  disableMaintenance,
-  enableMaintenance,
-  syncMaintenance,
-} from "../../../../services/maintenance";
+import { disableMaintenance, enableMaintenance, syncMaintenance } from "./maintenance";
 
 import type { ApplicationRef } from "../../domain/application-runtime";
 import type { Application } from "../../domain/application.entity";

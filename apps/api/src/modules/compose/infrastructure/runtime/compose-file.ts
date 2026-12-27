@@ -1,6 +1,6 @@
 import { parse, stringify } from "yaml";
 
-import { buildTraefikLabels, type TraefikDomainI } from "../lib/traefik";
+import { buildTraefikLabels, type TraefikDomainI } from "../../../../lib/traefik";
 
 /**
  * Turns a blueprint's Compose file into the one DeployKit actually runs.
@@ -61,9 +61,7 @@ const parseCompose = (composeFile: string): ComposeDocI => {
 
   const services = (doc as ComposeDocI).services;
   if (!services || typeof services !== "object" || Array.isArray(services)) {
-    throw new ComposeFileError(
-      "Compose file has no `services:` block — nothing to deploy",
-    );
+    throw new ComposeFileError("Compose file has no `services:` block — nothing to deploy");
   }
   if (Object.keys(services).length === 0) {
     throw new ComposeFileError("Compose file declares no services");
@@ -94,10 +92,7 @@ const normalizeLabels = (raw: unknown): Record<string, string> => {
   }
   if (typeof raw === "object") {
     return Object.fromEntries(
-      Object.entries(raw as Record<string, unknown>).map(([k, v]) => [
-        k,
-        String(v),
-      ]),
+      Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, String(v)]),
     );
   }
   return {};
@@ -178,18 +173,13 @@ const transformCompose = (opts: TransformComposeOptsI): string => {
 
     const routes = routesByService.get(name);
     if (routes && routes.length > 0) {
-      Object.assign(
-        labels,
-        buildTraefikLabels(`dk-${opts.stackName}-${name}`, routes),
-      );
+      Object.assign(labels, buildTraefikLabels(`dk-${opts.stackName}-${name}`, routes));
       service.networks = withNetwork(service.networks, SHARED_NETWORK);
 
       // Traefik reaches the container over the shared network, so publishing a
       // host port adds nothing and collides with any other stack using it.
       if (service.ports) {
-        const exposed = new Set(
-          (Array.isArray(service.expose) ? service.expose : []).map(String),
-        );
+        const exposed = new Set((Array.isArray(service.expose) ? service.expose : []).map(String));
         for (const entry of Array.isArray(service.ports) ? service.ports : []) {
           const port = containerPortOf(entry);
           if (port) exposed.add(port);

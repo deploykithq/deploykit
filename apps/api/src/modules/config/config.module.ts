@@ -4,7 +4,7 @@
  */
 import { db } from "../../db/index";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { ExportConfigHandler } from "./application/commands/export-config.handler";
 import { ImportConfigHandler } from "./application/commands/import-config.handler";
 import { yamlConfigDocuments as documents } from "./infrastructure/documents/yaml-config-documents";

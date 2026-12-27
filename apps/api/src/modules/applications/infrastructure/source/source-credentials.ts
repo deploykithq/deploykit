@@ -1,5 +1,5 @@
 import { decrypt } from "../../../../lib/encryption";
-import { getInstallationById, getInstallationToken } from "../../../../services/github-app";
+import { getInstallationById, getInstallationToken } from "../../../github/github.api";
 
 /**
  * Resolve the credential a deploy should clone with.

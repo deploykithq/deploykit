@@ -1,0 +1,27 @@
+import { docker } from "../../../../lib/docker";
+import { terminalAccess, verifySocketAuth } from "../../../../lib/socket-auth";
+import { TerminalRefused } from "../../domain/terminal-access";
+
+import type { TerminalAccess } from "../../domain/terminal-access";
+
+/** Both roles: operator on the instance, and on the project that owns the container. */
+export const containerTerminalAccess: TerminalAccess = {
+  async check(token, container) {
+    const user = await verifySocketAuth(token);
+    if (!user || (user.role !== "admin" && user.role !== "operator")) {
+      throw new TerminalRefused("Unauthorized — operator or admin role required");
+    }
+    const info = await docker
+      .getContainer(container)
+      .inspect()
+      .catch(() => null);
+    const access = info && (await terminalAccess(user, info.Config?.Labels ?? {}, info.Id));
+    if (access === "forbidden") {
+      throw new TerminalRefused("Unauthorized — operator role on this project required");
+    }
+    if (!info || access !== "ok") throw new TerminalRefused("Container not found");
+    if (!info.State?.Running) throw new TerminalRefused("Container is not running");
+    // Never what was asked for, which could be a name and change hands.
+    return info.Id;
+  },
+};

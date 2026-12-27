@@ -3,12 +3,12 @@ import { eq } from "drizzle-orm";
 import { db } from "../../../../db/index";
 import { applications, deployments } from "../../../../db/schema/index";
 import type { ApplicationT } from "../../../../db/schema/index";
-import { shortSha } from "../../../../services/git";
+import { shortHash } from "../../../../shared/domain/built-image";
 import {
   asInstallation,
   getInstallationById,
   resolveRepoFullName,
-} from "../../../../services/github-app";
+} from "../../../github/github.api";
 
 /**
  * What DeployKit tells GitHub about a deploy.
@@ -165,7 +165,7 @@ const commentBody = async (
 ): Promise<string> => {
   const url = phase === "ready" ? await previewUrl(app.id) : null;
   const logs = deploymentUrl(app);
-  const commit = isFullSha(sha) ? ` (\`${shortSha(sha)}\`)` : "";
+  const commit = isFullSha(sha) ? ` (\`${shortHash(sha)}\`)` : "";
 
   const headline = {
     deploying: `**Deploying preview**${commit}...`,

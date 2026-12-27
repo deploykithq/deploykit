@@ -33,8 +33,8 @@ import {
   upsertBackupSchedule,
   upsertTaskSchedule,
 } from "../../../../lib/task-scheduler";
-import { listComposeServices } from "../../../../services/compose";
-import { installationCanAccessRepo } from "../../../../services/github-app";
+import { listComposeServices } from "../../../compose/compose.api";
+import { installationCanAccessRepo } from "../../../github/github.api";
 import {
   toApplicationValues,
   toDatabaseValues,

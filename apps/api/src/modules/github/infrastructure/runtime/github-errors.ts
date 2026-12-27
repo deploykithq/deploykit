@@ -1,4 +1,4 @@
-import { GitHubApiError } from "../../../../services/github-client";
+import { GitHubApiError } from "./github-client";
 import { DomainError } from "../../../../shared/domain/errors";
 
 /** Runs it, telling the user what GitHub said if it fails. */

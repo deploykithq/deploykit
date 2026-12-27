@@ -113,7 +113,8 @@ beforeAll(async () => {
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
   encryption = await import("../../../src/lib/encryption");
-  ({ invalidateGitHubApp: forgetApps } = await import("../../../src/services/github-app"));
+  ({ invalidateGitHubApp: forgetApps } =
+    await import("../../../src/modules/github/infrastructure/runtime/github-app"));
   for (const [name, [role]] of Object.entries(PEOPLE)) {
     const [user] = await db
       .insert(users)

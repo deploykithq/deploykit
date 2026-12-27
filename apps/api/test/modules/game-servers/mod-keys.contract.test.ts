@@ -52,7 +52,7 @@ beforeAll(async () => {
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
   ({ ModSourceError } = await import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index"));
-  ({ clearSettingsCache: forget } = await import("../../../src/services/instance-settings"));
+  ({ clearSettingsCache: forget } = await import("../../../src/modules/game-servers/infrastructure/runtime/instance-settings"));
   [admin] = (await db
     .insert(users)
     .values({ email: "a@example.com", password: "x", role: "admin" })

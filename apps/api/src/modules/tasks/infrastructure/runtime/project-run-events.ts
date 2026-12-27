@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { applications, composeServices, databases } from "../../../../db/schema/index";
 import { emitTaskStatus } from "../../../../lib/socket";
-import { fireNotification } from "../../../../services/notifier";
+import { fireNotification } from "../../../notifications/notifications.api";
 import { targetOf } from "../../domain/task-target";
 
 import type { DB } from "../../../../db/index";

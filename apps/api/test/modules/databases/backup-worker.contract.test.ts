@@ -45,7 +45,7 @@ vi.mock("../../../src/db/index", () => ({
   },
 }));
 vi.mock("../../../src/lib/redis", () => ({ redis: {}, backupQueue: {}, isRateLimited: vi.fn() }));
-vi.mock("../../../src/services/notifier", () => ({
+vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     did("notify", event);
     throw new Error("nobody listens");

@@ -6,7 +6,7 @@ import {
   getGitHubAppById,
   invalidateGitHubApp,
   listGitHubApps,
-} from "../../../../services/github-app";
+} from "../runtime/github-app";
 
 import type { DB } from "../../../../db/index";
 import type { GithubApp } from "../../domain/github-app";

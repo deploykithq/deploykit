@@ -13,8 +13,8 @@
  * It publishes no ports and keeps `unless-stopped` so a host reboot does not
  * silently reopen an app that is meant to be closed.
  */
-import { getDockerForServer } from "./docker-factory";
-import { buildTraefikLabels } from "../lib/traefik";
+import { getDockerForServer } from "../../../../services/docker-factory";
+import { buildTraefikLabels } from "../../../../lib/traefik";
 
 const MAINTENANCE_IMAGE = "nginx:alpine";
 const MAINTENANCE_PRIORITY = 10_000;
@@ -59,9 +59,7 @@ const renderMaintenancePage = (
 ): string => {
   const name = escapeHtml(appName);
   const initial = escapeHtml((appName.trim()[0] ?? "•").toUpperCase());
-  const custom = message?.trim()
-    ? escapeHtml(message.trim()).replace(/\r?\n/g, "<br>")
-    : "";
+  const custom = message?.trim() ? escapeHtml(message.trim()).replace(/\r?\n/g, "<br>") : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -149,8 +147,7 @@ const NGINX_CONF = `server {
 }
 `;
 
-const toB64 = (value: string): string =>
-  Buffer.from(value, "utf8").toString("base64");
+const toB64 = (value: string): string => Buffer.from(value, "utf8").toString("base64");
 
 /**
  * Both files travel base64-encoded in the environment so no quoting survives
@@ -203,16 +200,11 @@ const enableMaintenance = async (
 };
 
 /** Remove the maintenance container; a missing one is not an error. */
-const disableMaintenance = async (
-  app: Pick<MaintenanceAppI, "id" | "serverId">,
-): Promise<void> => {
+const disableMaintenance = async (app: Pick<MaintenanceAppI, "id" | "serverId">): Promise<void> => {
   const { docker } = await getDockerForServer(app.serverId);
-  await docker
-    .stopAndRemove(maintenanceContainerName(app.id))
-    .catch((err: unknown) => {
-      if (!/no such container|404/i.test(String((err as Error)?.message ?? err)))
-        throw err;
-    });
+  await docker.stopAndRemove(maintenanceContainerName(app.id)).catch((err: unknown) => {
+    if (!/no such container|404/i.test(String((err as Error)?.message ?? err))) throw err;
+  });
 };
 
 /**

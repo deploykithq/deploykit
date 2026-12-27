@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { composeServices } from "../../../../db/schema/index";
-import { listComposeServices } from "../../../../services/compose";
+import { listComposeServices } from "../../../compose/compose.api";
 
 import type { DB } from "../../../../db/index";
 import type { StackServices } from "../../domain/stack-services";

@@ -1,5 +1,5 @@
 import { emitToViewers } from "../../../../lib/socket";
-import { notify } from "../../../../services/notifier";
+import { notify } from "../../../notifications/notifications.api";
 
 import type { AlertNews } from "../../domain/alerts";
 

@@ -1,11 +1,11 @@
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 
-import { db } from "../db/index";
-import { githubInstallations } from "../db/schema/index";
-import type { GithubAppT, GithubInstallationT } from "../db/schema/index";
-import { encrypt, decrypt } from "../lib/encryption";
-import { redis } from "../lib/redis";
+import { db } from "../../../../db/index";
+import { githubInstallations } from "../../../../db/schema/index";
+import type { GithubAppT, GithubInstallationT } from "../../../../db/schema/index";
+import { encrypt, decrypt } from "../../../../lib/encryption";
+import { redis } from "../../../../lib/redis";
 import { ghRequest, ghPaginate, GitHubApiError } from "./github-client";
 
 /** App JWTs may live 10 minutes; 9 leaves room for clock drift. */
@@ -63,9 +63,7 @@ const getGitHubAppById = async (id: string): Promise<GithubAppT | null> =>
   (await listGitHubApps()).find((a) => a.id === id) ?? null;
 
 /** One App by GitHub's numeric App id, or null. */
-const getGitHubAppByAppId = async (
-  appId: number,
-): Promise<GithubAppT | null> =>
+const getGitHubAppByAppId = async (appId: number): Promise<GithubAppT | null> =>
   (await listGitHubApps()).find((a) => a.appId === appId) ?? null;
 
 /** Drop the cached App rows — call after any write to `github_apps`. */
@@ -74,9 +72,7 @@ const invalidateGitHubApp = (): void => {
 };
 
 /** The App an installation belongs to: its key mints that installation's tokens. */
-const appForInstallation = async (
-  installation: GithubInstallationT,
-): Promise<GithubAppT> => {
+const appForInstallation = async (installation: GithubInstallationT): Promise<GithubAppT> => {
   const app = await getGitHubAppById(installation.githubAppId);
   if (!app) {
     throw new Error(
@@ -107,9 +103,7 @@ const appAuth = (app: Pick<GithubAppT, "appId" | "privateKey">) =>
 const tokenCacheKey = (installationId: number) => `gh:itok:${installationId}`;
 
 /** Forget a cached installation token: its key rotated, or it was rejected. */
-const invalidateInstallationToken = async (
-  installationId: number,
-): Promise<void> => {
+const invalidateInstallationToken = async (installationId: number): Promise<void> => {
   inFlightTokens.delete(String(installationId));
   await redis.del(tokenCacheKey(installationId));
 };
@@ -124,24 +118,16 @@ const mintInstallationToken = async (
   );
 
   const ttl =
-    Math.floor((new Date(data.expires_at).getTime() - Date.now()) / 1000) -
-    TOKEN_SAFETY_MARGIN_SEC;
+    Math.floor((new Date(data.expires_at).getTime() - Date.now()) / 1000) - TOKEN_SAFETY_MARGIN_SEC;
   if (ttl > 0) {
     // Encrypted at rest, like every other secret this instance stores.
-    await redis.set(
-      tokenCacheKey(installation.installationId),
-      encrypt(data.token),
-      "EX",
-      ttl,
-    );
+    await redis.set(tokenCacheKey(installation.installationId), encrypt(data.token), "EX", ttl);
   }
   return data.token;
 };
 
 /** Read the cache, then mint. Only ever run one at a time per installation. */
-const loadInstallationToken = async (
-  installation: GithubInstallationT,
-): Promise<string> => {
+const loadInstallationToken = async (installation: GithubInstallationT): Promise<string> => {
   const cached = await redis.get(tokenCacheKey(installation.installationId));
   if (cached) {
     try {
@@ -165,14 +151,10 @@ const loadInstallationToken = async (
  * a burst of concurrent deploys on one installation makes a single request —
  * checking the map after an await would let all of them race past it.
  */
-const getInstallationToken = (
-  installation: GithubInstallationT,
-): Promise<string> => {
+const getInstallationToken = (installation: GithubInstallationT): Promise<string> => {
   if (installation.suspendedAt) {
     return Promise.reject(
-      new Error(
-        `The GitHub App installation for "${installation.accountLogin}" is suspended.`,
-      ),
+      new Error(`The GitHub App installation for "${installation.accountLogin}" is suspended.`),
     );
   }
 
@@ -270,9 +252,7 @@ const listInstallationRepositories = async (
 };
 
 /** Forget an installation's repository list: it gained or lost access. */
-const invalidateRepositoryCache = async (
-  installationId: number,
-): Promise<void> => {
+const invalidateRepositoryCache = async (installationId: number): Promise<void> => {
   await redis.del(`gh:repos:${installationId}`);
 };
 
@@ -290,10 +270,7 @@ const resolveRepoFullName = async (
   const cached = await redis.get(cacheKey);
   if (cached) return cached;
 
-  const repo = await asInstallation<{ full_name: string }>(
-    installation,
-    `/repositories/${repoId}`,
-  );
+  const repo = await asInstallation<{ full_name: string }>(installation, `/repositories/${repoId}`);
   await redis.set(cacheKey, repo.full_name, "EX", REPO_NAME_CACHE_TTL_SEC);
   return repo.full_name;
 };
@@ -326,9 +303,7 @@ const listRepositoryBranches = async (
 };
 
 /** Load an installation row by its local uuid. */
-const getInstallationById = async (
-  id: string,
-): Promise<GithubInstallationT | null> =>
+const getInstallationById = async (id: string): Promise<GithubInstallationT | null> =>
   (await db.query.githubInstallations.findFirst({
     where: eq(githubInstallations.id, id),
   })) ?? null;

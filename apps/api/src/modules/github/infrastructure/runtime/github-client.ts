@@ -107,12 +107,8 @@ const errorFromResponse = async (res: Response): Promise<GitHubApiError> => {
  * Throws GitHubApiError on any non-2xx that survives the retry policy. The
  * request's credentials never appear in the thrown message.
  */
-const ghRequest = async <T>(
-  path: string,
-  opts: GhRequestOptsI = {},
-): Promise<GhResponseI<T>> => {
-  const url =
-    opts.absoluteUrl ?? `${opts.baseUrl ?? DEFAULT_API_BASE}${path}`;
+const ghRequest = async <T>(path: string, opts: GhRequestOptsI = {}): Promise<GhResponseI<T>> => {
+  const url = opts.absoluteUrl ?? `${opts.baseUrl ?? DEFAULT_API_BASE}${path}`;
 
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",

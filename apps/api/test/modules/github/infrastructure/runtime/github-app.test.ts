@@ -72,8 +72,8 @@ const redisStub = {
   }),
 };
 
-vi.mock("../../src/lib/redis", () => ({ redis: redisStub }));
-vi.mock("../../src/lib/encryption", () => ({
+vi.mock("../../../../../src/lib/redis", () => ({ redis: redisStub }));
+vi.mock("../../../../../src/lib/encryption", () => ({
   // The cache stores ciphertext; a reversible marker is enough to prove the
   // value round-trips through encrypt/decrypt rather than being stored raw.
   encrypt: (s: string) => `enc(${s})`,
@@ -84,7 +84,7 @@ vi.mock("../../src/lib/encryption", () => ({
         ? orgKeys.privateKey
         : s.replace(/^enc\((.*)\)$/, "$1"),
 }));
-vi.mock("../../src/db/index", () => ({
+vi.mock("../../../../../src/db/index", () => ({
   db: {
     query: {
       githubApps: { findMany: async () => [APP_ROW, ORG_APP_ROW] },
@@ -94,7 +94,7 @@ vi.mock("../../src/db/index", () => ({
 }));
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let service: typeof import("../../src/services/github-app");
+let service: typeof import("../../../../../src/modules/github/infrastructure/runtime/github-app");
 
 beforeEach(async () => {
   store.clear();
@@ -102,7 +102,7 @@ beforeEach(async () => {
   vi.resetModules();
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
-  service = await import("../../src/services/github-app");
+  service = await import("../../../../../src/modules/github/infrastructure/runtime/github-app");
 });
 
 afterEach(() => {
@@ -176,15 +176,11 @@ describe("getInstallationToken", () => {
     // installation starting together must not make ten token requests.
     fetchMock.mockImplementation(
       async () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve(tokenResponse("ghs_shared")), 10),
-        ),
+        new Promise((resolve) => setTimeout(() => resolve(tokenResponse("ghs_shared")), 10)),
     );
 
     const results = await Promise.all(
-      Array.from({ length: 10 }, () =>
-        service.getInstallationToken(INSTALLATION),
-      ),
+      Array.from({ length: 10 }, () => service.getInstallationToken(INSTALLATION)),
     );
 
     expect(new Set(results)).toEqual(new Set(["ghs_shared"]));
@@ -228,9 +224,7 @@ describe("with several Apps", () => {
     fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
       const auth = new Headers(init.headers).get("authorization") ?? "";
       const token = auth.replace(/^Bearer /, "");
-      const key = url.includes("/installations/77/")
-        ? orgKeys.publicKey
-        : publicKey;
+      const key = url.includes("/installations/77/") ? orgKeys.publicKey : publicKey;
       // Throws if the JWT was signed with the other App's key.
       const claims = jwt.verify(token, key, {
         algorithms: ["RS256"],
@@ -239,12 +233,8 @@ describe("with several Apps", () => {
       return tokenResponse(`ghs_${claims.iss}`);
     });
 
-    expect(await service.getInstallationToken(INSTALLATION)).toBe(
-      "ghs_123456",
-    );
-    expect(await service.getInstallationToken(ORG_INSTALLATION)).toBe(
-      "ghs_654321",
-    );
+    expect(await service.getInstallationToken(INSTALLATION)).toBe("ghs_123456");
+    expect(await service.getInstallationToken(ORG_INSTALLATION)).toBe("ghs_654321");
     expect(issuers).toEqual(["123456", "654321"]);
   });
 
@@ -259,9 +249,7 @@ describe("with several Apps", () => {
   });
 
   it("looks Apps up by local id and by GitHub id", async () => {
-    expect((await service.getGitHubAppById("org-app-uuid"))?.appId).toBe(
-      654321,
-    );
+    expect((await service.getGitHubAppById("org-app-uuid"))?.appId).toBe(654321);
     expect((await service.getGitHubAppByAppId(123456))?.id).toBe("app-uuid");
     expect(await service.getGitHubAppById("nope")).toBeNull();
   });
@@ -305,8 +293,8 @@ describe("asInstallation", () => {
       });
     });
 
-    await expect(
-      service.asInstallation(INSTALLATION, "/repositories/7"),
-    ).rejects.toMatchObject({ status: 401 });
+    await expect(service.asInstallation(INSTALLATION, "/repositories/7")).rejects.toMatchObject({
+      status: 401,
+    });
   });
 });

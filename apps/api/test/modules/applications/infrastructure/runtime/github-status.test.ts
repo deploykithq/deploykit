@@ -45,7 +45,7 @@ const getInstallationById = vi.fn(async (id: string) =>
 );
 const resolveRepoFullName = vi.fn(async () => "acme/api");
 
-vi.mock("../../../../../src/services/github-app", () => ({
+vi.mock("../../../../../src/modules/github/infrastructure/runtime/github-app", () => ({
   asInstallation: (...args: any[]) => asInstallation(...(args as [])),
   getInstallationById: (...args: any[]) => getInstallationById(...(args as [any])),
   resolveRepoFullName: (...args: any[]) => resolveRepoFullName(...(args as [])),

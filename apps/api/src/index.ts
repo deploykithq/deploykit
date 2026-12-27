@@ -14,12 +14,13 @@ import {
 import { appRouter, type AppRouter } from "./routers/index";
 import { createContext } from "./trpc";
 import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./lib/docker";
-import { GAME_NETWORK } from "./modules/game-servers/infrastructure/containers/game-isolation";
+import { GAME_NETWORK } from "./modules/game-servers/game-servers.api";
 import { initSocket } from "./lib/socket";
 import { startComposeDeployWorker } from "./modules/compose/compose.module";
 import { startBackupWorker } from "./modules/databases/databases.module";
 import { registerGameFileRoutes, startGameBackupWorker } from "./modules/game-servers/game-servers.module";
 import { startTaskWorker } from "./modules/tasks/tasks.module";
+import { registerTerminal } from "./modules/terminal/terminal.module";
 import { reconcileSchedules } from "./lib/task-scheduler";
 import {
   prewarmImageScanner,
@@ -94,7 +95,7 @@ async function main() {
   // These hooks only cover the fallback case: a user viewing logs of a container
   // the collector doesn't track (e.g. stopped/crashed). We never tear down a
   // collected stream on unsubscribe.
-  initSocket(httpServer, logViewers);
+  initSocket(httpServer, logViewers, [registerTerminal]);
 
   // Plugins
   await server.register(cors, {

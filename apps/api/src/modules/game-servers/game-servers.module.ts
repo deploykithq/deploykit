@@ -6,7 +6,7 @@ import { db } from "../../db/index";
 import { getProjectRoleByGameServerId } from "../../lib/permissions";
 import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { BackupLauncher } from "./application/backup-launcher";
 import { TransferFilesHandler } from "./application/commands/transfer-files.handler";
 import { AddModHandler } from "./application/commands/add-mod.handler";

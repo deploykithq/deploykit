@@ -1,8 +1,8 @@
-import { getInstallationByGithubId } from "../../../../services/github-app";
-import { installationFrom } from "../../../github/infrastructure/runtime/github-json";
+import { getInstallationByGithubId } from "../../../github/github.api";
+import { installationFrom } from "../../../github/github.api";
 import { deletesBranch, github } from "./payloads";
 
-import type { FollowInstallationsHandler } from "../../../github/application/commands/follow-installations.handler";
+import type { FollowInstallationsHandler } from "../../../github/github.api";
 import type { DeployPushHandler } from "../../application/commands/deploy-push.handler";
 import type { PreviewPullRequestHandler } from "../../application/commands/preview-pull-request.handler";
 import type { DeliveryResult, Push } from "../../domain/delivery";

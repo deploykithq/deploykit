@@ -7,7 +7,7 @@ import { acquireDeployLock, releaseDeployLock } from "../../lib/deploy-lock";
 import { getProjectRoleByComposeId } from "../../lib/permissions";
 import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { projectAccess } from "../projects/projects.api";
 import { AddStackDomainHandler } from "./application/commands/add-stack-domain.handler";
 import { CreateStackHandler } from "./application/commands/create-stack.handler";
 import { DeleteStackHandler } from "./application/commands/delete-stack.handler";
