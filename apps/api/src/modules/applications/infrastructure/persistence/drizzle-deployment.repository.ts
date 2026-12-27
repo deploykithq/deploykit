@@ -23,10 +23,10 @@ export class DrizzleDeploymentRepository implements DeploymentRepository {
     const row = this.toOrm(deployment);
     const before = this.stored.get(deployment);
     if (before) {
-      await this.db
-        .update(deployments)
-        .set(changedFields(before, row))
-        .where(eq(deployments.id, deployment.id));
+      const changes = changedFields(before, row);
+      // Drizzle refuses to set nothing.
+      if (Object.keys(changes).length === 0) return;
+      await this.db.update(deployments).set(changes).where(eq(deployments.id, deployment.id));
     } else {
       await this.db.insert(deployments).values(row);
     }

@@ -1,4 +1,5 @@
 import type { Usage } from "./metrics";
+import type { RunningService } from "./running-service";
 
 export interface Container {
   id: string;
@@ -12,8 +13,8 @@ export interface Containers {
   /** Null if it is not running. */
   usageOf(containerId: string): Promise<Usage | null>;
   /**
-   * Bytes on disk by container, volumes included, so one that two share counts
-   * for both. Docker has to add them up: do not ask often.
+   * Bytes on disk of each service: all its containers and their volumes. Docker
+   * has to add them up: do not ask often.
    */
-  diskUsage(): Promise<(containerId: string) => number>;
+  diskOf(services: RunningService[]): Promise<Map<string, number>>;
 }

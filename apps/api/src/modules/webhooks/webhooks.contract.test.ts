@@ -46,7 +46,7 @@ vi.mock("../../services/docker-factory", () => ({
     },
   }),
 }));
-vi.mock("../../services/github-status", () => ({
+vi.mock("../applications/infrastructure/runtime/github-status", () => ({
   publishDeployStatus: async (...args: unknown[]) => void h.calls.push(["status", ...args]),
   upsertPreviewComment: async (...args: unknown[]) => void h.calls.push(["comment", ...args]),
 }));

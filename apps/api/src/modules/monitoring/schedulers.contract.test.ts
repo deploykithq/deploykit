@@ -24,7 +24,8 @@ import type { CapturedTimer } from "../../test/capture-timers";
  * a real database, with Docker, Redis, the socket and notifications faked.
  * Written against the schedulers as they were before they joined this module;
  * only the paths they are imported from have changed since. "The history" is
- * the exception: no row of it was ever stored, nor were its hours whole.
+ * the exception: no row of it was ever stored, nor were its hours whole. So are
+ * logs kept twice after a restart, and the disk of stacks and game servers.
  */
 
 const h = vi.hoisted(() => ({
@@ -38,6 +39,7 @@ const h = vi.hoisted(() => ({
   df: {} as any,
   dfCalls: 0,
   streams: {} as Record<string, any>,
+  logOptions: {} as Record<string, any>,
   sent: [] as unknown[][],
   notified: [] as any[],
 }));
@@ -86,7 +88,8 @@ vi.mock("../../lib/docker", () => ({
         if (answer instanceof Error) throw answer;
         return answer;
       },
-      logs: async () => {
+      logs: async (options: any) => {
+        h.logOptions[id] = options;
         const stream = Object.assign(new EventEmitter(), {
           destroy: () => void h.sent.push(["closed", id]),
         });
@@ -601,6 +604,25 @@ describe("disk", () => {
     expect(h.redis.has("metrics:disk:lock")).toBe(false);
   });
 
+  it("of a stack, a game or replicas is that of all their containers", async () => {
+    const labels = (service: string) => ({ "deploykit.service": service });
+    const data = { Type: "volume", Name: "v1" };
+    h.df = {
+      Volumes: [{ Name: "v1", UsageData: { Size: 100 } }],
+      Containers: [
+        { Id: "s1", SizeRw: 1, Labels: labels(id.stack), Mounts: [data] },
+        { Id: "s2", SizeRw: 2, Labels: labels(id.stack), Mounts: [data] },
+        { Id: "c-game", SizeRw: 4, Labels: labels(id.game), Mounts: [data] },
+        { Id: "c-app", SizeRw: 5, Labels: labels(id.app) },
+        { Id: "c-app-2", SizeRw: 6, Labels: labels(id.app) },
+      ],
+    };
+    await tick("disk");
+    expect(h.redis.get(`metrics:disk:${id.stack}`)).toBe("103");
+    expect(h.redis.get(`metrics:disk:${id.game}`)).toBe("104");
+    expect(h.redis.get(`metrics:disk:${id.app}`)).toBe("11");
+  });
+
   it("is not measured twice at once, and a failure keeps what was known", async () => {
     h.redis.set("metrics:disk:lock", "1");
     await tick("disk");
@@ -616,6 +638,8 @@ describe("disk", () => {
   it("asks Docker nothing if nothing runs", async () => {
     await db.update(applications).set({ status: "stopped" });
     await db.update(databases).set({ status: "stopped" });
+    await db.update(composeServices).set({ status: "stopped" });
+    await db.update(gameServers).set({ status: "stopped" });
     await tick("disk");
     expect(h.dfCalls).toBe(0);
   });
@@ -700,6 +724,40 @@ describe("logs", () => {
     expect(refused!.message).not.toContain("hunter22");
     expect(long).toMatchObject({ level: "warn" });
     expect(long!.message).toHaveLength(8000);
+  });
+
+  it("are kept once, whatever is restarted", async () => {
+    const line = (second: number) => frame(`2027-01-10T12:00:0${second}.1239Z ${second}\n`);
+    await db.insert(containerLogs).values({
+      serviceId: id.app,
+      serviceType: "application",
+      containerId: "c-app",
+      message: "1",
+      timestamp: new Date("2027-01-10T12:00:01.123Z"),
+    });
+    // The API has just started: it asks for what came after the last line.
+    await tick("logs");
+    expect(h.logOptions["c-app"]).toMatchObject({
+      since: Date.UTC(2027, 0, 10, 12, 0, 1, 123) / 1000,
+    });
+    expect(h.logOptions["c-db"]).toMatchObject({ tail: 50 });
+    expect(h.logOptions["c-db"].since).toBeUndefined();
+    h.streams["c-app"].emit("data", Buffer.concat([line(1), line(2)]));
+    expect(h.sent.filter(([what]) => what === "log")).toHaveLength(1);
+
+    // Its stream was cut before anything was stored.
+    h.streams["c-app"].emit("end");
+    await tick("logs");
+    h.streams["c-app"].emit("data", Buffer.concat([line(2), line(3)]));
+    await flush();
+    await vi.waitFor(async () => expect(await kept()).toHaveLength(3));
+    expect((await kept()).map(({ message }) => message)).toEqual(["1", "2", "3"]);
+  });
+
+  it("are followed once, even if asked for twice at the same time", async () => {
+    await Promise.all([logs.ensureLogStream("c-old"), logs.ensureLogStream("c-old")]);
+    expect(opened()).toEqual(["c-old"]);
+    h.streams["c-old"].emit("end");
   });
 
   it("someone only watches are shown, not kept", async () => {

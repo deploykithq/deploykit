@@ -27,7 +27,12 @@ const usageIn = (stats: ContainerStats): Usage => {
 
 /** The part of `docker system df` that is used here. */
 interface DiskReportI {
-  Containers?: { Id: string; SizeRw?: number; Mounts?: { Type?: string; Name?: string }[] }[];
+  Containers?: {
+    Id: string;
+    SizeRw?: number;
+    Labels?: Record<string, string>;
+    Mounts?: { Type?: string; Name?: string }[];
+  }[];
   Volumes?: { Name: string; UsageData?: { Size?: number } }[];
 }
 
@@ -49,19 +54,30 @@ export const dockerContainers: Containers = {
     }
   },
 
-  async diskUsage() {
+  async diskOf(services) {
     const report = (await docker.df()) as DiskReportI;
     // Docker says -1 when it has not worked a size out.
     const volumes = new Map(
       report.Volumes?.map(({ Name, UsageData }) => [Name, Math.max(0, UsageData?.Size ?? 0)]),
     );
-    const containers = new Map(
-      report.Containers?.map(({ Id, SizeRw = 0, Mounts = [] }) => {
-        const own = Mounts.filter(({ Type }) => Type === "volume");
-        const inVolumes = own.reduce((sum, { Name }) => sum + (volumes.get(Name ?? "") ?? 0), 0);
-        return [shortId(Id), SizeRw + inVolumes];
+    const all = report.Containers ?? [];
+    return new Map(
+      services.map(({ id, containerId }) => {
+        const own = all.filter(
+          ({ Id, Labels }) =>
+            Labels?.["deploykit.service"] === id ||
+            (containerId !== null && shortId(Id) === shortId(containerId)),
+        );
+        // One that several of them share is there only once.
+        const mounted = new Set(
+          own.flatMap(({ Mounts }) =>
+            (Mounts ?? []).flatMap(({ Type, Name }) => (Type === "volume" && Name ? [Name] : [])),
+          ),
+        );
+        const written = own.reduce((sum, { SizeRw }) => sum + (SizeRw ?? 0), 0);
+        const inVolumes = [...mounted].reduce((sum, name) => sum + (volumes.get(name) ?? 0), 0);
+        return [id, written + inVolumes];
       }),
     );
-    return (containerId) => containers.get(shortId(containerId)) ?? 0;
   },
 };

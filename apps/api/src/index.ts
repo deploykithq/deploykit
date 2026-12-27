@@ -16,13 +16,16 @@ import { createContext } from "./trpc";
 import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./lib/docker";
 import { GAME_NETWORK } from "./modules/game-servers/infrastructure/containers/game-isolation";
 import { initSocket } from "./lib/socket";
-import { startDeployWorker } from "./workers/deploy.worker";
 import { startComposeDeployWorker } from "./modules/compose/compose.module";
 import { startBackupWorker } from "./modules/databases/databases.module";
 import { registerGameFileRoutes, startGameBackupWorker } from "./modules/game-servers/game-servers.module";
 import { startTaskWorker } from "./modules/tasks/tasks.module";
 import { reconcileSchedules } from "./lib/task-scheduler";
-import { startAutoscaleScheduler } from "./modules/applications/applications.module";
+import {
+  prewarmImageScanner,
+  startAutoscaleScheduler,
+  startDeployWorker,
+} from "./modules/applications/applications.module";
 import {
   logViewers,
   startAuditCleanupScheduler,
@@ -34,7 +37,6 @@ import {
 } from "./modules/monitoring/monitoring.module";
 import { startImageCleanupScheduler } from "./modules/servers/servers.module";
 import { registerJsonParser, registerWebhookRoutes } from "./modules/webhooks/webhooks.module";
-import { prewarmTrivyDb, scanConfig } from "./services/trivy-scanner";
 import { isRateLimited } from "./lib/redis";
 import {
   checkEnv,
@@ -229,7 +231,7 @@ async function main() {
       server.log.warn(`Could not join ${GAME_NETWORK}: ${err.message} — game consoles over RCON will fail`),
     );
     // Pre-warm Trivy's vuln DB so the first scanned deploy isn't slow.
-    if (scanConfig.enabledByDefault) prewarmTrivyDb();
+    prewarmImageScanner();
   } else {
     server.log.warn("Docker not available - container features disabled");
   }

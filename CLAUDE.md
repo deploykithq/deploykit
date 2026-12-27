@@ -22,8 +22,7 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, notifications
-- **`workers/`** — Only the deploy worker, not moved to a module yet
+- **`services/`** — What several modules use: Docker operations (local and over SSH), Compose, SSH, GitHub's API, notifications. What only one uses lives in it
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -116,6 +115,24 @@ resolved and rejected on `null`, (3) right level (`canOperate`/`isAdmin`/`canVie
 (4) secrets never returned to non-`canViewSecrets` callers, (5) the same applies to queries,
 not just mutations.
 
+### Deploying an application
+
+`RunDeploymentHandler` (`modules/applications/application/jobs/`) carries out a
+job of the `deploy` queue; `infrastructure/source/` clones and builds, in a
+`LocalWorkspace` or a `RemoteWorkspace`, and `DockerApplicationRuntime` starts
+it. Rules that are easy to break:
+
+- **The application is read again once it is built**: building takes minutes,
+  and what was edited meanwhile must count.
+- **A checkout is always discarded**, on a remote server too: its `.env` holds
+  the decrypted environment. The clone token is taken out of `.git/config`,
+  which ends up in the build context.
+- **The environment is not passed as build arguments**: they stay in the image.
+- **The scan never stops a deployment**; the health check only if it is
+  `required`; a volume that is missing from the container always does.
+- **The nightly image cleanup counts images that worked**, not deployments, or
+  a few failures in a row would leave nothing to roll back to.
+
 ### Metrics, logs and cleanups
 
 Work the API repeats by itself goes through `repeat` / `repeatDaily`
@@ -129,6 +146,8 @@ Work the API repeats by itself goes through `repeat` / `repeatDaily`
 - **Minutes become hours only once the hour is whole**
   (`DrizzleMetricHistory.compact`): what arrives later for an hour already
   stored is lost.
+- **A log stream goes on after the last line stored** (`lastKeptOf` in
+  `docker-log-streams.ts`); with a plain `tail` every restart keeps lines twice.
 - **A failure must be logged** (`forEachService`). `Promise.allSettled` with
   nobody reading it hid that no history was ever stored.
 
@@ -435,8 +454,8 @@ An application reaches a private repository one of **two ways**, and both stay
 supported: a **pasted PAT** (`applications.source_token`, encrypted) or the
 instance's **GitHub Apps** (`applications.github_installation_id`). The PAT is
 what GitLab, Gitea and self-hosted git use; the App is preferred for github.com.
-`services/source-credentials.ts` picks between them at deploy time — it is the
-only place that decides, and `deploy.worker.ts` just asks it.
+`source-credentials.ts` (`modules/applications/infrastructure/source/`) picks between them at deploy time — it is the
+only place that decides, and `git-source-code.ts` just asks it.
 
 - **The App is registered per install, through the manifest flow**
   (`modules/github/infrastructure/runtime/github-manifest.ts`). A self-hosted PaaS cannot share a central
@@ -471,9 +490,9 @@ only place that decides, and `deploy.worker.ts` just asks it.
   body silently dropped deliveries whose JSON escaping differed.
 - **`deployments.commit_hash` holds the full 40-character SHA**, because
   GitHub's statuses API rejects an abbreviated one. Everything a human or
-  Docker sees shortens it with `shortSha()` from `services/git.ts` — including
+  Docker sees shortens it with `shortSha()` from `services/git.ts` or the domain's `shortHash()` — including
   the image tag, which would otherwise be 40 characters long.
-- **Nothing in `services/github-status.ts` may fail a deploy.** Every entry
+- **Nothing in `github-status.ts` (`modules/applications/infrastructure/runtime/`) may fail a deploy.** Every entry
   point swallows its errors, and callers use `void`: GitHub being unreachable
   must never turn a deployment that worked into a failed one. Previews report
   under the *parent's* context name, so branch protection sees one stable check

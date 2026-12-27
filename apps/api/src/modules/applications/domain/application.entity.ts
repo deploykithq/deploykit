@@ -1,4 +1,5 @@
 import { DomainError } from "../../../shared/domain/errors";
+import { shortHash } from "./deployment.entity";
 import { assertValidVolume } from "./volume";
 
 import type { ScalingPolicy } from "./autoscaling";
@@ -259,6 +260,24 @@ export class Application {
   /** Null until its first deployment. */
   get containerId(): string | null {
     return this.state.containerId;
+  }
+
+  get branch(): string {
+    return this.state.branch || DEFAULT_BRANCH;
+  }
+
+  /** The image it runs if it is not built from a repository. */
+  get publishedImage(): string | null {
+    return this.state.sourceType === "docker_image" ? (this.state.repositoryUrl ?? "") : null;
+  }
+
+  /** Null to do as the instance does. */
+  get wantsScan(): boolean | null {
+    return this.state.scanEnabled;
+  }
+
+  imageOf(commitHash: string): string {
+    return `deploykit/${this.state.name}:${shortHash(commitHash, 12)}`;
   }
 
   get scalingPolicy(): ScalingPolicy {

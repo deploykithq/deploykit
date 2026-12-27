@@ -1,14 +1,14 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../db/index";
-import { applications, deployments } from "../db/schema/index";
-import type { ApplicationT } from "../db/schema/index";
-import { shortSha } from "./git";
+import { db } from "../../../../db/index";
+import { applications, deployments } from "../../../../db/schema/index";
+import type { ApplicationT } from "../../../../db/schema/index";
+import { shortSha } from "../../../../services/git";
 import {
   asInstallation,
   getInstallationById,
   resolveRepoFullName,
-} from "./github-app";
+} from "../../../../services/github-app";
 
 /**
  * What DeployKit tells GitHub about a deploy.
@@ -34,9 +34,7 @@ const MAX_DESCRIPTION = 140;
 const COMMENT_MARKER = "<!-- deploykit:preview -->";
 
 const truncate = (text: string): string =>
-  text.length <= MAX_DESCRIPTION
-    ? text
-    : `${text.slice(0, MAX_DESCRIPTION - 1)}…`;
+  text.length <= MAX_DESCRIPTION ? text : `${text.slice(0, MAX_DESCRIPTION - 1)}…`;
 
 const isFullSha = (hash: string | null | undefined): hash is string =>
   !!hash && /^[0-9a-f]{40}$/i.test(hash);
@@ -49,9 +47,7 @@ const panelUrl = (): string | null => {
 
 const deploymentUrl = (app: ApplicationT): string | undefined => {
   const base = panelUrl();
-  return base
-    ? `${base}/projects/${app.projectId}/apps/${app.id}`
-    : undefined;
+  return base ? `${base}/projects/${app.projectId}/apps/${app.id}` : undefined;
 };
 
 interface StatusTargetI {
@@ -68,9 +64,7 @@ interface StatusTargetI {
  * A preview reports under its parent's name so that branch protection sees one
  * stable context per application rather than one per pull request.
  */
-const resolveTarget = async (
-  app: ApplicationT,
-): Promise<StatusTargetI | null> => {
+const resolveTarget = async (app: ApplicationT): Promise<StatusTargetI | null> => {
   if (!app.commitStatusEnabled) return null;
 
   let owner = app;
@@ -139,19 +133,15 @@ const publishDeployStatus = async (
         failure: "Deploy failed",
       }[state];
 
-    await asInstallation(
-      repo.installation,
-      `/repos/${repo.fullName}/statuses/${sha}`,
-      {
-        method: "POST",
-        body: {
-          state,
-          context: `deploykit/${target.owner.name}`,
-          description: truncate(description),
-          target_url: deploymentUrl(app),
-        },
+    await asInstallation(repo.installation, `/repos/${repo.fullName}/statuses/${sha}`, {
+      method: "POST",
+      body: {
+        state,
+        context: `deploykit/${target.owner.name}`,
+        description: truncate(description),
+        target_url: deploymentUrl(app),
       },
-    );
+    });
   } catch (err: any) {
     console.warn(
       `[github] Could not publish ${state} status for deployment ${deploymentId}: ${err?.message || err}`,
@@ -186,8 +176,7 @@ const commentBody = async (
     removed: "**Preview removed** - the pull request was closed.",
   }[phase];
 
-  const footer =
-    phase === "removed" || !logs ? "" : `\n\n[View deployment logs](${logs})`;
+  const footer = phase === "removed" || !logs ? "" : `\n\n[View deployment logs](${logs})`;
 
   return `${COMMENT_MARKER}\n### DeployKit\n\n${headline}${footer}`;
 };
@@ -242,11 +231,10 @@ const upsertPreviewComment = async (
     const mine = existing.find((c) => c?.body?.includes(COMMENT_MARKER));
 
     if (mine) {
-      await asInstallation(
-        repo.installation,
-        `${base}/issues/comments/${mine.id}`,
-        { method: "PATCH", body: { body } },
-      );
+      await asInstallation(repo.installation, `${base}/issues/comments/${mine.id}`, {
+        method: "PATCH",
+        body: { body },
+      });
       await db
         .update(applications)
         .set({ previewPrCommentId: Number(mine.id) })
@@ -291,11 +279,7 @@ const reportDeployOutcome = async (
       columns: { id: true, isPreview: true },
     });
     if (app?.isPreview) {
-      await upsertPreviewComment(
-        applicationId,
-        state === "success" ? "ready" : "failed",
-        opts.sha,
-      );
+      await upsertPreviewComment(applicationId, state === "success" ? "ready" : "failed", opts.sha);
     }
   } catch {
     // Already non-fatal; upsertPreviewComment logs its own failures.

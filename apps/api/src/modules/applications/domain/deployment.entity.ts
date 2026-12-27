@@ -98,13 +98,41 @@ export class Deployment {
     return this.state.applicationId === applicationId;
   }
 
+  /** Null until it is cloned, and for an image that is not built here. */
+  get commitHash(): string | null {
+    return this.state.commitHash;
+  }
+
   /** Null before it is built, and after its image is cleaned up. */
   get imageName(): string | null {
     return this.state.imageName;
   }
 
-  succeed(): void {
-    this.state = { ...this.state, status: "success", finishedAt: new Date() };
+  start(): void {
+    this.state = { ...this.state, status: "building", startedAt: new Date() };
+  }
+
+  buildFrom({ hash, message }: Commit): void {
+    this.state = { ...this.state, commitHash: hash, commitMessage: message };
+  }
+
+  /** Results are for good; without them it is still going on, or never will. */
+  recordScan(
+    scanStatus: "scanning" | "skipped" | "passed" | "error",
+    scanResults: ScanResults | null = null,
+  ): void {
+    const isOver = scanStatus === "passed" || scanStatus === "error";
+    const scanFinishedAt = isOver ? new Date() : null;
+    this.state = { ...this.state, scanStatus, scanResults, scanFinishedAt };
+  }
+
+  /** Its image is ready to run. */
+  launch(): void {
+    this.state = { ...this.state, status: "deploying" };
+  }
+
+  succeed(imageName = this.state.imageName): void {
+    this.state = { ...this.state, status: "success", imageName, finishedAt: new Date() };
   }
 
   fail(errorMessage: string): void {
@@ -115,3 +143,7 @@ export class Deployment {
     return { ...this.state };
   }
 }
+
+/** For people and image tags. What is not a whole hash is left as it is. */
+export const shortHash = (hash: string, length = 7): string =>
+  /^[0-9a-f]{40}$/i.test(hash) ? hash.slice(0, length) : hash;

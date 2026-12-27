@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, max } from "drizzle-orm";
 import { docker } from "../../../../lib/docker";
 import { db } from "../../../../db/index";
 import { applications, deployments, servers } from "../../../../db/schema/index";
@@ -71,18 +71,17 @@ const pruneServerImages = async (opts: {
   });
 
   for (const app of allApps) {
-    const recent = await db.query.deployments.findMany({
-      where: eq(deployments.applicationId, app.id),
-      orderBy: [desc(deployments.createdAt)],
-      limit: keep,
-      columns: { imageName: true, status: true },
-    });
+    // Different images that worked: neither failures nor going back to the
+    // same one again may push out those there are left to go back to.
+    const recent = await db
+      .select({ imageName: deployments.imageName })
+      .from(deployments)
+      .where(and(eq(deployments.applicationId, app.id), eq(deployments.status, "success")))
+      .groupBy(deployments.imageName)
+      .orderBy(desc(max(deployments.createdAt)))
+      .limit(keep);
 
-    for (const d of recent) {
-      if (d.imageName && d.status === "success") {
-        safeImages.add(d.imageName);
-      }
-    }
+    for (const { imageName } of recent) if (imageName) safeImages.add(imageName);
   }
 
   // List and filter images on the target server

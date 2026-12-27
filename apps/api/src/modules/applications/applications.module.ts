@@ -3,9 +3,11 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
+import { acquireDeployLock, releaseDeployLock } from "../../lib/deploy-lock";
 import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
 import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { deploymentLog } from "../../shared/infrastructure/deployment-log";
 import { repeat } from "../../shared/infrastructure/schedule";
 import { AddDomainHandler } from "./application/commands/add-domain.handler";
 import { ClosePreviewHandler } from "./application/commands/close-preview.handler";
@@ -24,6 +26,8 @@ import { StopApplicationHandler } from "./application/commands/stop-application.
 import { UpdateApplicationHandler } from "./application/commands/update-application.handler";
 import { UpdateEnvironmentHandler } from "./application/commands/update-environment.handler";
 import { AutoscaleHandler } from "./application/jobs/autoscale.handler";
+import { HealthChecker } from "./application/jobs/health-checker";
+import { RunDeploymentHandler } from "./application/jobs/run-deployment.handler";
 import { CommitDeployer } from "./application/commit-deployer";
 import { DeploymentLauncher } from "./application/deployment-launcher";
 import { GetApplicationLogsHandler } from "./application/queries/get-application-logs.handler";
@@ -38,11 +42,17 @@ import { DrizzleDeploymentRepository } from "./infrastructure/persistence/drizzl
 import { DrizzleDomainRepository } from "./infrastructure/persistence/drizzle-domain.repository";
 import { DrizzleScalingLog } from "./infrastructure/persistence/drizzle-scaling-log";
 import { BullmqDeploymentQueue } from "./infrastructure/runtime/bullmq-deployment-queue";
+import { startWorker } from "./infrastructure/runtime/deploy.worker";
 import { DockerApplicationRuntime } from "./infrastructure/runtime/docker-application-runtime";
 import { GithubAppConnections } from "./infrastructure/runtime/github-app-connections";
 import { githubCommitReports as reports } from "./infrastructure/runtime/github-commit-reports";
+import { networkHealthProbe } from "./infrastructure/runtime/network-health-probe";
+import { notifierDeploymentNews as news } from "./infrastructure/runtime/notifier-deployment-news";
 import { socketStatusEvents as events } from "./infrastructure/runtime/socket-status-events";
 import { TraefikMaintenancePage } from "./infrastructure/runtime/traefik-maintenance-page";
+import { trivyImageScanner as scanner } from "./infrastructure/runtime/trivy-image-scanner";
+import { prewarmTrivyDb } from "./infrastructure/runtime/trivy-scanner";
+import { GitSourceCode } from "./infrastructure/source/git-source-code";
 import { createApplicationsRouter } from "./infrastructure/trpc/applications.router";
 
 import type { ApplicationAccess } from "./domain/application-access";
@@ -100,4 +110,28 @@ export const closePreview = new ClosePreviewHandler(applications, runtime, repor
 export const startAutoscaleScheduler = (): void => {
   const job = new AutoscaleHandler(applications, domains, runtime, new DrizzleScalingLog(db));
   repeat({ name: "autoscaler", firstAfter: 15, every: 30, run: () => job.execute() });
+};
+
+export const startDeployWorker = (): void =>
+  startWorker(
+    new RunDeploymentHandler(
+      applications,
+      deployments,
+      domains,
+      secrets,
+      new GitSourceCode(),
+      scanner,
+      runtime,
+      new HealthChecker(networkHealthProbe),
+      { acquire: acquireDeployLock, release: releaseDeployLock },
+      { of: (deploymentId) => deploymentLog(db, deploymentId, "buildLogs") },
+      events,
+      reports,
+      news,
+    ),
+  );
+
+/** So that the first deployment to be scanned does not wait for its database. */
+export const prewarmImageScanner = (): void => {
+  if (scanner.isOnByDefault) prewarmTrivyDb();
 };

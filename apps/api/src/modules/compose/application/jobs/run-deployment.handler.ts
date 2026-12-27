@@ -1,5 +1,5 @@
 import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { DeployLock } from "../../domain/deploy-lock";
+import type { DeployLock } from "../../../../shared/domain/deploy-lock";
 import type { DeploymentNews } from "../../domain/deployment-news";
 import type { DeploymentReport, DeploymentReports } from "../../domain/deployment-reports";
 import type { StackDomain } from "../../domain/stack-domain";

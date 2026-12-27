@@ -7,7 +7,7 @@ const TURN = "metrics:disk:lock";
 /** Less than the time between two, in case one dies without giving its turn back. */
 const TURN_SEC = 240;
 
-/** Measures the disk of applications and databases, apart from the rest as it is slow. */
+/** Measures the disk of every running service, apart from the rest as it is slow. */
 export class MeasureDiskHandler {
   constructor(
     private readonly services: RunningServices,
@@ -19,14 +19,8 @@ export class MeasureDiskHandler {
   async execute(): Promise<void> {
     if (!(await this.turns.take(TURN, TURN_SEC))) return;
     try {
-      const measured = (await this.services.list()).flatMap(({ id, type, containerId }) =>
-        containerId && (type === "application" || type === "database") ? [{ id, containerId }] : [],
-      );
-      if (measured.length === 0) return;
-      const usageOf = await this.containers.diskUsage();
-      await this.samples.saveDisk(
-        new Map(measured.map(({ id, containerId }) => [id, usageOf(containerId)])),
-      );
+      const running = await this.services.list();
+      if (running.length > 0) await this.samples.saveDisk(await this.containers.diskOf(running));
     } finally {
       await this.turns.giveBack(TURN);
     }

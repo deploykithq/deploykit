@@ -1,9 +1,6 @@
 import { execFile } from "child_process";
 
-import type {
-  ScanSummaryI,
-  ScanVulnerabilityI,
-} from "../db/schema/deployments";
+import type { ScanSummaryI, ScanVulnerabilityI } from "../../../../db/schema/deployments";
 
 // Trivy image vulnerability scanner.
 //
@@ -13,8 +10,7 @@ import type {
 // the (large) download. Advisory: failures never abort a deploy.
 
 const TRIVY_IMAGE = process.env.TRIVY_IMAGE || "aquasec/trivy:latest";
-const TRIVY_CACHE_VOLUME =
-  process.env.TRIVY_CACHE_VOLUME || "deploykit-trivy-cache";
+const TRIVY_CACHE_VOLUME = process.env.TRIVY_CACHE_VOLUME || "deploykit-trivy-cache";
 const TRIVY_TIMEOUT_SECONDS = Number(process.env.TRIVY_TIMEOUT_SECONDS) || 300;
 const DOCKER_SOCKET = process.env.DOCKER_SOCKET || "/var/run/docker.sock";
 
@@ -122,10 +118,7 @@ function parseReport(json: string): {
   }
 
   // Most severe first, capped.
-  vulns.sort(
-    (a, b) =>
-      SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity),
-  );
+  vulns.sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
   return { summary, top: vulns.slice(0, MAX_STORED) };
 }
 
@@ -192,10 +185,7 @@ export function prewarmTrivyDb(): void {
     { timeout: 300_000, maxBuffer: 16 * 1024 * 1024 },
     (error) => {
       if (error) {
-        console.warn(
-          "[trivy] DB pre-warm skipped:",
-          error.message.split("\n")[0],
-        );
+        console.warn("[trivy] DB pre-warm skipped:", error.message.split("\n")[0]);
       } else {
         console.log("[trivy] Vulnerability DB pre-warmed");
       }

@@ -1,5 +1,5 @@
-import { decrypt } from "../lib/encryption";
-import { getInstallationById, getInstallationToken } from "./github-app";
+import { decrypt } from "../../../../lib/encryption";
+import { getInstallationById, getInstallationToken } from "../../../../services/github-app";
 
 /**
  * Resolve the credential a deploy should clone with.
@@ -25,9 +25,7 @@ interface CredentialAppI {
   githubInstallationId: string | null;
 }
 
-const resolveSourceCredentials = async (
-  app: CredentialAppI,
-): Promise<SourceCredentialsI> => {
+const resolveSourceCredentials = async (app: CredentialAppI): Promise<SourceCredentialsI> => {
   if (app.githubInstallationId) {
     try {
       const installation = await getInstallationById(app.githubInstallationId);

@@ -1,34 +1,26 @@
 import { spawn } from "child_process";
-import {
-  existsSync,
-  readdirSync,
-  statSync,
-  readFileSync,
-  writeFileSync,
-} from "fs";
+import { existsSync, readdirSync, statSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 
-import { docker } from "../lib/docker";
+import { docker } from "../../../../lib/docker";
 
 import type { BuildType } from "@deploykit/shared";
 
 export class BuildService {
   /**
    * Build a Docker image from source code.
-   * Returns the image tag.
    */
   async build(opts: {
     contextPath: string;
-    imageName: string;
-    tag: string;
+    imageTag: string;
     buildType: BuildType;
     dockerfilePath?: string;
     buildArgs?: Record<string, string>;
     port?: number;
     startCommand?: string;
     onLog?: (log: string) => void;
-  }): Promise<string> {
-    const imageTag = `${opts.imageName}:${opts.tag}`;
+  }): Promise<void> {
+    const { imageTag } = opts;
     const log = opts.onLog || console.log;
 
     log(`\n── Build started ──────────────────────────\n`);
@@ -54,13 +46,7 @@ export class BuildService {
         );
         break;
       case "nixpacks":
-        await this.buildNixpacks(
-          opts.contextPath,
-          imageTag,
-          log,
-          opts.port,
-          opts.startCommand,
-        );
+        await this.buildNixpacks(opts.contextPath, imageTag, log, opts.port, opts.startCommand);
         break;
       case "buildpacks":
         await this.buildBuildpacks(opts.contextPath, imageTag, log);
@@ -70,7 +56,6 @@ export class BuildService {
     }
 
     log(`\n── Build complete ─────────────────────────\n`);
-    return imageTag;
   }
 
   /**
@@ -78,10 +63,7 @@ export class BuildService {
    * create. `force` only untags while a container still uses the image, so
    * the currently running deployment is unaffected.
    */
-  private async untagPreviousImage(
-    imageTag: string,
-    onLog?: (log: string) => void,
-  ): Promise<void> {
+  private async untagPreviousImage(imageTag: string, onLog?: (log: string) => void): Promise<void> {
     try {
       await docker.getImage(imageTag).remove({ force: true });
       onLog?.(`Removed previous image tag ${imageTag}\n`);
@@ -161,31 +143,19 @@ export class BuildService {
       const monorepoRoot = this.findMonorepoRoot(contextPath);
 
       if (monorepoRoot) {
-        const subDir = path
-          .relative(monorepoRoot, contextPath)
-          .replace(/\\/g, "/");
+        const subDir = path.relative(monorepoRoot, contextPath).replace(/\\/g, "/");
         onLog?.(
           `Detected monorepo root: ${path.basename(monorepoRoot)} → building from root, workspace: ${subDir}\n`,
         );
         buildContext = monorepoRoot;
         resolvedDockerfilePath = "./Dockerfile.deploykit";
 
-        const generated = this.generateDockerfileMonorepo(
-          monorepoRoot,
-          subDir,
-          onLog,
-          port,
-        );
+        const generated = this.generateDockerfileMonorepo(monorepoRoot, subDir, onLog, port);
         if (generated) {
-          writeFileSync(
-            path.join(monorepoRoot, "Dockerfile.deploykit"),
-            generated,
-          );
+          writeFileSync(path.join(monorepoRoot, "Dockerfile.deploykit"), generated);
           onLog?.(`✓ Monorepo Dockerfile auto-generated\n\n`);
         } else {
-          throw new Error(
-            `Could not auto-detect project type in monorepo workspace: ${subDir}`,
-          );
+          throw new Error(`Could not auto-detect project type in monorepo workspace: ${subDir}`);
         }
       } else {
         const generated = this.generateDockerfile(contextPath, onLog, port);
@@ -318,28 +288,13 @@ export class BuildService {
     }
 
     //Node.js server (Express, Fastify, etc.)
-    if (
-      deps["express"] ||
-      deps["fastify"] ||
-      deps["koa"] ||
-      deps["hono"] ||
-      scripts["start"]
-    ) {
+    if (deps["express"] || deps["fastify"] || deps["koa"] || deps["hono"] || scripts["start"]) {
       onLog?.(`Detected: Node.js server (${pm})\n`);
 
       // Extract entry point from start script, dev script, or main field
-      const entryPoint = this.detectEntryPoint(
-        scripts["start"] || scripts["dev"],
-        pkg.main,
-      );
+      const entryPoint = this.detectEntryPoint(scripts["start"] || scripts["dev"], pkg.main);
 
-      return this.dockerfileNodeServer(
-        pmInstall,
-        pm,
-        entryPoint,
-        port,
-        scripts["start"],
-      );
+      return this.dockerfileNodeServer(pmInstall, pm, entryPoint, port, scripts["start"]);
     }
 
     // Fallback: if has build script, treat as static SPA
@@ -372,15 +327,11 @@ export class BuildService {
     // Detect package manager from monorepo root.
     // Check lock files first; fall back to pnpm-workspace.yaml / packageManager field.
     let pmInstall = "npm install";
-    let buildFilter = pkgName
-      ? `npm --prefix ${subDir} run build`
-      : `npm run build`;
+    let buildFilter = pkgName ? `npm --prefix ${subDir} run build` : `npm run build`;
 
     const rootPkg = (() => {
       try {
-        return JSON.parse(
-          readFileSync(path.join(monorepoRoot, "package.json"), "utf-8"),
-        );
+        return JSON.parse(readFileSync(path.join(monorepoRoot, "package.json"), "utf-8"));
       } catch {
         return {};
       }
@@ -393,41 +344,28 @@ export class BuildService {
       declaredPm.startsWith("pnpm");
     const isYarn =
       !isPnpm &&
-      (existsSync(path.join(monorepoRoot, "yarn.lock")) ||
-        declaredPm.startsWith("yarn"));
+      (existsSync(path.join(monorepoRoot, "yarn.lock")) || declaredPm.startsWith("yarn"));
     const isBun =
       !isPnpm &&
       !isYarn &&
-      (existsSync(path.join(monorepoRoot, "bun.lockb")) ||
-        declaredPm.startsWith("bun"));
+      (existsSync(path.join(monorepoRoot, "bun.lockb")) || declaredPm.startsWith("bun"));
 
     if (isPnpm) {
       const hasLock = existsSync(path.join(monorepoRoot, "pnpm-lock.yaml"));
       pmInstall = `corepack enable && corepack prepare pnpm@latest --activate && pnpm install${hasLock ? " --frozen-lockfile" : ""}`;
       // "pkgName..." tells pnpm to also build all workspace dependencies first
-      buildFilter = pkgName
-        ? `pnpm --filter="${pkgName}..." build`
-        : `pnpm -C ${subDir} run build`;
+      buildFilter = pkgName ? `pnpm --filter="${pkgName}..." build` : `pnpm -C ${subDir} run build`;
     } else if (isYarn) {
       pmInstall = "yarn install --frozen-lockfile";
-      buildFilter = pkgName
-        ? `yarn workspace ${pkgName} build`
-        : `yarn --cwd ${subDir} build`;
+      buildFilter = pkgName ? `yarn workspace ${pkgName} build` : `yarn --cwd ${subDir} build`;
     } else if (isBun) {
       pmInstall = "bun install";
-      buildFilter = pkgName
-        ? `bun --filter=${pkgName} run build`
-        : `bun run --cwd ${subDir} build`;
+      buildFilter = pkgName ? `bun --filter=${pkgName} run build` : `bun run --cwd ${subDir} build`;
     }
 
     if (deps["next"]) {
       onLog?.(`Detected: Next.js monorepo workspace\n`);
-      return this.dockerfileMonorepoNextjs(
-        pmInstall,
-        buildFilter,
-        subDir,
-        port,
-      );
+      return this.dockerfileMonorepoNextjs(pmInstall, buildFilter, subDir, port);
     }
 
     if (
@@ -444,18 +382,9 @@ export class BuildService {
       return this.dockerfileMonorepoSPA(pmInstall, buildFilter, subDir, outDir);
     }
 
-    if (
-      deps["express"] ||
-      deps["fastify"] ||
-      deps["koa"] ||
-      deps["hono"] ||
-      scripts["start"]
-    ) {
+    if (deps["express"] || deps["fastify"] || deps["koa"] || deps["hono"] || scripts["start"]) {
       onLog?.(`Detected: Node.js server monorepo workspace\n`);
-      const entryPoint = this.detectEntryPoint(
-        scripts["start"] || scripts["dev"],
-        pkg.main,
-      );
+      const entryPoint = this.detectEntryPoint(scripts["start"] || scripts["dev"], pkg.main);
       return this.dockerfileMonorepoNodeServer(
         pmInstall,
         buildFilter,
@@ -527,9 +456,7 @@ CMD ["nginx", "-g", "daemon off;"]
     startScript?: string,
   ): string {
     const p = port || 3000;
-    const cmd = startScript
-      ? `CMD ["npm", "start"]`
-      : `CMD ["node", "${entryPoint}"]`;
+    const cmd = startScript ? `CMD ["npm", "start"]` : `CMD ["node", "${entryPoint}"]`;
     return `FROM node:20-alpine AS build
 WORKDIR /app
 COPY . .
@@ -546,11 +473,7 @@ ${cmd}
 `;
   }
 
-  private dockerfileStaticSPA(
-    installCmd: string,
-    buildCmd: string,
-    outDir: string,
-  ): string {
+  private dockerfileStaticSPA(installCmd: string, buildCmd: string, outDir: string): string {
     return `FROM node:20-alpine AS build
     WORKDIR /app
     COPY package*.json pnpm-lock.yaml* yarn.lock* bun.lockb* ./
@@ -566,11 +489,7 @@ ${cmd}
     `;
   }
 
-  private dockerfileNextjs(
-    installCmd: string,
-    buildCmd: string,
-    port?: number,
-  ): string {
+  private dockerfileNextjs(installCmd: string, buildCmd: string, port?: number): string {
     const p = port || 3000;
     return `FROM node:20-alpine AS build
     WORKDIR /app
@@ -601,9 +520,7 @@ ${cmd}
     // Prefer running the user's `start` script via `npm start` so multi-step
     // commands (e.g. "prisma migrate deploy && node dist/index.js") run intact.
     // Falls back to the detected entry point only when no start script exists.
-    const cmd = startScript
-      ? `CMD ["npm", "start"]`
-      : `CMD ["node", "${entryPoint}"]`;
+    const cmd = startScript ? `CMD ["npm", "start"]` : `CMD ["node", "${entryPoint}"]`;
     return `FROM node:20-alpine
     WORKDIR /app
     COPY package*.json pnpm-lock.yaml* yarn.lock* bun.lockb* ./
@@ -634,9 +551,7 @@ ${cmd}
 
   private dockerfilePython(contextPath: string, port?: number): string {
     const p = port || 8000;
-    const hasRequirements = existsSync(
-      path.join(contextPath, "requirements.txt"),
-    );
+    const hasRequirements = existsSync(path.join(contextPath, "requirements.txt"));
     const installCmd = hasRequirements
       ? "pip install --no-cache-dir -r requirements.txt"
       : "pip install --no-cache-dir .";
@@ -675,17 +590,8 @@ ${cmd}
       proc.on("close", (code) => {
         if (code !== 0) {
           // Nixpacks failed — fallback to Dockerfile
-          onLog?.(
-            `Nixpacks failed (exit code ${code}). Falling back to Dockerfile...\n`,
-          );
-          this.buildDockerfile(
-            contextPath,
-            imageTag,
-            "./Dockerfile",
-            undefined,
-            onLog,
-            port,
-          )
+          onLog?.(`Nixpacks failed (exit code ${code}). Falling back to Dockerfile...\n`);
+          this.buildDockerfile(contextPath, imageTag, "./Dockerfile", undefined, onLog, port)
             .then(resolve)
             .catch(reject);
           return;
@@ -696,14 +602,7 @@ ${cmd}
       proc.on("error", () => {
         // Nixpacks not installed — fallback to Dockerfile
         onLog?.("Nixpacks not found. Falling back to Dockerfile...\n");
-        this.buildDockerfile(
-          contextPath,
-          imageTag,
-          "./Dockerfile",
-          undefined,
-          onLog,
-          port,
-        )
+        this.buildDockerfile(contextPath, imageTag, "./Dockerfile", undefined, onLog, port)
           .then(resolve)
           .catch(reject);
       });
@@ -718,14 +617,7 @@ ${cmd}
     onLog?.(`Building with Cloud Native Buildpacks...\n`);
 
     return new Promise((resolve, reject) => {
-      const args = [
-        "build",
-        imageTag,
-        "--path",
-        contextPath,
-        "--builder",
-        "heroku/builder:24",
-      ];
+      const args = ["build", imageTag, "--path", contextPath, "--builder", "heroku/builder:24"];
 
       const proc = spawn("pack", args, { timeout: 600_000 });
 
@@ -734,9 +626,7 @@ ${cmd}
 
       proc.on("close", (code) => {
         if (code !== 0) {
-          return reject(
-            new Error(`Buildpack build failed with exit code ${code}`),
-          );
+          return reject(new Error(`Buildpack build failed with exit code ${code}`));
         }
         resolve();
       });
@@ -760,9 +650,7 @@ ${cmd}
 
     if (startScript) {
       // Match: node <path>, node --something <path> (but not ts-node/tsx)
-      const nodeMatch = startScript.match(
-        /(?:^|\s)node\s+(?:--[^\s]+\s+)*([^\s]+)/,
-      );
+      const nodeMatch = startScript.match(/(?:^|\s)node\s+(?:--[^\s]+\s+)*([^\s]+)/);
       if (nodeMatch) {
         const entry = nodeMatch[1]!;
         return entry === "." ? "index.js" : entry;
@@ -810,9 +698,7 @@ ${cmd}
     for (const entry of entries) {
       const relativePath = base ? `${base}/${entry}` : entry;
 
-      if (
-        ignorePatterns.some((p) => entry === p || relativePath.startsWith(p))
-      ) {
+      if (ignorePatterns.some((p) => entry === p || relativePath.startsWith(p))) {
         continue;
       }
 

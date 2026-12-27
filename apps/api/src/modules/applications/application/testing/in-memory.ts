@@ -4,7 +4,7 @@ import { Deployment } from "../../domain/deployment.entity";
 import type { ProjectRole } from "../../../../shared/domain/project-role";
 import type { SecretBox } from "../../../../shared/domain/secret-box";
 import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime, RunSpec } from "../../domain/application-runtime";
+import type { ApplicationRuntime, DeploySpec, RunSpec } from "../../domain/application-runtime";
 import type { ApplicationState } from "../../domain/application.entity";
 import type { ApplicationRepository } from "../../domain/application.repository";
 import type { DeploymentQueue } from "../../domain/deployment-queue";
@@ -120,7 +120,13 @@ export class RecordingRuntime implements ApplicationRuntime {
     return "new-container";
   }
 
-  async canScale() {
+  pull = (_server: string | null, image: string) => this.note(`pull ${image}`);
+
+  async deploy(spec: DeploySpec) {
+    return this.run(spec);
+  }
+
+  async isLocal() {
     return true;
   }
 

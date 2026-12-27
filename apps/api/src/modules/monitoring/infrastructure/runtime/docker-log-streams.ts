@@ -1,3 +1,5 @@
+import { and, desc, eq } from "drizzle-orm";
+
 import { docker } from "../../../../lib/docker";
 import { emitContainerLog } from "../../../../lib/socket";
 import { db } from "../../../../db/index";
@@ -41,6 +43,13 @@ const activeStreams = new Map<string, NodeJS.ReadableStream>();
 // Persistence metadata per container (absent = live-only, no persistence).
 const streamMeta = new Map<string, StreamMeta>();
 
+// Streams being opened, so that two requests at once share one.
+const opening = new Map<string, Promise<void>>();
+// When the last line kept of each container was printed.
+const lastKept = new Map<string, Date>();
+
+// Lines recovered at most of what was printed while nobody was following.
+const MISSED_MAX = 1000;
 const LINE_MAX = 8000; // cap a single persisted line at 8 KB
 const LOG_BUFFER_MAX = Number(process.env.LOG_BUFFER_MAX) || 5000;
 
@@ -54,15 +63,36 @@ const ensureLogStream = async (containerId: string, meta?: StreamMeta): Promise<
 
   // Don't create duplicate streams.
   if (activeStreams.has(containerId)) return;
+  const underWay = opening.get(containerId);
+  if (underWay) return underWay;
+  const opened = openStream(containerId, meta).finally(() => opening.delete(containerId));
+  opening.set(containerId, opened);
+  return opened;
+};
 
+/** When the last line that was kept of a container was printed, if any was. */
+const lastKeptOf = async (containerId: string, serviceId: string): Promise<Date | undefined> => {
+  const inMemory = lastKept.get(containerId);
+  if (inMemory) return inMemory; // It may not be stored yet.
+  const line = await db.query.containerLogs.findFirst({
+    where: and(eq(containerLogs.serviceId, serviceId), eq(containerLogs.containerId, containerId)),
+    orderBy: [desc(containerLogs.timestamp)],
+    columns: { timestamp: true },
+  });
+  return line?.timestamp;
+};
+
+const openStream = async (containerId: string, meta?: StreamMeta): Promise<void> => {
   try {
+    // Goes on where it was left, or a restart would keep the same lines again.
+    const since = meta && (await lastKeptOf(containerId, meta.serviceId));
     const container = docker.getContainer(containerId);
     const stream = await container.logs({
       follow: true,
       stdout: true,
       stderr: true,
       timestamps: true,
-      tail: 50,
+      ...(since ? { since: since.getTime() / 1000, tail: MISSED_MAX } : { tail: 50 }),
     });
 
     activeStreams.set(containerId, stream);
@@ -71,13 +101,16 @@ const ensureLogStream = async (containerId: string, meta?: StreamMeta): Promise<
       const frames = demuxChunk(chunk);
       for (const frame of frames) {
         if (!frame.text.trim()) continue;
+        const { ts, text } = parseDockerLine(frame.text);
+        // Docker counts from `since`, that line included.
+        if (since && ts <= since) continue;
         // Live tail: emit the raw line (with timestamp prefix) — unchanged.
         emitContainerLog(containerId, frame.text);
 
         // Persist (only if this container has persistence metadata).
         const m = streamMeta.get(containerId);
         if (m) {
-          const { ts, text } = parseDockerLine(frame.text);
+          lastKept.set(containerId, ts);
           bufferLog({
             serviceId: m.serviceId,
             serviceType: m.serviceType,
@@ -111,6 +144,7 @@ const stopLogStream = (containerId: string): void => {
     activeStreams.delete(containerId);
   }
   streamMeta.delete(containerId);
+  lastKept.delete(containerId);
 };
 
 // Whether a container's stream is owned by the collector (i.e. has persistence

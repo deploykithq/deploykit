@@ -38,7 +38,7 @@ export class AutoscaleHandler {
     if (policy.cpuTarget === null && policy.memoryTarget === null) return;
     // Traefik shares the load between replicas, and only routes to domains.
     if ((await this.domains.listByApplication(application.id)).length === 0) return;
-    if (!(await this.runtime.canScale(application.serverId))) return;
+    if (!(await this.runtime.isLocal(application.serverId))) return;
 
     const running = (await this.runtime.instances(application)).filter(
       ({ state }) => state === "running",

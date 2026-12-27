@@ -30,7 +30,10 @@ export class DrizzleTaskRunRepository implements TaskRunRepository {
     const row = this.toOrm(run);
     const before = this.stored.get(run);
     if (before) {
-      await this.db.update(taskRuns).set(changedFields(before, row)).where(eq(taskRuns.id, run.id));
+      const changes = changedFields(before, row);
+      // Drizzle refuses to set nothing.
+      if (Object.keys(changes).length === 0) return;
+      await this.db.update(taskRuns).set(changes).where(eq(taskRuns.id, run.id));
     } else {
       await this.db.insert(taskRuns).values(row);
     }

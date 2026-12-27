@@ -260,7 +260,9 @@ describe("a manual job", () => {
 });
 
 it("runs one of two asked for at once", async () => {
-  const [first, second] = [await addRun({ taskId }), await addRun({ taskId })];
+  const at = (ms: number) => new Date(Date.now() - 1000 + ms);
+  const first = await addRun({ taskId, createdAt: at(0) });
+  const second = await addRun({ taskId, createdAt: at(1) });
   await Promise.all([fire({ runId: first }), fire({ runId: second })]);
   expect([(await runOf(first)).status, (await runOf(second)).status]).toEqual([
     "success",

@@ -19,15 +19,13 @@ const state = {
 
 const updateCalls: any[] = [];
 
-vi.mock("../db/index", () => ({
+vi.mock("../../../../db/index", () => ({
   db: {
     query: {
       deployments: { findFirst: async () => state.deployment },
       applications: {
         findFirst: async () =>
-          state.applicationQueue.length > 0
-            ? state.applicationQueue.shift()
-            : state.application,
+          state.applicationQueue.length > 0 ? state.applicationQueue.shift() : state.application,
       },
       domains: { findFirst: async () => state.domain },
     },
@@ -47,12 +45,10 @@ const getInstallationById = vi.fn(async (id: string) =>
 );
 const resolveRepoFullName = vi.fn(async () => "acme/api");
 
-vi.mock("./github-app", () => ({
+vi.mock("../../../../services/github-app", () => ({
   asInstallation: (...args: any[]) => asInstallation(...(args as [])),
-  getInstallationById: (...args: any[]) =>
-    getInstallationById(...(args as [any])),
-  resolveRepoFullName: (...args: any[]) =>
-    resolveRepoFullName(...(args as [])),
+  getInstallationById: (...args: any[]) => getInstallationById(...(args as [any])),
+  resolveRepoFullName: (...args: any[]) => resolveRepoFullName(...(args as [])),
 }));
 
 const appRow = (over: Record<string, unknown> = {}) => ({
@@ -121,9 +117,7 @@ describe("publishDeployStatus", () => {
     expect(opts.method).toBe("POST");
     expect(opts.body.state).toBe("success");
     expect(opts.body.context).toBe("deploykit/api");
-    expect(opts.body.target_url).toBe(
-      "https://deploy.acme.io/projects/proj-1/apps/app-1",
-    );
+    expect(opts.body.target_url).toBe("https://deploy.acme.io/projects/proj-1/apps/app-1");
   });
 
   it("truncates a long description before sending it", async () => {
@@ -193,9 +187,7 @@ describe("publishDeployStatus", () => {
     // The whole point: a deployment that worked must not be reported as
     // failed because api.github.com was unreachable.
     asInstallation.mockRejectedValueOnce(new Error("network down"));
-    await expect(
-      mod.publishDeployStatus("dep-1", "success"),
-    ).resolves.toBeUndefined();
+    await expect(mod.publishDeployStatus("dep-1", "success")).resolves.toBeUndefined();
   });
 });
 
@@ -283,8 +275,6 @@ describe("upsertPreviewComment", () => {
   it("swallows a GitHub failure", async () => {
     state.application = preview({ previewPrCommentId: 4242 });
     asInstallation.mockRejectedValueOnce(new Error("network down"));
-    await expect(
-      mod.upsertPreviewComment("preview-1", "ready"),
-    ).resolves.toBeUndefined();
+    await expect(mod.upsertPreviewComment("preview-1", "ready")).resolves.toBeUndefined();
   });
 });

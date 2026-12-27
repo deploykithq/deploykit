@@ -144,6 +144,23 @@ describe("on this server", () => {
     expect(h.asked).toEqual({ filters: { reference: ["deploykit/*"] } });
   });
 
+  it("keeps what worked, however many failed or went back to the same since", async () => {
+    await application("web:3", [
+      ["web:0", "success"],
+      ["web:1", "success"],
+      ["web:2", "success"],
+      ["web:3", "success"],
+      ["web:3", "success"],
+      ["web:3", "success"],
+      ["web:4", "failed"],
+      ["web:5", "failed"],
+      ["web:6", "failed"],
+    ]);
+    h.images = [0, 1, 2, 3, 4, 5, 6].map((n) => image(`web:${n}`));
+    await cleaner.pruneServerImages({ serverId: null, keep: 3 });
+    expect(h.removed).toEqual(["web:0", "web:4", "web:5", "web:6"]);
+  });
+
   it("only counts, on a dry run", async () => {
     h.images = [image("a:1"), image("b:1")];
     expect(await cleaner.pruneServerImages({ dryRun: true })).toMatchObject({
