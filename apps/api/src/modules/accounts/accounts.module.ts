@@ -21,6 +21,7 @@ import { DrizzleApiTokenRepository } from "./infrastructure/persistence/drizzle-
 import { DrizzleUserRepository } from "./infrastructure/persistence/drizzle-user.repository";
 import { bcryptPasswordHasher as passwords } from "./infrastructure/runtime/bcrypt-password-hasher";
 import { jwtSessions as sessions } from "./infrastructure/runtime/jwt-sessions";
+import { redisLoginAttempts as attempts } from "./infrastructure/runtime/redis-login-attempts";
 import { randomTokenMaker as maker } from "./infrastructure/runtime/random-token-maker";
 import { createApiTokensRouter } from "./infrastructure/trpc/api-tokens.router";
 import { createAuthRouter } from "./infrastructure/trpc/auth.router";
@@ -33,11 +34,11 @@ const starter = new SessionStarter(sessions, audit);
 
 export const authRouter = createAuthRouter({
   users,
-  register: new RegisterHandler(users, passwords, starter),
-  login: new LoginHandler(users, passwords, starter),
+  register: new RegisterHandler(attempts, users, passwords, starter),
+  login: new LoginHandler(attempts, users, passwords, starter),
   refresh: new RefreshSessionHandler(users, sessions),
   logout: new LogoutHandler(sessions, audit),
-  changePassword: new ChangePasswordHandler(users, passwords, audit),
+  changePassword: new ChangePasswordHandler(users, passwords, sessions, audit),
   updateProfile: new UpdateProfileHandler(users, audit),
 });
 
@@ -45,7 +46,7 @@ export const userRouter = createUsersRouter({
   users,
   create: new CreateUserHandler(users, passwords, audit),
   updateRole: new ChangeRoleHandler(users, audit),
-  resetPassword: new ResetPasswordHandler(users, passwords, audit),
+  resetPassword: new ResetPasswordHandler(users, passwords, sessions, audit),
   delete: new DeleteUserHandler(users, audit),
 });
 

@@ -18,9 +18,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) and `accounts` (`auth.*`, `user.*`, `apiToken.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
-- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (template, audit, metrics, notification, dashboard, …)
+- **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
@@ -137,6 +137,22 @@ resolves it by its SHA-256 — the only form stored — and sets `ctx.apiToken`.
   terminal; `routes/game-files.ts` rejects tokens explicitly.
 - `logAction` records `metadata.apiToken` (`id`, `name`) for anything done with
   a token.
+
+### Sessions
+
+`modules/accounts/infrastructure/runtime/jwt-sessions.ts`. An access token lasts
+15 minutes and is checked by its signature alone; a refresh token works once
+and has to be in Redis (`refreshTokenStore`).
+
+- **A new password closes the user's sessions** (`Sessions.closeAll`): refresh
+  tokens made before that moment are refused. `auth.changePassword` answers with
+  a new pair, or the caller would be logged out as well.
+- **Attempts to log in are counted in the use case** (`LoginAttempts`), never by
+  URL: tRPC takes several calls in one request. For the same reason the
+  `onRequest` hook in `index.ts` looks at the route Fastify matched, not at
+  `req.url`, which may spell it in other ways.
+- **Never answer 401 for anything but a bad credential**: the web logs the user
+  out on it.
 
 ### Database backups
 

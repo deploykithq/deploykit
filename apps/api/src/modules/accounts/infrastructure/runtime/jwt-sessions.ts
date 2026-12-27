@@ -7,16 +7,22 @@ import type { Sessions } from "../../domain/sessions";
 
 const refused = (message: string) => new DomainError("UNAUTHORIZED", message);
 
-/** The user is all a token names: a role in it would outlive its change. */
-const sign = (userId: string, secret: string, expiresIn: "15m" | "7d"): string =>
-  jwt.sign({ userId }, secret, { expiresIn, algorithm: "HS256" });
+interface RefreshPayloadI {
+  userId: string;
+  /** In seconds, as JWTs have it. */
+  iat: number;
+  /** In milliseconds. Tokens made before it existed lack it. */
+  issuedAt?: number;
+}
 
-const readUserId = (refreshToken: string): string => {
+const sign = (payload: object, secret: string, expiresIn: "15m" | "7d"): string =>
+  jwt.sign(payload, secret, { expiresIn, algorithm: "HS256" });
+
+const read = (refreshToken: string): RefreshPayloadI => {
   try {
-    const payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!, {
+    return jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!, {
       algorithms: ["HS256"],
-    });
-    return (payload as { userId: string }).userId;
+    }) as RefreshPayloadI;
   } catch {
     throw refused("Invalid refresh token");
   }
@@ -29,19 +35,26 @@ const readUserId = (refreshToken: string): string => {
  */
 export const jwtSessions: Sessions = {
   async open(userId) {
-    const accessToken = sign(userId, process.env.JWT_SECRET!, "15m");
-    const refreshToken = sign(userId, process.env.JWT_REFRESH_SECRET!, "7d");
+    // The user is all an access token names: a role would outlive its change.
+    const accessToken = sign({ userId }, process.env.JWT_SECRET!, "15m");
+    const refresh = { userId, issuedAt: Date.now() };
+    const refreshToken = sign(refresh, process.env.JWT_REFRESH_SECRET!, "7d");
     await refreshTokenStore.set(refreshToken, userId);
     return { accessToken, refreshToken };
   },
 
   async userOf(refreshToken) {
-    const userId = readUserId(refreshToken);
-    if ((await refreshTokenStore.get(refreshToken)) !== userId) {
+    const { userId, iat, issuedAt = iat * 1000 } = read(refreshToken);
+    const [owner, closedAt] = await Promise.all([
+      refreshTokenStore.get(refreshToken),
+      refreshTokenStore.revokedAt(userId),
+    ]);
+    if (owner !== userId || issuedAt < closedAt) {
       throw refused("Refresh token revoked or not found");
     }
     return userId;
   },
 
   close: (refreshToken) => refreshTokenStore.del(refreshToken),
+  closeAll: (userId) => refreshTokenStore.revokeAll(userId, Date.now()),
 };

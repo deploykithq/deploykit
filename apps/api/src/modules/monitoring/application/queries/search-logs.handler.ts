@@ -1,0 +1,21 @@
+import { DomainError } from "../../../../shared/domain/errors";
+
+import type { Actor } from "../../../../shared/application/actor";
+import type { ServiceAccess } from "../../domain/service-access";
+import type { Page } from "../page";
+import type { LogFilter, LogReadModel } from "./log.read-model";
+
+export class SearchLogsHandler<TEntry> {
+  constructor(
+    private readonly access: ServiceAccess,
+    private readonly logs: LogReadModel<TEntry>,
+  ) {}
+
+  async execute(actor: Actor, filter: LogFilter, page: number): Promise<Page<TEntry>> {
+    if (!(await this.access.canView(actor.user, filter.serviceId))) {
+      throw new DomainError("NOT_FOUND", "Service not found");
+    }
+    const found = await this.logs.search(filter, page);
+    return { ...found, totalPages: Math.max(1, found.totalPages) };
+  }
+}

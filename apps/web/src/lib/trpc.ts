@@ -9,6 +9,29 @@ export const trpc = createTRPCReact<AppRouter>();
 // All concurrent callers await the same promise instead of racing.
 let refreshPromise: Promise<string | null> | null = null;
 
+/**
+ * A refresh token works once, and every tab shares them through localStorage:
+ * two tabs refreshing with the same one would log the user out. So they take
+ * turns, and whoever comes second uses what the first one got. The lock only
+ * exists over HTTPS or on localhost; elsewhere the second look has to do.
+ */
+async function refreshInTurn(): Promise<string | null> {
+  const refresh = async () => {
+    const { user, refreshToken, setAuth } = useAuthStore.getState();
+    const accessToken = localStorage.getItem("accessToken");
+    const latest = localStorage.getItem("refreshToken") ?? refreshToken;
+    if (!latest) return null;
+    if (user && accessToken && latest !== refreshToken && !isTokenExpired(accessToken)) {
+      setAuth(user, accessToken, latest);
+      return accessToken;
+    }
+    return doRefresh(latest);
+  };
+  return navigator.locks
+    ? navigator.locks.request("deploykit-refresh", refresh)
+    : refresh();
+}
+
 async function doRefresh(refreshToken: string): Promise<string | null> {
   const { setAuth, clearTokens } = useAuthStore.getState();
 
@@ -16,13 +39,13 @@ async function doRefresh(refreshToken: string): Promise<string | null> {
     const res = await fetch("/trpc/auth.refresh?batch=1", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ "0": { json: { refreshToken } } }),
+      body: JSON.stringify({ "0": { refreshToken } }),
     });
 
     if (!res.ok) throw new Error("Refresh request failed");
 
     const data = await res.json();
-    const result = data?.[0]?.result?.data?.json;
+    const result = data?.[0]?.result?.data;
 
     if (result?.accessToken && result?.refreshToken) {
       setAuth(result.user, result.accessToken, result.refreshToken);
@@ -54,7 +77,7 @@ async function getAccessToken(): Promise<string | null> {
 
   // Deduplicate: reuse in-flight promise if one is already running
   if (!refreshPromise) {
-    refreshPromise = doRefresh(refreshToken).finally(() => {
+    refreshPromise = refreshInTurn().finally(() => {
       refreshPromise = null;
     });
   }

@@ -61,10 +61,11 @@ export const createAuthRouter = (handlers: AuthHandlersI) =>
     }),
 
     changePassword: sessionProcedure.input(changePasswordDto).mutation(async ({ ctx, input }) => {
-      await handlers.changePassword.execute(
+      const session = await handlers.changePassword.execute(
         new ChangePasswordCommand(ctx, input.currentPassword, input.newPassword),
       );
-      return { success: true };
+      // The one the caller had is closed, like all the others.
+      return { success: true, ...session };
     }),
 
     updateProfile: sessionProcedure

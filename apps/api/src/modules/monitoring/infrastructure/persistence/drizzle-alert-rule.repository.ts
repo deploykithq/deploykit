@@ -1,0 +1,39 @@
+import { and, desc, eq } from "drizzle-orm";
+
+import { alertRules } from "../../../../db/schema/index";
+
+import type { DB } from "../../../../db/index";
+import type { AlertRule, AlertRuleChanges } from "../../domain/alert-rule";
+import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
+
+export class DrizzleAlertRuleRepository implements AlertRuleRepository {
+  constructor(private readonly db: DB) {}
+
+  list(filter: { serviceId?: string; serviceType?: string }): Promise<AlertRule[]> {
+    const { serviceId, serviceType } = filter;
+    return this.db.query.alertRules.findMany({
+      where: and(
+        serviceId ? eq(alertRules.serviceId, serviceId) : undefined,
+        serviceType ? eq(alertRules.serviceType, serviceType) : undefined,
+      ),
+      orderBy: [desc(alertRules.createdAt)],
+    });
+  }
+
+  async add(rule: AlertRule): Promise<void> {
+    await this.db.insert(alertRules).values(rule);
+  }
+
+  async update(id: string, changes: AlertRuleChanges): Promise<AlertRule | null> {
+    const [rule] = await this.db
+      .update(alertRules)
+      .set({ ...changes, updatedAt: new Date() })
+      .where(eq(alertRules.id, id))
+      .returning();
+    return rule ?? null;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(alertRules).where(eq(alertRules.id, id));
+  }
+}

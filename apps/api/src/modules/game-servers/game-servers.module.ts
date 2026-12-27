@@ -23,6 +23,7 @@ import { RenamePathHandler } from "./application/commands/rename-path.handler";
 import { RestartGameServerHandler } from "./application/commands/restart-game-server.handler";
 import { RestoreBackupHandler } from "./application/commands/restore-backup.handler";
 import { SendConsoleCommandHandler } from "./application/commands/send-console-command.handler";
+import { SetModKeyHandler } from "./application/commands/set-mod-key.handler";
 import { SetModpackHandler } from "./application/commands/set-modpack.handler";
 import { StartGameServerHandler } from "./application/commands/start-game-server.handler";
 import { StopGameServerHandler } from "./application/commands/stop-game-server.handler";
@@ -55,6 +56,7 @@ import { DockerGameServerRuntime } from "./infrastructure/runtime/docker-game-se
 import { dockerHostPorts as ports } from "./infrastructure/runtime/docker-host-ports";
 import { formGameSettings as settings } from "./infrastructure/runtime/form-game-settings";
 import { helperGameFiles as files } from "./infrastructure/runtime/helper-game-files";
+import { instanceModKeys as modKeys } from "./infrastructure/runtime/instance-mod-keys";
 import { registryGameCatalog as games } from "./infrastructure/runtime/registry-game-catalog";
 import {
   backupArchives,
@@ -67,6 +69,7 @@ import {
 } from "./infrastructure/runtime/service-adapters";
 import { siteModCatalog as modCatalog } from "./infrastructure/runtime/site-mod-catalog";
 import { createGameServersRouter } from "./infrastructure/trpc/game-servers.router";
+import { createSettingsRouter } from "./infrastructure/trpc/settings.router";
 
 import type { GameServerAccess } from "./domain/game-server-access";
 
@@ -139,3 +142,9 @@ export const gameServerRouter = createGameServersRouter({
     apply: new ApplyModsHandler(finder, modCatalog, launcher, jobs, audit),
   },
 });
+
+/** The only settings of the instance so far are for mods. */
+export const settingsRouter = createSettingsRouter(
+  modKeys,
+  new SetModKeyHandler(modKeys, createAuditLog(db)),
+);

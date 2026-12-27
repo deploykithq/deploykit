@@ -18,7 +18,14 @@ import type { UserT } from "../../db/schema/index";
 const h = vi.hoisted(() => {
   process.env.JWT_SECRET = "access-secret";
   process.env.JWT_REFRESH_SECRET = "refresh-secret";
-  return { db: undefined as any, sessions: new Map<string, string>(), costs: [] as number[] };
+  return {
+    db: undefined as any,
+    sessions: new Map<string, string>(),
+    revoked: new Map<string, number>(),
+    limited: [] as unknown[],
+    isLimited: false,
+    costs: [] as number[],
+  };
 });
 
 vi.mock("../../db/index", () => ({
@@ -32,13 +39,18 @@ vi.mock("../../lib/redis", () => ({
     set: async (token: string, userId: string) => void h.sessions.set(token, userId),
     get: async (token: string) => h.sessions.get(token) ?? null,
     del: async (token: string) => void h.sessions.delete(token),
+    revokeAll: async (userId: string, at: number) => void h.revoked.set(userId, at),
+    revokedAt: async (userId: string) => h.revoked.get(userId) ?? 0,
   },
   deployQueue: {},
   composeDeployQueue: {},
   backupQueue: {},
   gameBackupQueue: {},
   taskQueue: {},
-  isRateLimited: vi.fn(async () => false),
+  isRateLimited: async (...args: unknown[]) => {
+    h.limited.push(args);
+    return h.isLimited;
+  },
 }));
 // The real cost would take most of a second for each password.
 vi.mock("bcryptjs", async (orig) => {
@@ -113,6 +125,9 @@ beforeEach(async () => {
   await db.delete(users);
   await db.delete(auditLogs);
   h.sessions.clear();
+  h.revoked.clear();
+  h.limited = [];
+  h.isLimited = false;
   const password = await bcrypt.hash(PASSWORD, 13);
   for (const [i, role] of ROLES.entries()) {
     const [user] = await db
@@ -322,13 +337,66 @@ describe("sessions", () => {
   });
 });
 
+it("counts every attempt to log in or register, however it is sent", async () => {
+  await login();
+  await message(login("viewer@example.com", "wrong"));
+  await message(as("anonymous").auth.register({ email: "x@example.com", password: PASSWORD }));
+  expect(h.limited).toEqual(Array(3).fill(["auth:10.0.0.1", 10, 60_000]));
+  h.isLimited = true;
+  const refused = (err: { code: string; message: string }) => `${err.code}: ${err.message}`;
+  const expected = "TOO_MANY_REQUESTS: Too many attempts. Try again later.";
+  // Not even with the right password.
+  expect(await login().catch(refused)).toBe(expected);
+  await db.delete(users);
+  const { register } = as("anonymous").auth;
+  expect(await register({ email: "x@example.com", password: PASSWORD }).catch(refused)).toBe(
+    expected,
+  );
+  expect(await db.select().from(users)).toEqual([]);
+});
+
+describe("a new password", () => {
+  const refresh = (refreshToken: string) => as("anonymous").auth.refresh({ refreshToken });
+
+  it("closes every other session, and keeps the one that chose it", async () => {
+    const [phone, laptop] = [await login(), await login()];
+    const other = await login("admin@example.com");
+    // From before tokens said when they were made to the millisecond.
+    const legacy = jwt.sign({ userId: people.viewer.id }, "refresh-secret", { expiresIn: "1d" });
+    h.sessions.set(legacy, people.viewer.id);
+    const changed = await as("viewer").auth.changePassword({
+      currentPassword: PASSWORD,
+      newPassword: "another one",
+    });
+    for (const { refreshToken } of [phone, laptop, { refreshToken: legacy }]) {
+      expect(await message(refresh(refreshToken))).toBe("Refresh token revoked or not found");
+    }
+    expect(await code((await bearer(changed.accessToken)).auth.me())).toBe("ok");
+    const next = await refresh(changed.refreshToken);
+    expect(await code(refresh(next.refreshToken))).toBe("ok");
+    expect(await code(refresh(other.refreshToken))).toBe("ok");
+  });
+
+  it("closes them all when an admin chose it", async () => {
+    const session = await login();
+    await as("admin").user.resetPassword({ id: people.viewer.id, newPassword: "another one" });
+    expect(await message(refresh(session.refreshToken))).toBe("Refresh token revoked or not found");
+    const again = await login("viewer@example.com", "another one");
+    expect(await code(refresh(again.refreshToken))).toBe("ok");
+  });
+});
+
 describe("one's own account", () => {
   it("changes its password, given the current one", async () => {
     const change = (currentPassword: string) =>
       as("viewer").auth.changePassword({ currentPassword, newPassword: "another one" });
     expect(await message(change("wrong"))).toBe("Current password is incorrect");
     expect(await audit()).toEqual([]);
-    expect(await change(PASSWORD)).toEqual({ success: true });
+    expect(await change(PASSWORD)).toEqual({
+      success: true,
+      accessToken: expect.any(String),
+      refreshToken: expect.any(String),
+    });
     expect(h.costs).toEqual([13]);
     expect(await message(login())).toBe("Invalid credentials");
     expect(await code(login("viewer@example.com", "another one"))).toBe("ok");

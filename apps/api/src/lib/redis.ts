@@ -8,6 +8,7 @@ config({ path: resolve(import.meta.dirname, "../../../../.env") });
 const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 const redis = new IORedis(redisUrl, { maxRetriesPerRequest: null });
 const RT_PREFIX = "rt:";
+const RT_REVOKED_PREFIX = "rt-revoked:";
 const RT_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
 
 const deployQueue = new Queue("deploy", {
@@ -79,6 +80,16 @@ const refreshTokenStore = {
 
   async del(token: string): Promise<void> {
     await redis.del(`${RT_PREFIX}${token}`);
+  },
+
+  /** Every token of the user made before `at` is of no use from now on. */
+  async revokeAll(userId: string, at: number): Promise<void> {
+    await redis.set(`${RT_REVOKED_PREFIX}${userId}`, at, "EX", RT_TTL_SEC);
+  },
+
+  /** When that last happened, or 0. */
+  async revokedAt(userId: string): Promise<number> {
+    return Number(await redis.get(`${RT_REVOKED_PREFIX}${userId}`));
   },
 };
 

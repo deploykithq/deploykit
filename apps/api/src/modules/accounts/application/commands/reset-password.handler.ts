@@ -2,6 +2,7 @@ import { DomainError } from "../../../../shared/domain/errors";
 import { findUser } from "../find-user";
 
 import type { PasswordHasher } from "../../domain/password-hasher";
+import type { Sessions } from "../../domain/sessions";
 import type { UserRepository } from "../../domain/user.repository";
 import type { AccountsAudit } from "../accounts-audit";
 import type { ResetPasswordCommand } from "./reset-password.command";
@@ -11,6 +12,7 @@ export class ResetPasswordHandler {
   constructor(
     private readonly users: UserRepository,
     private readonly passwords: PasswordHasher,
+    private readonly sessions: Sessions,
     private readonly audit: AccountsAudit,
   ) {}
 
@@ -21,6 +23,7 @@ export class ResetPasswordHandler {
     const user = await findUser(this.users, userId);
     user.changePassword(await this.passwords.hash(newPassword));
     await this.users.save(user);
+    await this.sessions.closeAll(user.id);
     await this.audit.record(actor, {
       action: "user.reset_password",
       resourceType: "user",

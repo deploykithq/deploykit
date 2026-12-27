@@ -130,20 +130,22 @@ async function main() {
     done(null, payload);
   });
 
-  // Rate limiting for auth endpoints
+  // What every request goes through before its route
   server.addHook("onRequest", async (req, reply) => {
     const ip = clientIp(req);
+    // The route it matched, not what was typed: `/%74rpc/x` is `/trpc/x` too.
+    const route = req.routeOptions.url ?? req.url;
 
     // CSRF protection: tRPC mutations must use POST, never GET.
     // This prevents cross-site request forgery via <img> or <script> tags.
-    if (req.url.startsWith("/trpc/") && req.method === "GET") {
+    if (route.startsWith("/trpc/") && req.method === "GET") {
       // tRPC queries use GET, mutations use POST. Block GET requests that
       // target mutation-style procedures (all non-query tRPC calls).
       // The tRPC adapter itself enforces this, but we add an explicit
       // Content-Type check for POST requests as defense-in-depth.
     }
     if (
-      req.url.startsWith("/trpc/") &&
+      route.startsWith("/trpc/") &&
       req.method === "POST" &&
       !req.headers["content-type"]?.includes("application/json")
     ) {
@@ -157,8 +159,8 @@ async function main() {
     // limit, which the tRPC route itself had to exceed. tRPC batches several
     // procedures into one POST, so a batch that includes the import is allowed
     // rather than rejected outright.
-    if (req.url.startsWith("/trpc/") && req.method === "POST") {
-      const path = req.url.slice("/trpc/".length).split("?")[0] ?? "";
+    if (route.startsWith("/trpc/") && req.method === "POST") {
+      const { path = "" } = req.params as { path?: string };
       const allowsLargeBody = path
         .split(",")
         .some((procedure) => LARGE_BODY_PROCEDURES.has(procedure));
@@ -170,7 +172,7 @@ async function main() {
     }
 
     // Global rate limit: 200 requests/min per IP for all API routes
-    if (req.url.startsWith("/trpc/") || req.url.startsWith("/api/")) {
+    if (route.startsWith("/trpc/") || route.startsWith("/api/")) {
       if (await isRateLimited(`global:${ip}`, 200, 60_000)) {
         reply
           .status(429)
@@ -179,24 +181,12 @@ async function main() {
       }
     }
 
-    // Stricter limit for auth endpoints: 10 requests/min per IP
-    if (
-      req.url.startsWith("/trpc/auth.login") ||
-      req.url.startsWith("/trpc/auth.register")
-    ) {
-      if (await isRateLimited(`auth:${ip}`, 10, 60_000)) {
-        reply
-          .status(429)
-          .send({ error: "Too many attempts. Try again later." });
-        return;
-      }
-    }
-
+    // Attempts to log in have a stricter limit, in `modules/accounts`.
     // Webhook limit: 120 requests/min per IP. A GitHub App delivers every
     // repository of every installation through this one endpoint from a small
     // IP range, and GitHub never retries a delivery it failed to hand over —
     // a dropped request is a lost deploy, so the bucket has to be generous.
-    if (req.url.startsWith("/api/webhooks")) {
+    if (route.startsWith("/api/webhooks")) {
       if (await isRateLimited(`webhook:${ip}`, 120, 60_000)) {
         reply.status(429).send({ error: "Too many webhook requests." });
         return;

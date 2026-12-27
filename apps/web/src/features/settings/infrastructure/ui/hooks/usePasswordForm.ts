@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useAuthStore } from "@lib/auth";
 import { trpc } from "@lib/trpc";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -12,7 +13,10 @@ export const usePasswordForm = () => {
   const [validationError, setValidationError] = useState<string>("");
 
   const changeMutation = trpc.auth.changePassword.useMutation({
-    onSuccess: () => {
+    onSuccess: ({ accessToken, refreshToken }) => {
+      // Every session was closed, this one included; it goes on with a new one.
+      const { user, setAuth } = useAuthStore.getState();
+      if (user) setAuth(user, accessToken, refreshToken);
       resetForm();
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);

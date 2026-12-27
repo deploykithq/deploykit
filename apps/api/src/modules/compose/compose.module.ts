@@ -20,6 +20,7 @@ import { GetContainerLogsHandler } from "./application/queries/get-container-log
 import { GetStackHandler } from "./application/queries/get-stack.handler";
 import { ListStackContainersHandler } from "./application/queries/list-stack-containers.handler";
 import { ListStackDeploymentsHandler } from "./application/queries/list-stack-deployments.handler";
+import { BrowseTemplatesHandler } from "./application/queries/browse-templates.handler";
 import { ListStacksHandler } from "./application/queries/list-stacks.handler";
 import { StackLauncher } from "./application/stack-launcher";
 import { DrizzleStackDomainRepository } from "./infrastructure/persistence/drizzle-stack-domain.repository";
@@ -28,9 +29,11 @@ import { DrizzleStackRepository } from "./infrastructure/persistence/drizzle-sta
 import { BullmqStackDeployments } from "./infrastructure/runtime/bullmq-stack-deployments";
 import { DockerStackRuntime } from "./infrastructure/runtime/docker-stack-runtime";
 import { registryTemplateCatalog as templates } from "./infrastructure/runtime/registry-template-catalog";
+import { registryTemplateGallery as gallery } from "./infrastructure/runtime/registry-template-gallery";
 import { serverHostnames as hostnames } from "./infrastructure/runtime/server-hostnames";
 import { yamlComposeFiles as files } from "./infrastructure/runtime/yaml-compose-files";
 import { createComposeRouter } from "./infrastructure/trpc/compose.router";
+import { createTemplatesRouter } from "./infrastructure/trpc/templates.router";
 
 import type { StackAccess } from "./domain/stack-access";
 
@@ -68,3 +71,5 @@ export const composeRouter = createComposeRouter({
   deploy: new DeployStackHandler(access, stacks, launcher, audit),
   delete: new DeleteStackHandler(access, stacks, runtime, audit),
 });
+
+export const templateRouter = createTemplatesRouter(gallery, new BrowseTemplatesHandler(gallery));
