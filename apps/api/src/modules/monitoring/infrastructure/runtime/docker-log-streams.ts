@@ -1,12 +1,15 @@
-import { docker } from "../lib/docker";
-import { emitContainerLog } from "../lib/socket";
-import { db } from "../db/index";
-import { containerLogs, type NewContainerLogRowT } from "../db/schema/index";
-import { redactSecrets } from "../lib/redact";
+import { docker } from "../../../../lib/docker";
+import { emitContainerLog } from "../../../../lib/socket";
+import { db } from "../../../../db/index";
+import { containerLogs, type NewContainerLogRowT } from "../../../../db/schema/index";
+import { redactSecrets } from "../../../../lib/redact";
+
+import type { LogStreams } from "../../domain/log-streams";
+import type { ServiceType } from "../../domain/running-service";
 
 // Single-owner container log stream manager.
 //
-// The log collector (workers/log-collector.scheduler.ts) keeps one follow-stream
+// The log collector (CollectLogsHandler) keeps one follow-stream
 // open per running container, regardless of whether anyone is watching the UI —
 // that's what makes logs persistent. Each demuxed line is (1) emitted live to the
 // Socket.IO room (unchanged behaviour) and (2) buffered for batched persistence
@@ -16,6 +19,13 @@ import { redactSecrets } from "../lib/redact";
 // sole owner: ensureLogStream() is idempotent, and persistence metadata can be
 // attached/upgraded after the stream already exists.
 
+export const dockerLogStreams: LogStreams = {
+  follow: (containerId, { id, type }) =>
+    ensureLogStream(containerId, { serviceId: id, serviceType: type }),
+  followed: () => [...activeStreams.keys()],
+  stop: (containerId) => stopLogStream(containerId),
+};
+
 interface StreamMeta {
   serviceId: string;
   /**
@@ -23,7 +33,7 @@ interface StreamMeta {
    * container in the stack persists its lines under the same serviceId, which
    * is what makes the stack's Logs tab a single stream.
    */
-  serviceType: "application" | "database" | "compose" | "game_server";
+  serviceType: ServiceType;
 }
 
 // Track active log streams so we can clean them up.
@@ -39,10 +49,7 @@ let droppedSinceWarn = 0;
 
 // Ensure a follow-stream exists for a container. If `meta` is provided, lines are
 // persisted; calling again with meta upgrades a previously live-only stream.
-const ensureLogStream = async (
-  containerId: string,
-  meta?: StreamMeta,
-): Promise<void> => {
+const ensureLogStream = async (containerId: string, meta?: StreamMeta): Promise<void> => {
   if (meta) streamMeta.set(containerId, meta);
 
   // Don't create duplicate streams.
@@ -106,13 +113,9 @@ const stopLogStream = (containerId: string): void => {
   streamMeta.delete(containerId);
 };
 
-// Container ids that currently have a live stream (collector uses this to reconcile).
-const activeStreamIds = (): string[] => [...activeStreams.keys()];
-
 // Whether a container's stream is owned by the collector (i.e. has persistence
 // metadata). Used so a UI unsubscribe doesn't tear down a collected stream.
-const isCollected = (containerId: string): boolean =>
-  streamMeta.has(containerId);
+const isCollected = (containerId: string): boolean => streamMeta.has(containerId);
 
 const bufferLog = (row: NewContainerLogRowT): void => {
   if (logBuffer.length >= LOG_BUFFER_MAX) {
@@ -202,10 +205,7 @@ const parseDockerLine = (line: string): { ts: Date; text: string } => {
   if (sp > 0) {
     const maybeTs = trimmed.slice(0, sp);
     const parsed = new Date(maybeTs);
-    if (
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(maybeTs) &&
-      !isNaN(parsed.getTime())
-    ) {
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(maybeTs) && !isNaN(parsed.getTime())) {
       return { ts: parsed, text: trimmed.slice(sp + 1) };
     }
   }
@@ -224,11 +224,4 @@ const parseLogLevel = (text: string): string | null => {
   return null;
 };
 
-export {
-  ensureLogStream,
-  stopLogStream,
-  activeStreamIds,
-  isCollected,
-  flushLogBuffer,
-  type StreamMeta,
-};
+export { ensureLogStream, stopLogStream, isCollected, flushLogBuffer };

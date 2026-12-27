@@ -29,6 +29,12 @@ export class DrizzleAlertRuleRepository implements AlertRuleRepository {
     });
   }
 
+  listEnabled(serviceId: string): Promise<AlertRule[]> {
+    return this.db.query.alertRules.findMany({
+      where: and(eq(alertRules.serviceId, serviceId), eq(alertRules.enabled, true)),
+    });
+  }
+
   async add(rule: AlertRule): Promise<void> {
     await this.db.insert(alertRules).values(rule);
   }

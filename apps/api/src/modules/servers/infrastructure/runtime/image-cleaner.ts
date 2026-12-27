@@ -1,9 +1,9 @@
 import { desc, eq } from "drizzle-orm";
-import { docker } from "../lib/docker";
-import { db } from "../db/index";
-import { applications, deployments, servers } from "../db/schema/index";
-import { getDockerForServer } from "./docker-factory";
-import type { RemoteDockerService } from "./remote-docker";
+import { docker } from "../../../../lib/docker";
+import { db } from "../../../../db/index";
+import { applications, deployments, servers } from "../../../../db/schema/index";
+import { getDockerForServer } from "../../../../services/docker-factory";
+import type { RemoteDockerService } from "../../../../services/remote-docker";
 
 // How many successful deployment images to keep per application (plus the live one)
 const DEFAULT_KEEP = 3;
@@ -134,13 +134,8 @@ const pruneLocal = async (
       result.bytesFreed += img.Size ?? 0;
     } catch (err: any) {
       // "image is being used" — skip gracefully
-      if (
-        !err.message?.includes("image is being used") &&
-        !err.message?.includes("conflict")
-      ) {
-        result.errors.push(
-          `Failed to remove ${tags[0] ?? img.Id.slice(7, 19)}: ${err.message}`,
-        );
+      if (!err.message?.includes("image is being used") && !err.message?.includes("conflict")) {
+        result.errors.push(`Failed to remove ${tags[0] ?? img.Id.slice(7, 19)}: ${err.message}`);
       }
     }
   }
@@ -208,14 +203,8 @@ const pruneRemote = async (
     }
 
     try {
-      const rmResult = await (remote as any).exec(
-        `docker rmi ${id} 2>&1 || true`,
-        30_000,
-      );
-      if (
-        !rmResult.stdout.includes("Error") &&
-        !rmResult.stderr?.includes("image is being used")
-      ) {
+      const rmResult = await (remote as any).exec(`docker rmi ${id} 2>&1 || true`, 30_000);
+      if (!rmResult.stdout.includes("Error") && !rmResult.stderr?.includes("image is being used")) {
         result.imagesRemoved++;
       }
     } catch (err: any) {
@@ -258,9 +247,7 @@ const pruneAllServers = async (opts: {
           serverName: "unknown",
           imagesRemoved: 0,
           bytesFreed: 0,
-          errors: [
-            (r as PromiseRejectedResult).reason?.message ?? "Unknown error",
-          ],
+          errors: [(r as PromiseRejectedResult).reason?.message ?? "Unknown error"],
           dryRun: opts.dryRun ?? false,
         },
   );

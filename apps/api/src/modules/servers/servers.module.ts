@@ -6,6 +6,7 @@ import { db } from "../../db/index";
 import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
 import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
+import { repeatDaily } from "../../shared/infrastructure/schedule";
 import { CheckServerHealthHandler } from "./application/commands/check-server-health.handler";
 import { CreateLocalServerHandler } from "./application/commands/create-local-server.handler";
 import { CreateServerHandler } from "./application/commands/create-server.handler";
@@ -23,6 +24,7 @@ import { DrizzleServerReadModel } from "./infrastructure/persistence/drizzle-ser
 import { DrizzleServerRepository } from "./infrastructure/persistence/drizzle-server.repository";
 import { DrizzleSshKeyRepository } from "./infrastructure/persistence/drizzle-ssh-key.repository";
 import { dockerImageCleaner as images } from "./infrastructure/runtime/docker-image-cleaner";
+import { cleanImagesNightly } from "./infrastructure/runtime/nightly-image-cleanup";
 import { ssh2KeyMaker as maker } from "./infrastructure/runtime/ssh2-key-maker";
 import { sshServerHost as host } from "./infrastructure/runtime/ssh-server-host";
 import { createServersRouter } from "./infrastructure/trpc/servers.router";
@@ -54,3 +56,6 @@ export const sshKeyRouter = createSshKeysRouter({
   update: new UpdateSshKeyHandler(keys, audit),
   delete: new DeleteSshKeyHandler(keys, audit),
 });
+
+export const startImageCleanupScheduler = (): void =>
+  repeatDaily("image-cleanup", 3, () => cleanImagesNightly(images));

@@ -73,6 +73,14 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
         });
   }
 
+  async canScale(serverId: string | null): Promise<boolean> {
+    return !(await getDockerForServer(serverId)).isRemote;
+  }
+
+  async scale({ id, serverId }: ApplicationRef, replicas: number): Promise<void> {
+    await (await dockerOn(serverId)).scaleService(id, replicas);
+  }
+
   async logs(serverId: string | null, containerId: string, tail: number): Promise<string> {
     return (await dockerOn(serverId)).getLogs(containerId, tail);
   }

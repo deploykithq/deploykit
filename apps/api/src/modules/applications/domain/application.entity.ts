@@ -1,6 +1,8 @@
 import { DomainError } from "../../../shared/domain/errors";
 import { assertValidVolume } from "./volume";
 
+import type { ScalingPolicy } from "./autoscaling";
+
 export interface ApplicationState {
   id: string;
   projectId: string;
@@ -259,6 +261,23 @@ export class Application {
     return this.state.containerId;
   }
 
+  get scalingPolicy(): ScalingPolicy {
+    const { autoscaleMin, autoscaleMax, autoscaleCooldown } = this.state;
+    const min = Math.max(1, autoscaleMin);
+    return {
+      min,
+      max: Math.max(min, autoscaleMax),
+      cpuTarget: this.state.autoscaleCpuTarget,
+      memoryTarget: this.state.autoscaleMemTarget,
+      cooldownMs: autoscaleCooldown * 1000,
+    };
+  }
+
+  /** Percent of what each replica may use, from percent of one core. */
+  shareOfCpu(cpu: number): number {
+    return this.state.cpuLimit ? cpu / (this.state.cpuLimit / 1000) : cpu;
+  }
+
   /** Of the pull request it is a preview of. */
   get previewNumber(): number | null {
     return this.state.previewPrNumber;
@@ -323,6 +342,10 @@ export class Application {
 
   changeStatus(status: "building" | "deploying" | "running" | "stopped" | "error"): void {
     this.change({ status });
+  }
+
+  scaleTo(replicas: number): void {
+    this.change({ replicas });
   }
 
   /** It now runs in this container. */

@@ -26,6 +26,13 @@ export class DrizzleApplicationRepository implements ApplicationRepository {
     return rows.map((row) => this.toDomain(row));
   }
 
+  async findAutoscaled(): Promise<Application[]> {
+    const rows = await this.db.query.applications.findMany({
+      where: and(eq(applications.autoscaleEnabled, true), eq(applications.status, "running")),
+    });
+    return rows.map((row) => this.toDomain(row));
+  }
+
   async save(application: Application): Promise<void> {
     const row = this.toOrm(application);
     const before = this.stored.get(application);

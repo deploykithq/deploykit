@@ -22,17 +22,19 @@ import { startBackupWorker } from "./modules/databases/databases.module";
 import { registerGameFileRoutes, startGameBackupWorker } from "./modules/game-servers/game-servers.module";
 import { startTaskWorker } from "./modules/tasks/tasks.module";
 import { reconcileSchedules } from "./lib/task-scheduler";
-import { startMetricsScheduler } from "./workers/metrics.scheduler";
-import { startMetricsRollupScheduler } from "./workers/metrics-rollup.scheduler";
-import { startDiskScheduler } from "./workers/disk.scheduler";
-import { startAutoscaleScheduler } from "./workers/autoscale.scheduler";
-import { startImageCleanupScheduler } from "./workers/image-cleanup.scheduler";
-import { startAuditCleanupScheduler } from "./workers/audit-cleanup.scheduler";
-import { startLogCollector } from "./workers/log-collector.scheduler";
-import { startLogCleanupScheduler } from "./workers/log-cleanup.scheduler";
+import { startAutoscaleScheduler } from "./modules/applications/applications.module";
+import {
+  logViewers,
+  startAuditCleanupScheduler,
+  startDiskScheduler,
+  startLogCleanupScheduler,
+  startLogCollector,
+  startMetricsRollupScheduler,
+  startMetricsScheduler,
+} from "./modules/monitoring/monitoring.module";
+import { startImageCleanupScheduler } from "./modules/servers/servers.module";
 import { registerJsonParser, registerWebhookRoutes } from "./modules/webhooks/webhooks.module";
 import { prewarmTrivyDb, scanConfig } from "./services/trivy-scanner";
-import { ensureLogStream, stopLogStream, isCollected } from "./services/logs";
 import { isRateLimited } from "./lib/redis";
 import {
   checkEnv,
@@ -90,12 +92,7 @@ async function main() {
   // These hooks only cover the fallback case: a user viewing logs of a container
   // the collector doesn't track (e.g. stopped/crashed). We never tear down a
   // collected stream on unsubscribe.
-  initSocket(httpServer, {
-    onLogsSubscribed: (containerId) => ensureLogStream(containerId),
-    onLogsUnsubscribed: (containerId, roomEmpty) => {
-      if (roomEmpty && !isCollected(containerId)) stopLogStream(containerId);
-    },
-  });
+  initSocket(httpServer, logViewers);
 
   // Plugins
   await server.register(cors, {

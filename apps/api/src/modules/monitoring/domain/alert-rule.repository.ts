@@ -8,6 +8,8 @@ export interface AlertRuleRepository {
     filter: { serviceId?: string; serviceType?: string },
     projectIds: string[] | null,
   ): Promise<AlertRule[]>;
+  /** Those to check of a service. */
+  listEnabled(serviceId: string): Promise<AlertRule[]>;
   add(rule: AlertRule): Promise<void>;
   /** Null if there is no such rule. */
   update(id: string, changes: AlertRuleChanges): Promise<AlertRule | null>;

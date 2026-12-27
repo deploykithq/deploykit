@@ -4,6 +4,8 @@ export interface ApplicationRepository {
   findById(id: string): Promise<Application | null>;
   /** The pull request previews made from an application. */
   findPreviewsOf(parentId: string): Promise<Application[]>;
+  /** The running ones that scale by themselves. */
+  findAutoscaled(): Promise<Application[]>;
   /**
    * Inserts a new application, or writes what changed since it was loaded.
    * Throws if a loaded application was deleted in the meantime.

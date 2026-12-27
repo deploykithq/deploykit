@@ -6,6 +6,7 @@ import { db } from "../../db/index";
 import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
 import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { repeat } from "../../shared/infrastructure/schedule";
 import { AddDomainHandler } from "./application/commands/add-domain.handler";
 import { ClosePreviewHandler } from "./application/commands/close-preview.handler";
 import { CreateApplicationHandler } from "./application/commands/create-application.handler";
@@ -22,6 +23,7 @@ import { StartApplicationHandler } from "./application/commands/start-applicatio
 import { StopApplicationHandler } from "./application/commands/stop-application.handler";
 import { UpdateApplicationHandler } from "./application/commands/update-application.handler";
 import { UpdateEnvironmentHandler } from "./application/commands/update-environment.handler";
+import { AutoscaleHandler } from "./application/jobs/autoscale.handler";
 import { CommitDeployer } from "./application/commit-deployer";
 import { DeploymentLauncher } from "./application/deployment-launcher";
 import { GetApplicationLogsHandler } from "./application/queries/get-application-logs.handler";
@@ -34,6 +36,7 @@ import { DrizzleApplicationReadModel } from "./infrastructure/persistence/drizzl
 import { DrizzleApplicationRepository } from "./infrastructure/persistence/drizzle-application.repository";
 import { DrizzleDeploymentRepository } from "./infrastructure/persistence/drizzle-deployment.repository";
 import { DrizzleDomainRepository } from "./infrastructure/persistence/drizzle-domain.repository";
+import { DrizzleScalingLog } from "./infrastructure/persistence/drizzle-scaling-log";
 import { BullmqDeploymentQueue } from "./infrastructure/runtime/bullmq-deployment-queue";
 import { DockerApplicationRuntime } from "./infrastructure/runtime/docker-application-runtime";
 import { GithubAppConnections } from "./infrastructure/runtime/github-app-connections";
@@ -93,3 +96,8 @@ const deployer = new CommitDeployer(applications, deployments, queue, reports);
 export const deployCommit = new DeployCommitHandler(applications, deployer);
 export const openPreview = new OpenPreviewHandler(applications, domains, deployer, reports);
 export const closePreview = new ClosePreviewHandler(applications, runtime, reports);
+
+export const startAutoscaleScheduler = (): void => {
+  const job = new AutoscaleHandler(applications, domains, runtime, new DrizzleScalingLog(db));
+  repeat({ name: "autoscaler", firstAfter: 15, every: 30, run: () => job.execute() });
+};

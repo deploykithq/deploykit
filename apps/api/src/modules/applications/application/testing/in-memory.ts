@@ -30,6 +30,12 @@ export class InMemoryApplicationRepository implements ApplicationRepository {
       .map((row) => new Application(row));
   }
 
+  async findAutoscaled() {
+    return [...this.rows.values()]
+      .filter((row) => row.autoscaleEnabled && row.status === "running")
+      .map((row) => new Application(row));
+  }
+
   async save(application: Application) {
     this.rows.set(application.id, application.toState());
   }
@@ -113,6 +119,12 @@ export class RecordingRuntime implements ApplicationRuntime {
     await this.note("run");
     return "new-container";
   }
+
+  async canScale() {
+    return true;
+  }
+
+  scale = (_application: unknown, replicas: number) => this.note(`scale ${replicas}`);
 
   async logs() {
     await this.note("logs");

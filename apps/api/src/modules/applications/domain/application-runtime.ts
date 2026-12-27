@@ -35,6 +35,11 @@ export interface ApplicationRuntime {
   /** Runs an image already on the server. Returns the id of the main container. */
   run(spec: RunSpec): Promise<string>;
 
+  /** Not on a remote server. */
+  canScale(serverId: string | null): Promise<boolean>;
+  /** Adds copies of what is running, or takes the last ones away. */
+  scale(application: ApplicationRef, replicas: number): Promise<void>;
+
   logs(serverId: string | null, containerId: string, tail: number): Promise<string>;
   stats(serverId: string | null, containerId: string): Promise<ContainerStats | null>;
   instances(application: ApplicationRef): Promise<ContainerInstance[]>;

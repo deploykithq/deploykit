@@ -22,8 +22,8 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, log streaming, metrics collection, notifications
-- **`workers/`** — BullMQ workers not moved to a module yet: deploy, and scheduled jobs (metrics, logs, autoscaling, image and audit cleanup)
+- **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, notifications
+- **`workers/`** — Only the deploy worker, not moved to a module yet
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -115,6 +115,22 @@ reviewing a router procedure, the checklist is: (1) correct procedure builder, (
 resolved and rejected on `null`, (3) right level (`canOperate`/`isAdmin`/`canViewSecrets`),
 (4) secrets never returned to non-`canViewSecrets` callers, (5) the same applies to queries,
 not just mutations.
+
+### Metrics, logs and cleanups
+
+Work the API repeats by itself goes through `repeat` / `repeatDaily`
+(`shared/infrastructure/schedule.ts`) and is started from a module's
+`<name>.module.ts`: metrics, history, disk, logs and the audit cleanup in
+`monitoring`, the autoscaler in `applications`, the nightly image cleanup in
+`servers`.
+
+- **In a raw `sql` upsert use `excluded.<column>`, never two parameters
+  together**: PostgreSQL cannot type `$1 * $2` and refuses the whole insert.
+- **Minutes become hours only once the hour is whole**
+  (`DrizzleMetricHistory.compact`): what arrives later for an hour already
+  stored is lost.
+- **A failure must be logged** (`forEachService`). `Promise.allSettled` with
+  nobody reading it hid that no history was ever stored.
 
 ### API tokens
 

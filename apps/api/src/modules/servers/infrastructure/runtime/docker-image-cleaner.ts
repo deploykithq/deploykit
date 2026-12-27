@@ -1,6 +1,6 @@
-import { pruneAllServers, pruneServerImages } from "../../../../services/image-cleaner";
+import { pruneAllServers, pruneServerImages } from "./image-cleaner";
 
-import type { CleanupResultI } from "../../../../services/image-cleaner";
+import type { CleanupResultI } from "./image-cleaner";
 import type { ImageCleaner } from "../../domain/image-cleaner";
 
 export const dockerImageCleaner: ImageCleaner<CleanupResultI> = {

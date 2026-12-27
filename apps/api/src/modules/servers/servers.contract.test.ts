@@ -69,7 +69,7 @@ vi.mock("../../services/ssh", () => ({
   sshGetServerInfo: answer("info"),
   sshInstallDocker: answer("install"),
 }));
-vi.mock("../../services/image-cleaner", () => ({
+vi.mock("./infrastructure/runtime/image-cleaner", () => ({
   pruneServerImages: answer("prune"),
   pruneAllServers: answer("pruneAll"),
 }));
@@ -312,15 +312,13 @@ describe("server queries", () => {
       await db
         .insert(applications)
         .values({ projectId, name: `${name}-app`, serverId: remoteId } as any);
-      await db
-        .insert(databases)
-        .values({
-          projectId,
-          name: `${name}-db`,
-          type: "redis",
-          internalPort: 1,
-          serverId: localId,
-        });
+      await db.insert(databases).values({
+        projectId,
+        name: `${name}-db`,
+        type: "redis",
+        internalPort: 1,
+        serverId: localId,
+      });
     }
     expect(await seen()).toEqual([]);
     await db
