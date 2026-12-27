@@ -4,6 +4,7 @@ import { craft } from "../application/testing/in-memory";
 import { splitSecrets } from "./game";
 import { assertDeletable, assertRestorable, createBackup } from "./game-backup";
 import { GameServer } from "./game-server.entity";
+import { refusalAfter } from "./safety-backup";
 import { createMod, newestVersion, pickVersion } from "./mod";
 
 import type { ModFilter, ModProject, ModSource, ModVersion } from "./mod";
@@ -92,6 +93,17 @@ describe("a backup", () => {
     expect(() => assertDeletable(as("running"))).toThrow("still in progress");
     expect(() => assertDeletable(as("queued"))).toThrow("still in progress");
   });
+});
+
+it("a job goes on only after a good safety backup, or if there was nothing to lose", () => {
+  const refusal = (status: string, error: string | null = null) =>
+    refusalAfter({ status, error }, "the world was not deleted");
+  expect(refusal("success")).toBeNull();
+  expect(refusal("failed", "Nothing to back up yet: no world")).toBeNull();
+  expect(refusal("failed", "disk full")).toBe(
+    "The safety backup failed, so the world was not deleted: disk full",
+  );
+  expect(refusal("running")).toMatch(/unknown error$/);
 });
 
 describe("mods", () => {

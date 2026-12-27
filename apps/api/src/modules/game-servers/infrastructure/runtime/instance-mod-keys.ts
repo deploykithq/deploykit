@@ -1,5 +1,5 @@
 import { setSetting, settingStatus } from "../../../../services/instance-settings";
-import { ModSourceError, validateModKey } from "../../../../services/mod-sources/index";
+import { ModSourceError, validateModKey } from "../catalogues/mod-sources/index";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { GameModKeyT } from "@deploykit/shared";

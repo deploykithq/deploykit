@@ -93,7 +93,7 @@ export const checkComposeSupport = async (): Promise<void> => {
  */
 export const checkTemplateRegistry = async (): Promise<void> => {
   const { listTemplates, registryUrl } = await import(
-    "../services/template-catalog"
+    "../modules/compose/infrastructure/catalogue/template-catalog"
   );
 
   const { templates, source, error } = await listTemplates();

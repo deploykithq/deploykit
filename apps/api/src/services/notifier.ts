@@ -1,5 +1,5 @@
 import { createHmac } from "crypto";
-import { getIO } from "../lib/socket";
+import { emitToViewers } from "../lib/socket";
 import { assertSafeUrl } from "../lib/ssrf";
 import { eq, and, sql } from "drizzle-orm";
 import { db } from "../db/index";
@@ -30,6 +30,7 @@ export interface NotificationPayload {
 export interface AlertNotifyPayload {
   ruleId: string;
   eventId: string;
+  serviceId: string;
   serviceName: string;
   serviceType: string;
   metric: string;
@@ -89,11 +90,7 @@ export async function notify(
   payload: AlertNotifyPayload,
 ): Promise<void> {
   // Always emit via Socket.IO for UI
-  try {
-    getIO().emit("alert:fired", payload);
-  } catch {
-    // Socket not initialized
-  }
+  await emitToViewers(payload.serviceId, "alert:fired", payload);
 
   // Legacy direct dispatch as fallback
   if (channel === "slack" && config?.url) {

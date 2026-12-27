@@ -8,6 +8,7 @@ import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secre
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
 import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
 import { BackupLauncher } from "./application/backup-launcher";
+import { TransferFilesHandler } from "./application/commands/transfer-files.handler";
 import { AddModHandler } from "./application/commands/add-mod.handler";
 import { ApplyModsHandler } from "./application/commands/apply-mods.handler";
 import { CreateBackupHandler } from "./application/commands/create-backup.handler";
@@ -33,6 +34,14 @@ import { UpdateModHandler } from "./application/commands/update-mod.handler";
 import { WriteFileHandler } from "./application/commands/write-file.handler";
 import { GameServerAudit } from "./application/game-server-audit";
 import { GameServerFinder } from "./application/game-server-finder";
+import { BackupRetention } from "./application/jobs/backup-retention";
+import { JobReporter } from "./application/jobs/job-reporter";
+import { ReleaseAbandonedHandler } from "./application/jobs/release-abandoned.handler";
+import { RunApplyModsHandler } from "./application/jobs/run-apply-mods.handler";
+import { RunBackupHandler } from "./application/jobs/run-backup.handler";
+import { RunRegenerateWorldHandler } from "./application/jobs/run-regenerate-world.handler";
+import { RunRestoreHandler } from "./application/jobs/run-restore.handler";
+import { RunUpdateImageHandler } from "./application/jobs/run-update-image.handler";
 import { CheckImageHandler } from "./application/queries/check-image.handler";
 import { CheckModUpdatesHandler } from "./application/queries/check-mod-updates.handler";
 import { GetGameServerHandler } from "./application/queries/get-game-server.handler";
@@ -47,6 +56,7 @@ import { ListModsHandler } from "./application/queries/list-mods.handler";
 import { ReadFileHandler } from "./application/queries/read-file.handler";
 import { SearchModpacksHandler } from "./application/queries/search-modpacks.handler";
 import { SearchModsHandler } from "./application/queries/search-mods.handler";
+import { createGameFileRoutes } from "./infrastructure/http/game-files.routes";
 import { DrizzleGameBackupRepository } from "./infrastructure/persistence/drizzle-game-backup.repository";
 import { DrizzleGameServerReadModel } from "./infrastructure/persistence/drizzle-game-server.read-model";
 import { DrizzleGameServerRepository } from "./infrastructure/persistence/drizzle-game-server.repository";
@@ -55,8 +65,11 @@ import { bullmqGameServerJobs as jobs } from "./infrastructure/runtime/bullmq-ga
 import { DockerGameServerRuntime } from "./infrastructure/runtime/docker-game-server-runtime";
 import { dockerHostPorts as ports } from "./infrastructure/runtime/docker-host-ports";
 import { formGameSettings as settings } from "./infrastructure/runtime/form-game-settings";
+import { startWorker } from "./infrastructure/runtime/game-backup.worker";
 import { helperGameFiles as files } from "./infrastructure/runtime/helper-game-files";
+import { helperWorldArchives as archives } from "./infrastructure/runtime/helper-world-archives";
 import { instanceModKeys as modKeys } from "./infrastructure/runtime/instance-mod-keys";
+import { notifierBackupNews as news } from "./infrastructure/runtime/notifier-backup-news";
 import { registryGameCatalog as games } from "./infrastructure/runtime/registry-game-catalog";
 import {
   backupArchives,
@@ -68,6 +81,7 @@ import {
   redisRateLimiter as limiter,
 } from "./infrastructure/runtime/service-adapters";
 import { siteModCatalog as modCatalog } from "./infrastructure/runtime/site-mod-catalog";
+import { streamedFileTransfers as transfers } from "./infrastructure/runtime/streamed-file-transfers";
 import { createGameServersRouter } from "./infrastructure/trpc/game-servers.router";
 import { createSettingsRouter } from "./infrastructure/trpc/settings.router";
 
@@ -148,3 +162,21 @@ export const settingsRouter = createSettingsRouter(
   modKeys,
   new SetModKeyHandler(modKeys, createAuditLog(db)),
 );
+
+/** Uploads and downloads, outside tRPC. */
+export const registerGameFileRoutes = createGameFileRoutes(
+  new TransferFilesHandler(finder, backups, transfers, audit),
+);
+
+export const startGameBackupWorker = (): void => {
+  const reporter = new JobReporter(runtime);
+  const retention = new BackupRetention(servers, backups, backupArchives);
+  startWorker({
+    backup: new RunBackupHandler(servers, backups, runtime, gameConsole, archives, retention, news),
+    restore: new RunRestoreHandler(servers, backups, runtime, archives, retention, reporter),
+    applyMods: new RunApplyModsHandler(servers, backups, modCatalog, runtime, reporter),
+    updateImage: new RunUpdateImageHandler(servers, backups, gameImages, runtime, reporter),
+    regenerateWorld: new RunRegenerateWorldHandler(servers, backups, gameWorlds, runtime, reporter),
+    releaseAbandoned: new ReleaseAbandonedHandler(servers, jobs, runtime),
+  });
+};

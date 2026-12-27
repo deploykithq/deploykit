@@ -23,7 +23,7 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, log streaming, metrics collection, notifications
-- **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
+- **`workers/`** — BullMQ workers not moved to a module yet: deploy, and scheduled jobs (metrics, logs, autoscaling, image and audit cleanup)
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -134,9 +134,17 @@ resolves it by its SHA-256 — the only form stored — and sets `ctx.apiToken`.
   procedure that manages credentials or accounts — with `protectedProcedure`, a
   leaked token could mint more tokens or lock its owner out.
 - Socket.IO verifies JWTs on its own, so a token opens no rooms and no
-  terminal; `routes/game-files.ts` rejects tokens explicitly.
+  terminal; `game-files.routes.ts` rejects tokens explicitly.
 - `logAction` records `metadata.apiToken` (`id`, `name`) for anything done with
   a token.
+
+### Alerts
+
+Rules and events only carry a `serviceId`, so who may see them is worked out from
+the service's project: lists and totals are limited to the caller's projects,
+changing a rule takes `canOperate` there, and `channelConfig` (it may hold a
+secret URL) is only shown to operators. Live events go through `emitToViewers`
+in `lib/socket.ts`, never `io.emit`, which reaches everyone connected.
 
 ### Sessions
 
@@ -158,7 +166,7 @@ and has to be in Redis (`refreshTokenStore`).
 
 `modules/databases/infrastructure/runtime/`: `engine-commands.ts` holds how each
 engine is dumped and restored, `local-backup-files.ts` the files, and
-`workers/backup.worker.ts` only calls it. Rules that are easy to break:
+`backup.worker.ts` only runs `RunBackupHandler`. Rules that are easy to break:
 
 - **Commands run inside the database's own container**, through
   `docker.execInContainer` (`services/container-exec.ts`), locally or over SSH.
@@ -190,7 +198,7 @@ catalogue holding `docker-compose.yml` + `template.json` (+ an optional logo):
 - **Blueprints do not live in this repository.** They live in
   `deploykithq/deploykit-templates`, and DeployKit fetches them at runtime from
   `TEMPLATES_REGISTRY_URL` (default: that repo's raw URL). Nothing is bundled
-  into the image, so `services/template-catalog.ts` is the only path by which a
+  into the image, so `template-catalog.ts` (`modules/compose/infrastructure/catalogue/`) is the only path by which a
   template reaches the UI. Publishing a template is a commit there — no
   DeployKit release.
 - **The cache is therefore load-bearing, not an optimisation.** It is
@@ -225,14 +233,13 @@ set. Any code reading `application_id` must handle a stack deployment.
 
 ### Game servers
 
-The use cases and rules are in `modules/game-servers`. What moves containers and
-files stays in `services/game-*.ts`, because `workers/game-backup.worker.ts` (which
-runs every queued job) and `routes/game-files.ts` share it; the module reaches it
-through its adapters. Those services throw `DomainError` subclasses.
+All of it is in `modules/game-servers`: the queued jobs in `application/jobs/`, what
+moves containers and files in `infrastructure/containers/`, and the registry and mod
+sites in `infrastructure/catalogues/`. Paths below are inside `infrastructure/`.
 
 A **game server** (`game_servers`) is a third kind of service: one container built
 from a game definition, `games/<id>/game.json` in the same template registry
-(`services/game-catalog.ts`, sharing the stale-while-error cache in
+(`catalogues/game-catalog.ts`, sharing the stale-while-error cache in
 `services/registry-cache.ts`). The contract is `gameSpecSchema` in
 `packages/shared/src/games`; re-emit its JSON Schema with
 `schema:emit -- --schema game --out ../../../deploykit-templates/schema/game.schema.json`.
@@ -247,7 +254,7 @@ running server. v1 runs on the **local daemon only**.
   recreate a container by name without checking its `deploykit.service` /
   `deploykit.owner` label (`assertNameIsOurs`, `ensureHelper`).
 - **Isolation.** Game containers run on their own network,
-  `deploykit-games` (`lib/game-isolation.ts`), never on `deploykit-network`:
+  `deploykit-games` (`containers/game-isolation.ts`), never on `deploykit-network`:
   mods and plugins are third-party code, and the shared network holds Redis
   (job queues the API runs with the Docker socket) and Postgres. The API joins
   `deploykit-games` itself at boot (`joinOwnContainer`) to reach RCON. Game
@@ -269,21 +276,22 @@ running server. v1 runs on the **local daemon only**.
   snapshot).
 - **Ports.** Clients connect straight to host ports, often UDP, so
   `game_server_ports` records every allocation under a unique
-  `(server_key, host_port, protocol)` index; `services/game-ports.ts` also
+  `(server_key, host_port, protocol)` index; `containers/game-ports.ts` also
   checks the daemon's published ports. `createAndStart` takes `protocol`.
 - **Console.** Output is the ordinary log stream. Input is `consoleSend`: stdin
   via a hijacked `docker attach` (the container has `OpenStdin` and **no TTY**,
-  which would break every log demuxer), or RCON (`services/rcon.ts`) to the
+  which would break every log demuxer), or RCON (`containers/rcon.ts`) to the
   container's address on `deploykit-games`, never a published port.
 - **Files and backups** run in throwaway alpine helpers that mount the volumes
   under `/mnt/<volume>` — never touch a volume from the API container. They keep
   the one-off invariants (no `deploykit.service` label, no ports, no network,
   restart `no`). Uploads/downloads are streamed Fastify routes in
-  `routes/game-files.ts`, not tRPC. Backups are `/var/backups/deploykit/@games/<id>`,
+  `http/game-files.routes.ts`, not tRPC. Backups are `/var/backups/deploykit/@games/<id>`,
   run on the `game-backup` queue (concurrency 1, so a safety backup always
   precedes its restore) and are scheduled as `gamebackup:<id>`. Retention is
   not applied while a restore is pending, or the safety backup would push out
-  the very archive to restore; the restore applies it at the end.
+  the very archive to restore; the restore applies it at the end. A job whose
+  safety backup failed touches nothing (`refusalAfter`), restores included.
 - **Authorization.** Console commands and file writes/uploads are
   `operatorProcedure` **and** project `canOperate` (a plugin jar is code);
   reading files and downloads need `canViewSecrets`; `secret_config` is never
@@ -292,7 +300,7 @@ running server. v1 runs on the **local daemon only**.
 - **Mods.** A game's optional `mods` block names its sources (Modrinth,
   CurseForge, Steam Workshop) and the env vars its image reads them from.
   DeployKit keeps the list (`game_server_mods`, versions pinned) and the
-  modpack (`game_servers.modpack`); `services/game-mods-env.ts` renders them,
+  modpack (`game_servers.modpack`); `catalogues/game-mods-env.ts` renders them,
   and provisioning merges that env **after** the game's own, so a modpack's
   `TYPE` wins. The image does the downloading — never fetch a mod into a
   volume from the API. Every source var is always emitted, even empty: that
@@ -306,7 +314,7 @@ running server. v1 runs on the **local daemon only**.
 - **Nothing touches a server whose world is being replaced.** While it is
   `restoring` or `regenerating`, start, stop, restart, update and delete refuse
   (`assertWorldInPlace`); a restore sets the status when it is asked for, not
-  when its job starts. `releaseAbandoned` in the worker frees a server whose
+  when its job starts. `ReleaseAbandonedHandler` frees a server whose
   job died, or it would refuse everything forever.
 - **Regenerate world.** A game's optional `world` block names the paths that
   are its world (never `.`: a volume also holds mods and configs) and the
@@ -314,11 +322,11 @@ running server. v1 runs on the **local daemon only**.
   not `editable`. `world.regenerate` is `operatorProcedure` **and** project
   `canOperate`; it runs on the `game-backup` queue as `regenerate-world`
   after a safety backup that cannot be skipped (`mayRegenerate`), empties the
-  paths in a helper (`services/game-world.ts`) and always ends with the
+  paths in a helper (`containers/game-world.ts`) and always ends with the
   server recreated and running. An exception to the snapshot rule:
   `worldFor` reads the catalogue's `world` for a server created before its
   game had one, and only when both use the same contract.
-- **Update image** (`services/game-image.ts`) is the other exception: only
+- **Update image** (`containers/game-image.ts`) is the other exception: only
   `spec.image` is taken from the catalogue, for the same contract, and only
   if it resolves with the snapshot's variables. It also catches a new build
   of the *same* tag by comparing the registry's digest
@@ -327,7 +335,7 @@ running server. v1 runs on the **local daemon only**.
   refreshed otherwise. `image.update` is `operatorProcedure` **and**
   `canOperate`; the `update-image` job pulls *before* stopping (a registry
   outage changes nothing) and keeps a stopped server stopped.
-- **Catalogue calls** go through `services/mod-sources/` to fixed hosts only;
+- **Catalogue calls** go through `catalogues/mod-sources/` to fixed hosts only;
   a pasted link is parsed for an id, never fetched. The CurseForge and Steam
   keys live encrypted in `instance_settings` (Settings → Game mods, admin
   only), are validated against the provider before saving, and are never

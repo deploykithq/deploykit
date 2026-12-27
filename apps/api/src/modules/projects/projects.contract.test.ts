@@ -71,8 +71,8 @@ vi.mock("../../services/docker-factory", () => {
     }),
   };
 });
-vi.mock("../../services/game-server", async (orig) => ({
-  ...(await orig<typeof import("../../services/game-server")>()),
+vi.mock("../game-servers/infrastructure/containers/game-server", async (orig) => ({
+  ...(await orig<typeof import("../game-servers/infrastructure/containers/game-server")>()),
   removeGameServer: h.removeGameServer,
 }));
 vi.mock("../../lib/task-scheduler", async (orig) => ({

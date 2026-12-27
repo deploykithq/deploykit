@@ -4,10 +4,18 @@ import * as path from "path";
 import { assertValidCron } from "../../../../lib/cron";
 import { isRateLimited } from "../../../../lib/redis";
 import { removeGameBackupSchedule, upsertGameBackupSchedule } from "../../../../lib/task-scheduler";
-import { sendConsoleCommand } from "../../../../services/game-console";
-import { checkImageUpdate } from "../../../../services/game-image";
-import { allValues, gameBackupDir } from "../../../../services/game-server";
-import { checkWorldValues, NO_WORLD, worldFor, worldInfo } from "../../../../services/game-world";
+import { sendConsoleCommand } from "../containers/game-console";
+import { catalogueImage, checkImageUpdate, resolveFor } from "../containers/game-image";
+import { ensureHelper, helperName } from "../containers/game-files";
+import { allValues, gameBackupDir } from "../containers/game-server";
+import {
+  checkWorldValues,
+  clearWorld,
+  NO_WORLD,
+  worldFor,
+  worldInfo,
+} from "../containers/game-world";
+import { getDockerForServer } from "../../../../services/docker-factory";
 import { resolveHostAddress } from "../../../../services/stack-domain";
 import { DomainError } from "../../../../shared/domain/errors";
 import { toRow } from "../persistence/game-server.mapper";
@@ -20,7 +28,7 @@ import type { GameImages } from "../../domain/game-images";
 import type { GameWorlds } from "../../domain/game-worlds";
 import type { HostAddress } from "../../domain/host-address";
 
-/** Ports that one or two calls to `services/` or `lib/` are enough for. */
+/** Ports that take little more than a call. */
 
 export const gameConsole: GameConsole = {
   send: (server, command) => sendConsoleCommand(toRow(server), command),
@@ -28,10 +36,33 @@ export const gameConsole: GameConsole = {
 
 export const gameImages: GameImages = {
   check: (server) => checkImageUpdate(toRow(server)),
+  latestOf: (server) => catalogueImage(toRow(server)),
+  async pull(server) {
+    const row = toRow(server);
+    const { docker } = await getDockerForServer(null);
+    await docker.pullImage(await resolveFor(row, row.spec));
+  },
 };
 
 export const gameWorlds: GameWorlds<Awaited<ReturnType<typeof worldInfo>>> = {
   describe: (server) => worldInfo(toRow(server)),
+  isDeclared: async (server) => (await worldFor(toRow(server))) !== null,
+  async clear(server) {
+    const row = toRow(server);
+    const world = await worldFor(row);
+    if (!world) throw new Error(NO_WORLD);
+    const helper = await ensureHelper(row, {
+      name: helperName(row, "world"),
+      purpose: "backup",
+      readOnly: false,
+      volumes: [world.volume],
+    });
+    try {
+      await clearWorld(helper, world);
+    } finally {
+      await helper.remove({ force: true }).catch(() => {});
+    }
+  },
   async settingsFor(server, input) {
     const row = toRow(server);
     const world = await worldFor(row);

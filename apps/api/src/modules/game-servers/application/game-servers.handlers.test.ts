@@ -199,7 +199,12 @@ describe("RegenerateWorldHandler", () => {
     new RegenerateWorldHandler(
       finderFor("operator"),
       servers,
-      { describe: async () => ({}), settingsFor: async () => ({ seed: "s" }) },
+      {
+        describe: async () => ({}),
+        settingsFor: async () => ({ seed: "s" }),
+        isDeclared: async () => true,
+        clear: async () => {},
+      },
       runtime,
       launcher,
       jobs,

@@ -1,6 +1,7 @@
+import { transformCompose } from "../../../../services/compose";
 import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
 
-import type { StackContainer, StackRuntime } from "../../domain/stack-runtime";
+import type { StackContainer, StackLaunch, StackRuntime } from "../../domain/stack-runtime";
 import type { Stack } from "../../domain/stack.entity";
 
 const refOf = (stack: Stack) => ({ stackId: stack.id, stackName: stack.name });
@@ -16,6 +17,37 @@ export class DockerStackRuntime implements StackRuntime {
 
   async logsOf(stack: Stack, containerId: string, tail: number): Promise<string> {
     return (await dockerOn(stack)).getLogs(containerId, tail);
+  }
+
+  async deploy(
+    stack: Stack,
+    { domains, environment, mode }: StackLaunch,
+    print: (text: string) => void,
+  ): Promise<void> {
+    const { runner, isRemote } = await getComposeRunnerForServer(stack.serverId);
+    if (isRemote) print("Deploying to remote server...\n");
+    if (!(await runner.available())) {
+      throw new Error(
+        "The `docker compose` plugin is not available on the target host. " +
+          "Install docker-compose-plugin (Alpine: docker-cli-compose) and try again.",
+      );
+    }
+
+    print("Preparing Compose file...\n");
+    const composeFile = transformCompose({
+      composeServiceId: stack.id,
+      projectId: stack.projectId,
+      stackName: stack.name,
+      composeFile: stack.composeFile,
+      domains,
+    });
+    const mounts = stack.toState().mounts ?? [];
+    if (mounts.length > 0) print(`Writing ${mounts.length} configuration file(s)...\n`);
+    await runner.writeStack({ stackId: stack.id, composeFile, env: environment, mounts });
+
+    print("\n── Starting stack ─────────────────────────────\n");
+    const again = mode === "redeploy";
+    await runner.up({ ...refOf(stack), onLog: print, forceRecreate: again, pull: again });
   }
 
   async stop(stack: Stack): Promise<void> {

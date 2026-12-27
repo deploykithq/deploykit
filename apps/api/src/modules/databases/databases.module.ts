@@ -13,16 +13,19 @@ import { StartDatabaseHandler } from "./application/commands/start-database.hand
 import { StopDatabaseHandler } from "./application/commands/stop-database.handler";
 import { TriggerBackupHandler } from "./application/commands/trigger-backup.handler";
 import { UpdateBackupConfigHandler } from "./application/commands/update-backup-config.handler";
+import { RunBackupHandler } from "./application/jobs/run-backup.handler";
 import { DatabaseProvisioner } from "./application/database-provisioner";
 import { GetDatabaseStatsHandler } from "./application/queries/get-database-stats.handler";
 import { GetDatabaseHandler } from "./application/queries/get-database.handler";
 import { ListBackupsHandler } from "./application/queries/list-backups.handler";
 import { DrizzleDatabaseRepository } from "./infrastructure/persistence/drizzle-database.repository";
 import { aesPasswordVault as vault } from "./infrastructure/runtime/aes-password-vault";
+import { startWorker } from "./infrastructure/runtime/backup.worker";
 import { BullmqBackupScheduler } from "./infrastructure/runtime/bullmq-backup-scheduler";
 import { DockerDatabaseRuntime } from "./infrastructure/runtime/docker-database-runtime";
 import { dockerImageEngines as engines } from "./infrastructure/runtime/docker-image-engines";
 import { LocalBackupFiles } from "./infrastructure/runtime/local-backup-files";
+import { notifierBackupNews as news } from "./infrastructure/runtime/notifier-backup-news";
 import { createDatabasesRouter } from "./infrastructure/trpc/databases.router";
 
 import type { DatabaseAccess } from "./domain/database-access";
@@ -48,3 +51,6 @@ export const databaseRouter = createDatabasesRouter({
   deleteBackup: new DeleteBackupHandler(access, databases, files),
   restoreBackup: new RestoreBackupHandler(access, databases, files, audit),
 });
+
+export const startBackupWorker = (): void =>
+  startWorker(new RunBackupHandler(databases, files, news));

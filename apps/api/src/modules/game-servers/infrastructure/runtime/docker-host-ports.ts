@@ -1,9 +1,5 @@
-import {
-  collectUsedPorts,
-  describeConflicts,
-  resolvePortPlan,
-} from "../../../../services/game-ports";
-import { LOCAL_SERVER_KEY } from "../../../../services/game-server";
+import { collectUsedPorts, describeConflicts, resolvePortPlan } from "../containers/game-ports";
+import { LOCAL_SERVER_KEY } from "../containers/game-server";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { GameSpecT } from "@deploykit/shared";

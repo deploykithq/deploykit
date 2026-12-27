@@ -76,7 +76,7 @@ export interface BackupPlan {
 const BUSY = ["provisioning", "restoring", "regenerating"];
 
 /** The queued job is replacing the world's files. */
-const REPLACING_WORLD = ["restoring", "regenerating"];
+export const REPLACING_WORLD = ["restoring", "regenerating"];
 
 /** One container built from a game's definition. Its ports belong to it. */
 export class GameServer {
@@ -139,6 +139,16 @@ export class GameServer {
 
   get ports(): GamePort[] {
     return this.state.ports;
+  }
+
+  /** Whether it can be told anything. */
+  get hasConsole(): boolean {
+    return this.game.console.method !== "none";
+  }
+
+  /** How many backups to keep. */
+  get backupRetention(): number {
+    return this.state.backupRetention;
   }
 
   /** Before its first start there is no container, no world and nothing to back up. */

@@ -1,7 +1,7 @@
-import { getGame, listGames, refreshGameCatalog } from "../../../../services/game-catalog";
+import { getGame, listGames, refreshGameCatalog } from "../catalogues/game-catalog";
 
 import type { GameSpecT } from "@deploykit/shared";
-import type { GameCatalogListI } from "../../../../services/game-catalog";
+import type { GameCatalogListI } from "../catalogues/game-catalog";
 import type { GameCatalog } from "../../domain/game-catalog";
 
 export const registryGameCatalog: GameCatalog<GameCatalogListI, GameSpecT> = {

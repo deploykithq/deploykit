@@ -134,10 +134,13 @@ const canViewService = async (user: UserT, ref: string): Promise<boolean> => {
   if (typeof ref !== "string" || ref.length === 0 || ref.length > 100) {
     return false;
   }
-  const projectId = await findProjectIdByServiceRef(ref);
-  if (!projectId) return false;
+  return (await serviceRole(user, ref)) !== null;
+};
 
-  return (await getProjectRole(user, projectId)) !== null;
+/** The user's role in the project of a service; null too if there is none. */
+const serviceRole = async (user: Pick<UserT, "id" | "role">, ref: string) => {
+  const projectId = await findProjectIdByServiceRef(ref);
+  return projectId ? getProjectRole(user, projectId) : null;
 };
 
 /**
@@ -210,5 +213,6 @@ export {
   terminalAccess,
   canViewDeployment,
   canViewService,
+  serviceRole,
   canViewTaskRun,
 };

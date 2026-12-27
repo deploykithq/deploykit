@@ -11,6 +11,7 @@ export type GameServerAction = `game_server.${
   | "delete"
   | "console_command"
   | "file_write"
+  | "file_upload"
   | "file_mkdir"
   | "file_delete"
   | "file_rename"

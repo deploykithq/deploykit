@@ -1,0 +1,19 @@
+import { Worker } from "bullmq";
+
+import { redis } from "../../../../lib/redis";
+
+import type { RunBackupHandler } from "../../application/jobs/run-backup.handler";
+
+/** The queue tries a failed backup again: see `backupQueue` in `lib/redis.ts`. */
+export const startWorker = (backup: RunBackupHandler): void => {
+  const worker = new Worker<{ databaseId: string }>(
+    "backup",
+    ({ data }) => backup.execute(data.databaseId),
+    { connection: redis, concurrency: 1 },
+  );
+  worker.on("completed", (job) => console.log(`[backup-worker] Job ${job.id} completed`));
+  worker.on("failed", (job, err) => {
+    console.error(`[backup-worker] Job ${job?.id} failed:`, err.message);
+  });
+  console.log("[backup-worker] Worker started");
+};

@@ -1,6 +1,6 @@
 import { FixedProjectAccess } from "../../../../shared/application/testing/in-memory";
 import { DomainError } from "../../../../shared/domain/errors";
-import { GameServer } from "../../domain/game-server.entity";
+import { GameServer, REPLACING_WORLD } from "../../domain/game-server.entity";
 
 import type { ProjectRole } from "../../../../shared/domain/project-role";
 import type { SecretBox } from "../../../../shared/domain/secret-box";
@@ -27,6 +27,8 @@ export const craft: Game = {
     { key: "password", secret: true },
   ],
   resources: { memoryMb: { min: 1024 } },
+  console: { method: "stdin" },
+  backup: { preCommands: ["save-off"], postCommands: ["save-on"], settleSeconds: 0 },
   mods: { sources: [{ source: "modrinth" }], directories: [] },
 };
 
@@ -36,6 +38,12 @@ export class InMemoryGameServerRepository implements GameServerRepository {
   async findById(id: string) {
     const row = this.rows.get(id);
     return row ? new GameServer(row) : null;
+  }
+
+  async listReplacingWorld() {
+    return [...this.rows.values()]
+      .filter((row) => REPLACING_WORLD.includes(row.status))
+      .map((row) => new GameServer(row));
   }
 
   async isNameTaken(name: string) {
@@ -63,7 +71,7 @@ export class InMemoryGameBackupRepository implements GameBackupRepository {
     return row?.gameServerId === serverId ? row : null;
   }
 
-  async add(backup: GameBackup) {
+  async save(backup: GameBackup) {
     this.rows.set(backup.id, backup);
   }
 
@@ -117,6 +125,20 @@ export class RecordingRuntime implements GameServerRuntime {
     this.calls.push("remove");
   }
 
+  async build() {
+    this.calls.push("build");
+  }
+
+  async halt() {
+    this.calls.push("halt");
+  }
+
+  running = true;
+
+  async isRunning() {
+    return this.running;
+  }
+
   async statsOf() {
     return null;
   }
@@ -134,8 +156,8 @@ export class RecordingJobs implements GameServerJobs {
     this.queued.push(`backup ${backup.trigger}`);
   }
 
-  async restore() {
-    this.queued.push("restore");
+  async restore(_backup: GameBackup, safety?: GameBackup) {
+    this.queued.push(`restore after ${safety?.trigger}`);
   }
 
   async applyMods(_id: string, safety?: GameBackup) {
@@ -144,6 +166,10 @@ export class RecordingJobs implements GameServerJobs {
 
   async updateImage(_id: string, safety?: GameBackup) {
     this.queued.push(`image after ${safety?.trigger}`);
+  }
+
+  async serversReplacingWorld() {
+    return [];
   }
 
   async regenerateWorld(_id: string, safety: GameBackup) {

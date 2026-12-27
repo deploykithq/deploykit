@@ -69,8 +69,8 @@ vi.mock("../../services/docker-factory", () => {
     getDockerForServer: async (id?: string | null) => ({ docker: recorder(id) }),
   };
 });
-vi.mock("../../services/template-catalog", async (orig) => ({
-  ...(await orig<typeof import("../../services/template-catalog")>()),
+vi.mock("./infrastructure/catalogue/template-catalog", async (orig) => ({
+  ...(await orig<typeof import("./infrastructure/catalogue/template-catalog")>()),
   getTemplate: async (id: string) => (id === "blog" ? h.template : null),
 }));
 

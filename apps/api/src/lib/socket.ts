@@ -149,6 +149,21 @@ const emitContainerLog = (containerId: string, log: string) => {
   io?.to(`logs:${containerId}`).emit("container:log", { containerId, log });
 };
 
+/**
+ * To those connected who may see the service, for events that tell something
+ * about it. Never fails.
+ */
+const emitToViewers = async (
+  serviceId: string,
+  event: string,
+  payload: object,
+): Promise<void> => {
+  for (const socket of io?.sockets.sockets.values() ?? []) {
+    const allowed = await canViewService(socket.data.user, serviceId).catch(() => false);
+    if (allowed) socket.emit(event, payload);
+  }
+};
+
 const emitServiceStatus = (serviceId: string, status: string) => {
   io?.emit("service:updated", { serviceId, status });
 };
@@ -176,6 +191,7 @@ export {
   emitDeployStatus,
   emitContainerLog,
   emitServiceStatus,
+  emitToViewers,
   emitTaskLog,
   emitTaskStatus,
 };

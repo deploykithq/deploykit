@@ -94,7 +94,7 @@ export class Stack {
     this.change({ envVars: sealed });
   }
 
-  changeStatus(status: "running" | "stopped"): void {
+  changeStatus(status: "running" | "stopped" | "error"): void {
     this.change({ status });
   }
 

@@ -5,11 +5,11 @@ import {
   parseTemplate,
   refreshCatalog,
   registryUrl,
-} from "../../../../services/template-catalog";
+} from "../catalogue/template-catalog";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { TemplateT } from "@deploykit/shared";
-import type { CatalogListI } from "../../../../services/template-catalog";
+import type { CatalogListI } from "../catalogue/template-catalog";
 import type { TemplateGallery } from "../../domain/template-gallery";
 
 export const registryTemplateGallery: TemplateGallery<CatalogListI, TemplateT> = {

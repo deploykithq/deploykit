@@ -9,7 +9,7 @@ import type { StackAccess } from "../../domain/stack-access";
 import type { DeployMode, StackDeployments } from "../../domain/stack-deployments";
 import type { StackDomain } from "../../domain/stack-domain";
 import type { StackDomainRepository } from "../../domain/stack-domain.repository";
-import type { StackRuntime } from "../../domain/stack-runtime";
+import type { StackLaunch, StackRuntime } from "../../domain/stack-runtime";
 import type { StackState } from "../../domain/stack.entity";
 import type { StackRepository } from "../../domain/stack.repository";
 
@@ -37,6 +37,10 @@ export class InMemoryStackDomainRepository implements StackDomainRepository {
 
   async findById(id: string) {
     return this.rows.get(id) ?? null;
+  }
+
+  async listOf(stackId: string) {
+    return [...this.rows.values()].filter((row) => row.composeServiceId === stackId);
   }
 
   async add(domains: StackDomain[]) {
@@ -72,6 +76,10 @@ export class RecordingStackRuntime implements StackRuntime {
   async logsOf(_stack: Stack, containerId: string, tail: number) {
     this.record(`logs ${containerId} ${tail}`);
     return "logs";
+  }
+
+  async deploy(_stack: Stack, { mode }: StackLaunch) {
+    this.record(`deploy ${mode}`);
   }
 
   async stop() {

@@ -5,6 +5,7 @@ export interface GameBackupRepository {
   listOf(serverId: string): Promise<GameBackup[]>;
   /** Only if it is that server's. */
   find(serverId: string, backupId: string): Promise<GameBackup | null>;
-  add(backup: GameBackup): Promise<void>;
+  /** Adds it, or writes how it goes. */
+  save(backup: GameBackup): Promise<void>;
   delete(backupId: string): Promise<void>;
 }

@@ -7,7 +7,7 @@ import {
   readFile,
   renamePath,
   writeFile,
-} from "../../../../services/game-files";
+} from "../containers/game-files";
 import { toRow } from "../persistence/game-server.mapper";
 
 import type { GameFiles } from "../../domain/game-files";

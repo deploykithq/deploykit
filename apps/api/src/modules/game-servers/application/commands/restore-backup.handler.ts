@@ -25,10 +25,12 @@ export class RestoreBackupHandler {
     assertRestorable(backup);
     server.assertCanRestore();
 
-    if (safetyBackup) await this.launcher.launch(actor, server, "pre-restore");
+    const safety = safetyBackup
+      ? await this.launcher.launch(actor, server, "pre-restore")
+      : undefined;
     // Now, not when the job starts: another restore must not join the queue.
     await this.runtime.setStatus(server, "restoring");
-    await this.jobs.restore(backup);
+    await this.jobs.restore(backup, safety);
     await this.audit.record(actor, server, "game_server.restore", { backupId, safetyBackup });
   }
 }

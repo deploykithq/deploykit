@@ -6,8 +6,8 @@ import type { GameBackup } from "./game-backup";
  */
 export interface GameServerJobs {
   backup(backup: GameBackup): Promise<void>;
-  restore(backup: GameBackup): Promise<void>;
-  /** These three take the safety backup made for them, and check that it worked. */
+  /** These four take the safety backup made for them, and check that it worked. */
+  restore(backup: GameBackup, safety?: GameBackup): Promise<void>;
   applyMods(serverId: string, safety?: GameBackup): Promise<void>;
   updateImage(serverId: string, safety?: GameBackup): Promise<void>;
   regenerateWorld(
@@ -15,4 +15,6 @@ export interface GameServerJobs {
     safety: GameBackup,
     values: Record<string, string>,
   ): Promise<void>;
+  /** Ids of the servers whose restore or new world is still to be done. */
+  serversReplacingWorld(): Promise<string[]>;
 }

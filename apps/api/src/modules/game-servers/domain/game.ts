@@ -14,6 +14,9 @@ export interface Game {
   image: string;
   variables: { key: string; secret: boolean }[];
   resources: { memoryMb: { min: number } };
+  console: { method: string };
+  /** Console commands that go around a backup, and how long the first ones take. */
+  backup: { preCommands: string[]; postCommands: string[]; settleSeconds: number };
   mods?: {
     sources: { source: ModSource }[];
     /** Folders whose files are mods, installed by the image or by hand. */

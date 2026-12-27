@@ -14,13 +14,12 @@ import {
 import { appRouter, type AppRouter } from "./routers/index";
 import { createContext } from "./trpc";
 import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./lib/docker";
-import { GAME_NETWORK } from "./lib/game-isolation";
+import { GAME_NETWORK } from "./modules/game-servers/infrastructure/containers/game-isolation";
 import { initSocket } from "./lib/socket";
 import { startDeployWorker } from "./workers/deploy.worker";
-import { startComposeDeployWorker } from "./workers/compose-deploy.worker";
-import { startBackupWorker } from "./workers/backup.worker";
-import { startGameBackupWorker } from "./workers/game-backup.worker";
-import { registerGameFileRoutes } from "./routes/game-files";
+import { startComposeDeployWorker } from "./modules/compose/compose.module";
+import { startBackupWorker } from "./modules/databases/databases.module";
+import { registerGameFileRoutes, startGameBackupWorker } from "./modules/game-servers/game-servers.module";
 import { startTaskWorker } from "./modules/tasks/tasks.module";
 import { reconcileSchedules } from "./lib/task-scheduler";
 import { startMetricsScheduler } from "./workers/metrics.scheduler";

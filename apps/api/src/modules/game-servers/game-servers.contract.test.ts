@@ -120,15 +120,15 @@ vi.mock("../../services/docker-factory", () => ({
   }),
   getComposeRunnerForServer: async () => ({}),
 }));
-vi.mock("../../services/game-console", async (orig) => ({
-  ...(await orig<typeof import("../../services/game-console")>()),
+vi.mock("./infrastructure/containers/game-console", async (orig) => ({
+  ...(await orig<typeof import("./infrastructure/containers/game-console")>()),
   sendConsoleCommand: async (row: any, command: string) => {
     did("console", row.containerId, command);
     return "reply";
   },
 }));
-vi.mock("../../services/game-files", async (orig) => ({
-  ...(await orig<typeof import("../../services/game-files")>()),
+vi.mock("./infrastructure/containers/game-files", async (orig) => ({
+  ...(await orig<typeof import("./infrastructure/containers/game-files")>()),
   listFiles: async (row: any, ...args: unknown[]) => {
     did("list files", row.id, ...args);
     return {
@@ -151,7 +151,7 @@ vi.mock("../../services/game-files", async (orig) => ({
   deletePath: async (row: any, ...args: unknown[]) => did("delete path", row.id, ...args),
   renamePath: async (row: any, ...args: unknown[]) => did("rename", row.id, ...args),
 }));
-vi.mock("../../services/game-catalog", () => ({
+vi.mock("./infrastructure/catalogues/game-catalog", () => ({
   listGames: async () => ({ games: [{ id: "craft", name: "Craft" }], source: "remote" }),
   getGame: async (id: string) => h.games[id] ?? null,
   refreshGameCatalog: async () => {
@@ -162,8 +162,8 @@ vi.mock("../../services/game-catalog", () => ({
 vi.mock("../../services/instance-settings", () => ({
   getSetting: async (key: string) => h.settings[key] ?? null,
 }));
-vi.mock("../../services/mod-sources/index", async (orig) => {
-  const real = await orig<typeof import("../../services/mod-sources/index")>();
+vi.mock("./infrastructure/catalogues/mod-sources/index", async (orig) => {
+  const real = await orig<typeof import("./infrastructure/catalogues/mod-sources/index")>();
   const find = (id: string) => {
     if (h.fail.catalogue) throw h.fail.catalogue;
     const found = h.projects[id];
@@ -198,7 +198,7 @@ let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../routers/index").appRouter;
 let encryption: typeof import("../../lib/encryption");
-let ModSourceError: typeof import("../../services/mod-sources/index").ModSourceError;
+let ModSourceError: typeof import("./infrastructure/catalogues/mod-sources/index").ModSourceError;
 
 beforeAll(async () => {
   const { createTestDb } = await import("../../test/test-db");
@@ -206,7 +206,7 @@ beforeAll(async () => {
   h.db = db;
   ({ appRouter } = await import("../../routers/index"));
   encryption = await import("../../lib/encryption");
-  ({ ModSourceError } = await import("../../services/mod-sources/index"));
+  ({ ModSourceError } = await import("./infrastructure/catalogues/mod-sources/index"));
 }, 60_000);
 afterAll(() => close?.());
 
@@ -1083,7 +1083,7 @@ describe("stats and console", () => {
   });
 
   it("explains a console that cannot take it, and slows down who sends too many", async () => {
-    const { GameConsoleError } = await import("../../services/game-console");
+    const { GameConsoleError } = await import("./infrastructure/containers/game-console");
     h.fail.console = new GameConsoleError("The game server is not running");
     expect(await outcome(operator().consoleSend({ id, command: "x" }))).toBe(
       "BAD_REQUEST: The game server is not running",
@@ -1133,7 +1133,7 @@ describe("files", () => {
   it.each(["BAD_REQUEST", "NOT_FOUND", "PAYLOAD_TOO_LARGE"] as const)(
     "passes on a %s",
     async (code) => {
-      const { GameFilesError } = await import("../../services/game-files");
+      const { GameFilesError } = await import("./infrastructure/containers/game-files");
       h.fail["read file"] = h.fail["write file"] = new GameFilesError(code, "why");
       expect(await outcome(operator().files.read(file()))).toBe(`${code}: why`);
       expect(await outcome(operator().files.write({ ...file(), content: "" }))).toBe(
@@ -1337,7 +1337,7 @@ describe("backups", () => {
           userId: people.operatorAsOperator.id,
         },
       ],
-      ["restore", { gameServerId: id, backupId }],
+      ["restore", { gameServerId: id, backupId, safetyBackupId: safety.id }],
     ]);
     expect(await lastAudit()).toMatchObject({
       action: "game_server.restore",

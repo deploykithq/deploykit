@@ -1,4 +1,5 @@
 import { DomainError } from "../../../../shared/domain/errors";
+import { canView } from "../../../../shared/domain/project-role";
 
 import type { Actor } from "../../../../shared/application/actor";
 import type { ServiceAccess } from "../../domain/service-access";
@@ -12,7 +13,7 @@ export class SearchLogsHandler<TEntry> {
   ) {}
 
   async execute(actor: Actor, filter: LogFilter, page: number): Promise<Page<TEntry>> {
-    if (!(await this.access.canView(actor.user, filter.serviceId))) {
+    if (!canView(await this.access.roleOn(actor.user, filter.serviceId))) {
       throw new DomainError("NOT_FOUND", "Service not found");
     }
     const found = await this.logs.search(filter, page);

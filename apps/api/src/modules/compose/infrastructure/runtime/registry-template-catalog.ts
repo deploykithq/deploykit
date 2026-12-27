@@ -1,4 +1,4 @@
-import { getTemplate } from "../../../../services/template-catalog";
+import { getTemplate } from "../catalogue/template-catalog";
 import { resolveTemplateSpec } from "../../../../services/template-variables";
 import { DomainError } from "../../../../shared/domain/errors";
 

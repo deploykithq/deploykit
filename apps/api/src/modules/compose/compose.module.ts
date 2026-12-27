@@ -3,6 +3,7 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
+import { acquireDeployLock, releaseDeployLock } from "../../lib/deploy-lock";
 import { getProjectRoleByComposeId } from "../../lib/permissions";
 import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
@@ -16,6 +17,7 @@ import { RemoveStackDomainHandler } from "./application/commands/remove-stack-do
 import { RunStackHandler } from "./application/commands/run-stack.handler";
 import { UpdateComposeFileHandler } from "./application/commands/update-compose-file.handler";
 import { UpdateStackEnvironmentHandler } from "./application/commands/update-stack-environment.handler";
+import { RunDeploymentHandler } from "./application/jobs/run-deployment.handler";
 import { GetContainerLogsHandler } from "./application/queries/get-container-logs.handler";
 import { GetStackHandler } from "./application/queries/get-stack.handler";
 import { ListStackContainersHandler } from "./application/queries/list-stack-containers.handler";
@@ -27,7 +29,10 @@ import { DrizzleStackDomainRepository } from "./infrastructure/persistence/drizz
 import { DrizzleStackReadModel } from "./infrastructure/persistence/drizzle-stack.read-model";
 import { DrizzleStackRepository } from "./infrastructure/persistence/drizzle-stack.repository";
 import { BullmqStackDeployments } from "./infrastructure/runtime/bullmq-stack-deployments";
+import { startWorker } from "./infrastructure/runtime/compose-deploy.worker";
 import { DockerStackRuntime } from "./infrastructure/runtime/docker-stack-runtime";
+import { LiveDeploymentReports } from "./infrastructure/runtime/live-deployment-reports";
+import { notifierDeploymentNews as news } from "./infrastructure/runtime/notifier-deployment-news";
 import { registryTemplateCatalog as templates } from "./infrastructure/runtime/registry-template-catalog";
 import { registryTemplateGallery as gallery } from "./infrastructure/runtime/registry-template-gallery";
 import { serverHostnames as hostnames } from "./infrastructure/runtime/server-hostnames";
@@ -73,3 +78,16 @@ export const composeRouter = createComposeRouter({
 });
 
 export const templateRouter = createTemplatesRouter(gallery, new BrowseTemplatesHandler(gallery));
+
+export const startComposeDeployWorker = (): void =>
+  startWorker(
+    new RunDeploymentHandler(
+      stacks,
+      domains,
+      secrets,
+      runtime,
+      { acquire: acquireDeployLock, release: releaseDeployLock },
+      new LiveDeploymentReports(db),
+      news,
+    ),
+  );

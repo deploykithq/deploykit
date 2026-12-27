@@ -15,7 +15,7 @@ export class BackupLauncher {
   /** The record comes first, so that the backup shows up while it waits. */
   async launch(actor: Actor, server: GameServer, trigger: BackupTrigger): Promise<GameBackup> {
     const backup = createBackup(server.id, trigger, actor.user.id);
-    await this.backups.add(backup);
+    await this.backups.save(backup);
     await this.jobs.backup(backup);
     return backup;
   }

@@ -6,7 +6,6 @@ import type { DB } from "../../../../db/index";
 import type { GameBackup } from "../../domain/game-backup";
 import type { GameBackupRepository } from "../../domain/game-backup.repository";
 
-/** The worker writes how a backup went; here it is only asked for. */
 export class DrizzleGameBackupRepository implements GameBackupRepository {
   constructor(private readonly db: DB) {}
 
@@ -24,8 +23,11 @@ export class DrizzleGameBackupRepository implements GameBackupRepository {
     return row ?? null;
   }
 
-  async add(backup: GameBackup): Promise<void> {
-    await this.db.insert(gameServerBackups).values(backup);
+  async save(backup: GameBackup): Promise<void> {
+    await this.db
+      .insert(gameServerBackups)
+      .values(backup)
+      .onConflictDoUpdate({ target: gameServerBackups.id, set: backup });
   }
 
   async delete(backupId: string): Promise<void> {

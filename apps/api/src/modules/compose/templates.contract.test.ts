@@ -19,8 +19,8 @@ vi.mock("../../lib/redis", () => ({
   isRateLimited: vi.fn(async () => false),
 }));
 const LIST = { templates: [{ id: "blog" }], source: "stale", cachedAt: "x" };
-vi.mock("../../services/template-catalog", async (orig) => ({
-  ...(await orig<typeof import("../../services/template-catalog")>()),
+vi.mock("./infrastructure/catalogue/template-catalog", async (orig) => ({
+  ...(await orig<typeof import("./infrastructure/catalogue/template-catalog")>()),
   listTemplates: async () => LIST,
   getTemplate: async (id: string) => (id === "blog" ? { spec: { id }, compose: "c" } : null),
   refreshCatalog: async () => ({ cleared: 3 }),

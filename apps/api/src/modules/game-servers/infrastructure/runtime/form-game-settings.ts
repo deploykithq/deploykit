@@ -1,6 +1,6 @@
 import { validateGameValues } from "@deploykit/shared";
 
-import { allValues, resolveImage, substitutionValues } from "../../../../services/game-server";
+import { allValues, resolveImage, substitutionValues } from "../containers/game-server";
 import { resolveVariables } from "../../../../services/template-variables";
 import { DomainError } from "../../../../shared/domain/errors";
 import { toRow } from "../persistence/game-server.mapper";

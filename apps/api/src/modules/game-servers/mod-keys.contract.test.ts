@@ -31,8 +31,8 @@ vi.mock("../../lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../services/mod-sources/index", async (orig) => ({
-  ...(await orig<typeof import("../../services/mod-sources/index")>()),
+vi.mock("./infrastructure/catalogues/mod-sources/index", async (orig) => ({
+  ...(await orig<typeof import("./infrastructure/catalogues/mod-sources/index")>()),
   validateModKey: async (...args: unknown[]) => {
     h.asked.push(args);
     if (h.fail) throw h.fail;
@@ -42,7 +42,7 @@ vi.mock("../../services/mod-sources/index", async (orig) => ({
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../routers/index").appRouter;
-let ModSourceError: typeof import("../../services/mod-sources/index").ModSourceError;
+let ModSourceError: typeof import("./infrastructure/catalogues/mod-sources/index").ModSourceError;
 let forget: () => void;
 let admin: UserT;
 
@@ -51,7 +51,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../routers/index"));
-  ({ ModSourceError } = await import("../../services/mod-sources/index"));
+  ({ ModSourceError } = await import("./infrastructure/catalogues/mod-sources/index"));
   ({ clearSettingsCache: forget } = await import("../../services/instance-settings"));
   [admin] = (await db
     .insert(users)

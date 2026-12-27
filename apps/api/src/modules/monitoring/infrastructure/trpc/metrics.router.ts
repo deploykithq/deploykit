@@ -10,8 +10,8 @@ import {
 } from "./dto/metrics.dto";
 
 import type { ManageAlertRulesHandler } from "../../application/commands/manage-alert-rules.handler";
-import type { AlertReadModel } from "../../application/queries/alert.read-model";
 import type { GetMetricsHandler } from "../../application/queries/get-metrics.handler";
+import type { ListAlertsHandler } from "../../application/queries/list-alerts.handler";
 import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
 
 const RECENT_EVENTS = 50;
@@ -20,10 +20,10 @@ interface MetricsHandlersI<TEvent> {
   metrics: GetMetricsHandler;
   manageRules: ManageAlertRulesHandler;
   rules: AlertRuleRepository;
-  alerts: AlertReadModel<TEvent>;
+  alerts: ListAlertsHandler<TEvent>;
 }
 
-/** Alerts belong to the instance: the global role alone decides about them. */
+/** Each handler checks the caller's role in the project of the service. */
 export const createMetricsRouter = <TEvent>(handlers: MetricsHandlersI<TEvent>) =>
   router({
     history: protectedProcedure
@@ -34,18 +34,20 @@ export const createMetricsRouter = <TEvent>(handlers: MetricsHandlersI<TEvent>) 
       .input(timeseriesDto)
       .query(({ ctx, input }) => handlers.metrics.timeseries(ctx, input.serviceId, input.range)),
 
-    listRules: protectedProcedure.input(listRulesDto).query(({ input }) =>
+    listRules: protectedProcedure.input(listRulesDto).query(({ ctx, input }) =>
       // The type only narrows down the service's.
-      handlers.rules.list(input?.serviceId ? input : {}),
+      handlers.alerts.rules(ctx, input?.serviceId ? input : {}),
     ),
 
     createRule: operatorProcedure
       .input(createRuleDto)
-      .mutation(({ input }) => handlers.manageRules.create(input)),
+      .mutation(({ ctx, input }) => handlers.manageRules.create(ctx, input)),
 
     updateRule: operatorProcedure
       .input(updateRuleDto)
-      .mutation(({ input: { id, ...changes } }) => handlers.manageRules.update(id, changes)),
+      .mutation(({ ctx, input: { id, ...changes } }) =>
+        handlers.manageRules.update(ctx, id, changes),
+      ),
 
     deleteRule: adminProcedure.input(deleteRuleDto).mutation(async ({ input }) => {
       await handlers.rules.delete(input.id);
@@ -54,7 +56,9 @@ export const createMetricsRouter = <TEvent>(handlers: MetricsHandlersI<TEvent>) 
 
     recentEvents: protectedProcedure
       .input(recentEventsDto)
-      .query(({ input }) => handlers.alerts.recent(input ?? {}, input?.limit ?? RECENT_EVENTS)),
+      .query(({ ctx, input }) =>
+        handlers.alerts.events(ctx, input ?? {}, input?.limit ?? RECENT_EVENTS),
+      ),
 
-    alertStats: protectedProcedure.query(() => handlers.alerts.totals()),
+    alertStats: protectedProcedure.query(({ ctx }) => handlers.alerts.totals(ctx)),
   });

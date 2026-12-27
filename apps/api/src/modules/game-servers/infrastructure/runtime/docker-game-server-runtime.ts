@@ -4,20 +4,22 @@ import {
   assertNameIsOurs,
   gameContainerName,
   provisionInBackground,
+  provisionGameContainer,
   recreateGameServer,
   removeGameServer,
   restartGameServer,
   setGameServerStatus,
   startGameServer,
+  stopContainerGracefully,
   stopGameServer,
-} from "../../../../services/game-server";
+} from "../containers/game-server";
+import { isRunning } from "../containers/game-console";
 import { toRow } from "../persistence/game-server.mapper";
 
 import type { ContainerStats } from "../../../../shared/domain/container-stats";
 import type { GameServer } from "../../domain/game-server.entity";
 import type { GameServerRuntime } from "../../domain/game-server-runtime";
 
-/** The containers themselves are handled in `services/`, which the worker shares. */
 export class DockerGameServerRuntime implements GameServerRuntime {
   assertSupported(serverId: string | null): Promise<void> {
     return assertLocal(serverId);
@@ -44,8 +46,25 @@ export class DockerGameServerRuntime implements GameServerRuntime {
     return restartGameServer(toRow(server));
   }
 
-  rebuild(before: GameServer, after: GameServer): Promise<{ restarted: boolean }> {
-    return recreateGameServer(toRow(before), toRow(after));
+  rebuild(
+    before: GameServer,
+    after: GameServer,
+    mods?: "current mods",
+  ): Promise<{ restarted: boolean }> {
+    return recreateGameServer(toRow(before), toRow(after), mods ? "current" : "applied");
+  }
+
+  async build(server: GameServer): Promise<void> {
+    await provisionGameContainer(toRow(server));
+  }
+
+  halt(server: GameServer): Promise<void> {
+    return stopContainerGracefully(toRow(server));
+  }
+
+  async isRunning(server: GameServer): Promise<boolean> {
+    const { containerId } = server.toState();
+    return containerId !== null && isRunning(containerId);
   }
 
   remove(server: GameServer, deleteData: boolean): Promise<void> {
@@ -64,9 +83,8 @@ export class DockerGameServerRuntime implements GameServerRuntime {
   }
 
   setStatus(
-    server: GameServer,
-    status: "provisioning" | "restoring" | "regenerating",
+    ...[server, status, message]: Parameters<GameServerRuntime["setStatus"]>
   ): Promise<void> {
-    return setGameServerStatus(server.id, status);
+    return setGameServerStatus(server.id, status, message ? { statusMessage: message } : {});
   }
 }

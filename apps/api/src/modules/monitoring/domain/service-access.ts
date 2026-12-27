@@ -1,5 +1,7 @@
-/** Port: who may see how a service is doing. */
+import type { ProjectRole } from "../../../shared/domain/project-role";
+
+/** Port: what a user may do with a service, by its project. */
 export interface ServiceAccess {
-  /** Whether they are in its project. False as well if there is no such service. */
-  canView(user: { id: string; role: string }, serviceId: string): Promise<boolean>;
+  /** Null without access, or if there is no such service: even for a global admin. */
+  roleOn(user: { id: string; role: string }, serviceId: string): Promise<ProjectRole | null>;
 }

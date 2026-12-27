@@ -13,4 +13,8 @@ export interface ImageCheck {
 
 export interface GameImages {
   check(server: GameServer): Promise<ImageCheck>;
+  /** The image in the game's definition, if it is no longer the server's. */
+  latestOf(server: GameServer): Promise<string | null>;
+  /** Pulls the server's image, even if there is one by that name already. */
+  pull(server: GameServer): Promise<void>;
 }

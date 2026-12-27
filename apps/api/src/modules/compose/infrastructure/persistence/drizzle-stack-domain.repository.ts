@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { composeDomains } from "../../../../db/schema/index";
 
@@ -13,6 +13,13 @@ export class DrizzleStackDomainRepository implements StackDomainRepository {
   async findById(id: string): Promise<StackDomain | null> {
     const row = await this.db.query.composeDomains.findFirst({ where: eq(composeDomains.id, id) });
     return row ?? null;
+  }
+
+  listOf(stackId: string): Promise<StackDomain[]> {
+    return this.db.query.composeDomains.findMany({
+      where: eq(composeDomains.composeServiceId, stackId),
+      orderBy: [asc(composeDomains.createdAt)],
+    });
   }
 
   async add(domains: StackDomain[]): Promise<void> {

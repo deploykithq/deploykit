@@ -18,7 +18,7 @@ import {
 } from "../services/metrics";
 import { DockerService } from "../services/docker";
 import { notify } from "../services/notifier";
-import { getIO } from "../lib/socket";
+import { emitToViewers, getIO } from "../lib/socket";
 import { redis } from "../lib/redis";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -103,15 +103,11 @@ async function checkRules(
           .set({ resolvedAt: new Date() })
           .where(eq(alertEvents.id, openEvent.id));
 
-        try {
-          getIO().emit("alert:resolved", {
-            eventId: openEvent.id,
-            serviceId,
-            metric: rule.metric,
-          });
-        } catch {
-          /* socket not ready */
-        }
+        await emitToViewers(serviceId, "alert:resolved", {
+          eventId: openEvent.id,
+          serviceId,
+          metric: rule.metric,
+        });
       }
       continue;
     }
@@ -143,6 +139,7 @@ async function checkRules(
     await notify(rule.channel, rule.channelConfig, {
       ruleId: rule.id,
       eventId: event!.id,
+      serviceId,
       serviceName,
       serviceType,
       metric: rule.metric,

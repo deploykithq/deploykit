@@ -22,13 +22,25 @@ export interface GameServerRuntime {
    * Rebuilds the container of `before` as `after`; a stopped one stays
    * stopped. Stopping it may take the settings it still runs with.
    */
-  rebuild(before: GameServer, after: GameServer): Promise<{ restarted: boolean }>;
+  rebuild(
+    before: GameServer,
+    after: GameServer,
+    /** Else it keeps those it was built with: changing them may take a safety backup. */
+    mods?: "current mods",
+  ): Promise<{ restarted: boolean }>;
+  /** Builds and starts it, and waits for that. */
+  build(server: GameServer): Promise<void>;
+  /** Stops it as `stop` does, leaving its status alone. */
+  halt(server: GameServer): Promise<void>;
+  isRunning(server: GameServer): Promise<boolean>;
   /** With its volumes and backups only if `deleteData`. */
   remove(server: GameServer, deleteData: boolean): Promise<void>;
   /** Null if there is nothing to measure. */
   statsOf(server: GameServer): Promise<ContainerStats | null>;
   setStatus(
     server: GameServer,
-    status: "provisioning" | "restoring" | "regenerating",
+    status:
+      "idle" | "provisioning" | "running" | "stopped" | "restoring" | "regenerating" | "error",
+    message?: string,
   ): Promise<void>;
 }

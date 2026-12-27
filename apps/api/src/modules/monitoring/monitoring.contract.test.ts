@@ -131,7 +131,6 @@ describe("who may do what", () => {
   });
   const ANYONE = ["outsider", "viewer", "operator", "admin"];
   const MEMBERS = ["viewer", "operator", "admin"];
-  const OPERATORS = ["outsider", "operator", "admin"];
   const calls: Record<string, [string[], (c: Caller) => Promise<unknown>]> = {
     "metrics.history": [MEMBERS, (c) => c.metrics.history({ serviceId: appId })],
     "metrics.timeseries": [MEMBERS, (c) => c.metrics.timeseries({ serviceId: appId })],
@@ -140,7 +139,7 @@ describe("who may do what", () => {
     "audit.list": [["admin"], (c) => c.audit.list({})],
     "audit.stats": [["admin"], (c) => c.audit.stats()],
     "metrics.alertStats": [ANYONE, (c) => c.metrics.alertStats()],
-    "metrics.createRule": [OPERATORS, (c) => c.metrics.createRule(rule())],
+    "metrics.createRule": [["operator", "admin"], (c) => c.metrics.createRule(rule())],
     "metrics.deleteRule": [["admin"], (c) => c.metrics.deleteRule({ id: MISSING })],
   };
   it.each(Object.keys(calls))("%s", async (name) => {
@@ -311,6 +310,61 @@ describe("alerts", () => {
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
+  });
+
+  it("are only shown to the project they are about", async () => {
+    const url = { channelConfig: { url: "https://hooks.example.com/secret" } };
+    const mine = await addRule(appId, url);
+    const foreign = await addRule(foreignAppId, url);
+    const orphan = await addRule(MISSING);
+    await addEvent(mine.id, appId);
+    await addEvent(foreign.id, foreignAppId);
+    const seen = async (who: Person) => {
+      const { listRules, recentEvents, alertStats } = as(who).metrics;
+      return [
+        (await listRules()).length,
+        (await listRules({ serviceId: foreignAppId })).length,
+        (await recentEvents()).length,
+        (await recentEvents({ serviceId: foreignAppId })).length,
+        Object.values(await alertStats()).join(),
+      ];
+    };
+    expect(await seen("admin")).toEqual([3, 1, 2, 1, "2,2,3"]);
+    expect(await seen("operator")).toEqual([1, 0, 1, 0, "1,1,1"]);
+    expect(await seen("viewer")).toEqual([1, 0, 1, 0, "1,1,1"]);
+    expect(await seen("outsider")).toEqual([0, 0, 0, 0, "0,0,0"]);
+
+    // Where they are sent may be a secret.
+    expect((await as("operator").metrics.listRules())[0]).toEqual(mine);
+    expect((await as("viewer").metrics.listRules())[0]).toEqual({ ...mine, channelConfig: null });
+
+    const disable = (who: Person, id: string) =>
+      outcome(as(who).metrics.updateRule({ id, enabled: false }));
+    for (const id of [foreign.id, orphan.id, MISSING]) {
+      expect(await disable("operator", id)).toBe("NOT_FOUND: Alert rule not found");
+    }
+    expect(await disable("outsider", mine.id)).toBe("NOT_FOUND: Alert rule not found");
+    expect(await disable("operator", mine.id)).toBe("ok");
+    expect(await disable("admin", orphan.id)).toBe("ok");
+    const create = (serviceId: string) =>
+      outcome(
+        as("operator").metrics.createRule({
+          serviceType: "application",
+          serviceId,
+          metric: "cpu",
+          operator: "gt",
+          threshold: 1,
+          channel: "ui",
+        }),
+      );
+    expect(await create(foreignAppId)).toBe("NOT_FOUND: Service not found");
+    expect(await create(MISSING)).toBe("NOT_FOUND: Service not found");
+    await db
+      .update(projectMembers)
+      .set({ role: "viewer" })
+      .where(eq(projectMembers.userId, people.operator.id));
+    expect(await create(appId)).toMatch(/^FORBIDDEN/);
+    expect(await disable("operator", mine.id)).toMatch(/^FORBIDDEN/);
   });
 
   it("rules are listed, changed and deleted", async () => {

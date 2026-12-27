@@ -1,8 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { gameServerPorts, gameServers } from "../../../../db/schema/index";
 import { DomainError } from "../../../../shared/domain/errors";
 import { changedFields } from "../../../../shared/infrastructure/changed-fields";
+import { REPLACING_WORLD } from "../../domain/game-server.entity";
 import { toDomain, toPortRows, toRow } from "./game-server.mapper";
 import { isUniqueViolation } from "./unique-violation";
 
@@ -26,6 +27,18 @@ export class DrizzleGameServerRepository implements GameServerRepository {
     const server = toDomain(row);
     this.remember(server);
     return server;
+  }
+
+  async listReplacingWorld(): Promise<GameServer[]> {
+    const rows = await this.db.query.gameServers.findMany({
+      where: inArray(gameServers.status, REPLACING_WORLD),
+      with: { ports: true },
+    });
+    return rows.map((row) => {
+      const server = toDomain(row);
+      this.remember(server);
+      return server;
+    });
   }
 
   async isNameTaken(name: string): Promise<boolean> {

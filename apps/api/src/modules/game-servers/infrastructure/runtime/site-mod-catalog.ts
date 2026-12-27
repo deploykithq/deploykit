@@ -1,16 +1,21 @@
 import {
   listVersions,
+  loadModEnv,
   lookupProject,
-  modsPending,
   resolveFilter,
   resolveModpack,
   resolveRequired,
   searchModpacks,
   searchMods,
   sourcesFor,
-} from "../../../../services/game-mods";
-import { compatFilter } from "../../../../services/game-mods-env";
-import { allValues } from "../../../../services/game-server";
+} from "../catalogues/game-mods";
+import {
+  compatFilter,
+  isDestructiveChange,
+  modEnvPending,
+  snapshotModEnv,
+} from "../catalogues/game-mods-env";
+import { allValues } from "../containers/game-server";
 import { toRow } from "../persistence/game-server.mapper";
 
 import type { GameSpecT } from "@deploykit/shared";
@@ -41,5 +46,12 @@ export const siteModCatalog: ModCatalog = {
   requiredBy: (game, source, projectId, filter) =>
     resolveRequired(specOf(game), source, projectId, filter),
   findModpack: (game, ref) => resolveModpack(specOf(game), ref),
-  pendingChanges: (server) => modsPending(toRow(server)),
+  async pendingChanges(server) {
+    const row = toRow(server);
+    const next = await loadModEnv(row);
+    return {
+      pending: modEnvPending(next, row.appliedModEnv),
+      destructive: isDestructiveChange(row.appliedModEnv, snapshotModEnv(next), row.spec.mods),
+    };
+  },
 };

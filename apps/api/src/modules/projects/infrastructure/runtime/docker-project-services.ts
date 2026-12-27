@@ -8,7 +8,7 @@ import {
 } from "../../../../db/schema/index";
 import { removeGameBackupSchedule } from "../../../../lib/task-scheduler";
 import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
-import { removeGameServer } from "../../../../services/game-server";
+import { removeGameServer } from "../../../game-servers/infrastructure/containers/game-server";
 import { disableMaintenance } from "../../../../services/maintenance";
 
 import type { DB } from "../../../../db/index";

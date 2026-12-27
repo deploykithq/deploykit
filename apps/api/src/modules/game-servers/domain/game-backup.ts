@@ -1,7 +1,8 @@
 import { DomainError } from "../../../shared/domain/errors";
 
-/** Whoever asks for a backup is told why it was made. */
-export type BackupTrigger = "manual" | "pre-restore" | "pre-mods" | "pre-regenerate" | "pre-image";
+/** Why it was made. Those that start with "pre" are safety backups. */
+export type BackupTrigger =
+  "manual" | "schedule" | "pre-restore" | "pre-mods" | "pre-regenerate" | "pre-image";
 
 export interface GameBackup {
   id: string;
@@ -22,7 +23,7 @@ const backupNotFound = () => new DomainError("NOT_FOUND", "Backup not found");
 export const createBackup = (
   gameServerId: string,
   trigger: BackupTrigger,
-  triggeredBy: string,
+  triggeredBy: string | null,
 ): GameBackup => ({
   id: crypto.randomUUID(),
   gameServerId,
@@ -34,6 +35,27 @@ export const createBackup = (
   error: null,
   startedAt: new Date(),
   finishedAt: null,
+});
+
+/** Named after when it is made. */
+export const beginBackup = (backup: GameBackup): GameBackup => {
+  const startedAt = new Date();
+  const filename = `${startedAt.toISOString().replace(/[:.]/g, "-")}.tar.gz`;
+  return { ...backup, filename, status: "running", startedAt };
+};
+
+export const completeBackup = (backup: GameBackup, sizeBytes: number): GameBackup => ({
+  ...backup,
+  status: "success",
+  sizeBytes,
+  finishedAt: new Date(),
+});
+
+export const failBackup = (backup: GameBackup, error: string): GameBackup => ({
+  ...backup,
+  status: "failed",
+  error,
+  finishedAt: new Date(),
 });
 
 export function assertRestorable(backup: GameBackup | null): asserts backup is GameBackup {

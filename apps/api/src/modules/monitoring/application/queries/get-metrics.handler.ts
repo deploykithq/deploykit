@@ -1,4 +1,5 @@
 import { DomainError } from "../../../../shared/domain/errors";
+import { canView } from "../../../../shared/domain/project-role";
 import { resolutionFor, startOf, withLive } from "../../domain/metrics";
 
 import type { Actor } from "../../../../shared/application/actor";
@@ -39,7 +40,7 @@ export class GetMetricsHandler {
   }
 
   private async assertVisible(actor: Actor, serviceId: string): Promise<void> {
-    if (!(await this.access.canView(actor.user, serviceId))) {
+    if (!canView(await this.access.roleOn(actor.user, serviceId))) {
       throw new DomainError("NOT_FOUND", "Service not found");
     }
   }
