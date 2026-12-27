@@ -582,7 +582,7 @@ export const GeneralTab: React.FC<GeneralTabPropsI> = memo(function GeneralTab({
 
           <p className="text-[11px] text-text-muted">
             {hcType === "http" &&
-              "Sends a GET request after deploy. Any response below 500 is considered healthy."}
+              "Sends a GET request after deploy. Any 2xx or 3xx response is considered healthy."}
             {hcType === "tcp" &&
               "Opens a TCP connection to the configured port. Useful for databases or non-HTTP services."}
             {hcType === "none" &&

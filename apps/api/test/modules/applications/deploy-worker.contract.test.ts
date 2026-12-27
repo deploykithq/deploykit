@@ -85,6 +85,11 @@ vi.mock("child_process", async (orig) => {
     },
   };
 });
+// As if the API ran outside a container, wherever the tests do.
+vi.mock("fs", async (orig) => {
+  const real = await orig<typeof import("node:fs")>();
+  return { ...real, existsSync: (path: string) => path !== "/.dockerenv" && real.existsSync(path) };
+});
 vi.mock("bullmq", async (orig) => ({
   ...(await orig<typeof import("bullmq")>()),
   Worker: class {
