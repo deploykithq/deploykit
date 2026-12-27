@@ -17,6 +17,8 @@ export const useServers = () => {
     null,
   );
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   const createLocalMutation = trpc.server.createLocal.useMutation({
     onSuccess: () => utils.server.list.invalidate(),
   });
@@ -25,6 +27,11 @@ export const useServers = () => {
     onSuccess: () => {
       utils.server.list.invalidate();
       setDeleteTarget(null);
+      setDeleteError(null);
+    },
+    onError: (err) => {
+      setDeleteTarget(null);
+      setDeleteError(err.message);
     },
   });
 
@@ -52,6 +59,8 @@ export const useServers = () => {
     setDeleteTarget,
     creatingLocal: createLocalMutation.isPending,
     createLocalServer: () => createLocalMutation.mutate(),
+    deleteError,
+    dismissDeleteError: () => setDeleteError(null),
     deleting: deleteMutation.isPending,
     handleServerCreated,
     handleConfirmDelete,

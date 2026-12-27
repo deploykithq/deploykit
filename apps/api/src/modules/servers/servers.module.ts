@@ -5,6 +5,7 @@
 import { db } from "../../db/index";
 import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { projectAccess } from "../projects/infrastructure/persistence/drizzle-project-access";
 import { CheckServerHealthHandler } from "./application/commands/check-server-health.handler";
 import { CreateLocalServerHandler } from "./application/commands/create-local-server.handler";
 import { CreateServerHandler } from "./application/commands/create-server.handler";
@@ -17,6 +18,7 @@ import { UpdateServerHandler } from "./application/commands/update-server.handle
 import { UpdateSshKeyHandler } from "./application/commands/update-ssh-key.handler";
 import { GetServerHandler } from "./application/queries/get-server.handler";
 import { GetSshKeyHandler } from "./application/queries/get-ssh-key.handler";
+import { ListServersHandler } from "./application/queries/list-servers.handler";
 import { DrizzleServerReadModel } from "./infrastructure/persistence/drizzle-server.read-model";
 import { DrizzleServerRepository } from "./infrastructure/persistence/drizzle-server.repository";
 import { DrizzleSshKeyRepository } from "./infrastructure/persistence/drizzle-ssh-key.repository";
@@ -32,7 +34,7 @@ const keys = new DrizzleSshKeyRepository(db);
 const views = new DrizzleServerReadModel(db);
 
 export const serverRouter = createServersRouter({
-  views,
+  list: new ListServersHandler(projectAccess, views),
   images,
   byId: new GetServerHandler(views),
   create: new CreateServerHandler(servers, audit),

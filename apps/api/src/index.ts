@@ -31,7 +31,7 @@ import { startImageCleanupScheduler } from "./workers/image-cleanup.scheduler";
 import { startAuditCleanupScheduler } from "./workers/audit-cleanup.scheduler";
 import { startLogCollector } from "./workers/log-collector.scheduler";
 import { startLogCleanupScheduler } from "./workers/log-cleanup.scheduler";
-import { WebhookService } from "./services/webhook";
+import { registerJsonParser, registerWebhookRoutes } from "./modules/webhooks/webhooks.module";
 import { prewarmTrivyDb, scanConfig } from "./services/trivy-scanner";
 import { ensureLogStream, stopLogStream, isCollected } from "./services/logs";
 import { isRateLimited } from "./lib/redis";
@@ -42,7 +42,6 @@ import {
 } from "./lib/env-check";
 
 const PORT = parseInt(process.env.API_PORT || "3001", 10);
-const webhookService = new WebhookService();
 const IS_PROD = process.env.NODE_ENV === "production";
 // Only honour X-Forwarded-For when explicitly running behind a trusted proxy
 // (e.g. Traefik). Otherwise clients could spoof their IP to evade rate limits.
@@ -57,9 +56,6 @@ const DEFAULT_BODY_LIMIT = 1_048_576;
  */
 const TRPC_BODY_LIMIT = 4 * DEFAULT_BODY_LIMIT;
 const LARGE_BODY_PROCEDURES = new Set(["config.import"]);
-
-/** A request whose original bytes were retained for signature verification. */
-type WithRawBody = { rawBody?: Buffer };
 
 /** Resolve the client IP, trusting X-Forwarded-For only behind a known proxy. */
 function clientIp(req: { headers: Record<string, any>; ip: string }): string {
@@ -208,25 +204,7 @@ async function main() {
     }
   });
 
-  // Webhook signatures are computed over the bytes the sender signed, so the
-  // raw buffer has to survive parsing. This replaces Fastify's built-in JSON
-  // parser with identical semantics and keeps the buffer only for webhooks —
-  // retaining 4 MiB on every config.import would be pure waste.
-  server.addContentTypeParser(
-    "application/json",
-    { parseAs: "buffer" },
-    (req, body: Buffer, done) => {
-      if (req.url.startsWith("/api/webhooks/")) {
-        (req as WithRawBody).rawBody = body;
-      }
-      try {
-        done(null, body.length ? JSON.parse(body.toString("utf8")) : {});
-      } catch (err: any) {
-        err.statusCode = 400;
-        done(err, undefined);
-      }
-    },
-  );
+  registerJsonParser(server);
 
   // The tRPC plugin registers `/trpc/:path` with no route options of its own,
   // and an onRoute hook added before it is registered still fires for it.
@@ -252,74 +230,7 @@ async function main() {
     timestamp: new Date().toISOString(),
   }));
 
-  // Webhooks
-  server.post("/api/webhooks/github", async (req, reply) => {
-    try {
-      // Verify GitHub signature over the exact bytes GitHub signed
-      const rawBody = (req as WithRawBody).rawBody;
-      const signature = req.headers["x-hub-signature-256"] as
-        | string
-        | undefined;
-      const delivery =
-        rawBody === undefined
-          ? { ok: false, appRowId: null }
-          : await webhookService.verifyGitHubDelivery(
-              rawBody,
-              signature,
-              req.headers as Record<string, string>,
-            );
-      if (!delivery.ok) {
-        reply.status(401).send({ error: "Invalid webhook signature" });
-        return;
-      }
-
-      const result = await webhookService.handleGitHub(
-        req.body,
-        req.headers as Record<string, string>,
-        delivery.appRowId,
-      );
-      server.log.info(`[webhook/github] ${result.message}`);
-      reply.send(result);
-    } catch (err: any) {
-      server.log.error(`[webhook/github] Error: ${err.message}`);
-      reply.status(500).send({ error: err.message });
-    }
-  });
-
-  server.post("/api/webhooks/gitlab", async (req, reply) => {
-    try {
-      // Verify GitLab token
-      const token = req.headers["x-gitlab-token"] as string | undefined;
-      if (!webhookService.verifyGitLabToken(token)) {
-        reply.status(401).send({ error: "Invalid webhook token" });
-        return;
-      }
-
-      const result = await webhookService.handleGitLab(req.body);
-      server.log.info(`[webhook/gitlab] ${result.message}`);
-      reply.send(result);
-    } catch (err: any) {
-      server.log.error(`[webhook/gitlab] Error: ${err.message}`);
-      reply.status(500).send({ error: err.message });
-    }
-  });
-
-  server.post("/api/webhooks/generic", async (req, reply) => {
-    try {
-      // Authorized via the app's own webhook secret or the global
-      // WEBHOOK_SECRET — never open to anonymous callers
-      const token = req.headers["x-webhook-token"] as string | undefined;
-      const result = await webhookService.handleGeneric(req.body, token);
-      if (result.unauthorized) {
-        reply.status(401).send({ error: result.message });
-        return;
-      }
-      server.log.info(`[webhook/generic] ${result.message}`);
-      reply.send(result);
-    } catch (err: any) {
-      reply.status(500).send({ error: err.message });
-    }
-  });
+  registerWebhookRoutes(server);
 
   // Startup checks
   const dockerOk = await isDockerAvailable();

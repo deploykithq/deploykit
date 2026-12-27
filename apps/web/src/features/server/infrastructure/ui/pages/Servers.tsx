@@ -1,4 +1,4 @@
-import { Layers, Monitor, Plus, Server } from "lucide-react";
+import { Layers, Monitor, Plus, Server, X } from "lucide-react";
 
 import { Button } from "@shared/components/button";
 import { Card } from "@shared/components/card";
@@ -27,6 +27,8 @@ export const ServersPage: React.FC = () => {
     setDeleteTarget,
     creatingLocal,
     createLocalServer,
+    deleteError,
+    dismissDeleteError,
     deleting,
     handleServerCreated,
     handleConfirmDelete,
@@ -70,6 +72,21 @@ export const ServersPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {deleteError && (
+        <Card>
+          <div className="flex items-start gap-3">
+            <p className="flex-1 text-xs text-danger">{deleteError}</p>
+            <button
+              type="button"
+              onClick={dismissDeleteError}
+              className="text-text-muted hover:text-text-primary"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </Card>
+      )}
 
       {/* Server List */}
       {isLoading ? (

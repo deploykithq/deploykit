@@ -27,6 +27,11 @@ export interface DeploymentState {
   createdAt: Date;
 }
 
+export interface Commit {
+  hash: string;
+  message: string;
+}
+
 /** Nothing else may reach the shell that clones the repository. */
 const BRANCH_REGEX = /^[a-zA-Z0-9._\-\/]+$/;
 
@@ -57,6 +62,10 @@ export class Deployment {
     return Deployment.create(applicationId, {
       commitMessage: branch === undefined ? null : `Manual deploy from branch: ${branch}`,
     });
+  }
+
+  static ofCommit(applicationId: string, { hash, message }: Commit): Deployment {
+    return Deployment.create(applicationId, { commitHash: hash, commitMessage: message });
   }
 
   /** Runs the image of an earlier deployment again. */

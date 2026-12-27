@@ -1,8 +1,8 @@
 import { randomBytes } from "crypto";
 
-import { redis } from "../lib/redis";
-import { isLiterallyPublicUrl } from "../lib/ssrf";
-import { ghRequest } from "./github-client";
+import { redis } from "../../../../lib/redis";
+import { isLiterallyPublicUrl } from "../../../../lib/ssrf";
+import { ghRequest } from "../../../../services/github-client";
 
 /**
  * GitHub App registration through the manifest flow.
@@ -117,11 +117,7 @@ const assertWebhookReachable = (urls: ManifestUrlsI): void => {
  * delivered to every App automatically and cannot be subscribed to, so naming
  * them here would at best be noise and at worst rejected.
  */
-const buildManifest = (
-  urls: ManifestUrlsI,
-  name?: string,
-  organization?: string,
-): AppManifestI => {
+const buildManifest = (urls: ManifestUrlsI, name?: string, organization?: string): AppManifestI => {
   const host = new URL(urls.baseUrl).hostname;
   const org = organization?.trim();
   return {
@@ -156,12 +152,7 @@ const manifestPostUrl = (state: string, organization?: string): string => {
 /** Issue a single-use state token bound to the admin who started the flow. */
 const issueManifestState = async (userId: string): Promise<string> => {
   const state = randomBytes(32).toString("base64url");
-  await redis.set(
-    `${statePrefix}${state}`,
-    JSON.stringify({ userId }),
-    "EX",
-    STATE_TTL_SEC,
-  );
+  await redis.set(`${statePrefix}${state}`, JSON.stringify({ userId }), "EX", STATE_TTL_SEC);
   return state;
 };
 
@@ -170,10 +161,7 @@ const issueManifestState = async (userId: string): Promise<string> => {
  *
  * GETDEL so a replay of the callback URL cannot be used a second time.
  */
-const consumeManifestState = async (
-  state: string,
-  userId: string,
-): Promise<boolean> => {
+const consumeManifestState = async (state: string, userId: string): Promise<boolean> => {
   if (!state) return false;
   const raw = await redis.getdel(`${statePrefix}${state}`);
   if (!raw) return false;
@@ -190,13 +178,10 @@ const consumeManifestState = async (
  * Unauthenticated by design: the code is the credential, it is single-use and
  * it expires within the hour.
  */
-const convertManifestCode = async (
-  code: string,
-): Promise<ManifestConversionI> => {
-  const { data } = await ghRequest<any>(
-    `/app-manifests/${encodeURIComponent(code)}/conversions`,
-    { method: "POST" },
-  );
+const convertManifestCode = async (code: string): Promise<ManifestConversionI> => {
+  const { data } = await ghRequest<any>(`/app-manifests/${encodeURIComponent(code)}/conversions`, {
+    method: "POST",
+  });
 
   return {
     appId: data.id,
@@ -211,10 +196,6 @@ const convertManifestCode = async (
   };
 };
 
-/** Where an admin goes to install (or reconfigure) the App on an account. */
-const installUrl = (webBaseUrl: string, slug: string): string =>
-  `${webBaseUrl.replace(/\/+$/, "")}/apps/${slug}/installations/new`;
-
 export {
   manifestUrls,
   assertWebhookReachable,
@@ -223,7 +204,6 @@ export {
   issueManifestState,
   consumeManifestState,
   convertManifestCode,
-  installUrl,
   publicBaseUrl,
   type ManifestUrlsI,
   type AppManifestI,

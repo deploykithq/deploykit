@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import { servers } from "../../../../db/schema/index";
+import { applications, composeServices, databases, servers } from "../../../../db/schema/index";
 import { changedFields } from "../../../../shared/infrastructure/changed-fields";
 import { Server } from "../../domain/server.entity";
 
@@ -37,6 +37,15 @@ export class DrizzleServerRepository implements ServerRepository {
       await this.db.insert(servers).values(row);
     }
     this.stored.set(server, row);
+  }
+
+  async countDeployed(id: string): Promise<number> {
+    const counts = await Promise.all(
+      [applications, databases, composeServices].map((table) =>
+        this.db.$count(table, eq(table.serverId, id)),
+      ),
+    );
+    return counts.reduce((total, count) => total + count, 0);
   }
 
   async delete(id: string): Promise<void> {

@@ -127,6 +127,15 @@ export type PublicApplication = Omit<
 
 const DEFAULT_BRANCH = "main";
 
+/** Fit for a container's name. */
+const slugify = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+
 const withoutUndefined = <T extends object>(value: T): T =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 
@@ -190,6 +199,45 @@ export class Application {
     });
   }
 
+  /**
+   * The same application at the branch of a pull request: one replica, without
+   * volumes, so that it cannot touch the real one's data.
+   */
+  static previewOf(parent: Application, number: number, branch: string): Application {
+    const from = parent.state;
+    const preview = Application.create({
+      projectId: from.projectId,
+      name: slugify(`${from.name}-pr${number}`),
+      sourceType: from.sourceType,
+      repositoryUrl: from.repositoryUrl,
+      branch,
+      commitStatusEnabled: from.commitStatusEnabled,
+      rootDirectory: from.rootDirectory,
+      buildType: from.buildType,
+      dockerfilePath: from.dockerfilePath,
+      port: from.port,
+      serverId: from.serverId,
+      healthCheckType: from.healthCheckType,
+      healthCheckPath: from.healthCheckPath,
+      healthCheckTimeout: from.healthCheckTimeout,
+      healthCheckInterval: from.healthCheckInterval,
+      healthCheckRetries: from.healthCheckRetries,
+    });
+    preview.change({
+      envVars: from.envVars,
+      githubInstallationId: from.githubInstallationId,
+      githubRepoId: from.githubRepoId,
+      githubRepoFullName: from.githubRepoFullName,
+      // Connected, it needs no secret of its own.
+      sourceToken: from.githubInstallationId ? null : from.sourceToken,
+      isPreview: true,
+      parentApplicationId: from.id,
+      previewPrNumber: number,
+      previewBranch: branch,
+    });
+    return preview;
+  }
+
   get id(): string {
     return this.state.id;
   }
@@ -209,6 +257,15 @@ export class Application {
   /** Null until its first deployment. */
   get containerId(): string | null {
     return this.state.containerId;
+  }
+
+  /** Of the pull request it is a preview of. */
+  get previewNumber(): number | null {
+    return this.state.previewPrNumber;
+  }
+
+  followPreviewBranch(branch: string): void {
+    this.change({ branch, previewBranch: branch });
   }
 
   /** Changes only what it is given. An empty directory, command or list unsets it. */

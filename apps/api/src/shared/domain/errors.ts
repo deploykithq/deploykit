@@ -1,4 +1,5 @@
 type DomainErrorCodeT =
+  | "UNAUTHORIZED"
   | "NOT_FOUND"
   | "FORBIDDEN"
   | "CONFLICT"

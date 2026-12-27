@@ -14,7 +14,7 @@ const redisStub = {
   }),
 };
 
-vi.mock("../lib/redis", () => ({ redis: redisStub }));
+vi.mock("../../../../lib/redis", () => ({ redis: redisStub }));
 
 let mod: typeof import("./github-manifest");
 const ORIGINAL_WEB_URL = process.env.WEB_URL;
@@ -36,16 +36,12 @@ describe("manifestUrls", () => {
   it("derives the webhook and redirect URLs from WEB_URL", () => {
     const urls = mod.manifestUrls();
     expect(urls.webhookUrl).toBe("https://deploy.acme.io/api/webhooks/github");
-    expect(urls.redirectUrl).toBe(
-      "https://deploy.acme.io/settings/github/callback",
-    );
+    expect(urls.redirectUrl).toBe("https://deploy.acme.io/settings/github/callback");
   });
 
   it("tolerates a trailing slash on WEB_URL", () => {
     process.env.WEB_URL = "https://deploy.acme.io/";
-    expect(mod.manifestUrls().webhookUrl).toBe(
-      "https://deploy.acme.io/api/webhooks/github",
-    );
+    expect(mod.manifestUrls().webhookUrl).toBe("https://deploy.acme.io/api/webhooks/github");
   });
 
   it("refuses to guess when WEB_URL is unset", () => {
@@ -61,16 +57,12 @@ describe("assertWebhookReachable", () => {
 
   it("rejects localhost, since GitHub could never deliver there", () => {
     process.env.WEB_URL = "http://localhost:5173";
-    expect(() => mod.assertWebhookReachable(mod.manifestUrls())).toThrow(
-      /cannot reach/i,
-    );
+    expect(() => mod.assertWebhookReachable(mod.manifestUrls())).toThrow(/cannot reach/i);
   });
 
   it("rejects a private address", () => {
     process.env.WEB_URL = "http://192.168.1.10:3000";
-    expect(() => mod.assertWebhookReachable(mod.manifestUrls())).toThrow(
-      /cannot reach/i,
-    );
+    expect(() => mod.assertWebhookReachable(mod.manifestUrls())).toThrow(/cannot reach/i);
   });
 });
 
@@ -109,29 +101,21 @@ describe("buildManifest", () => {
   it("defaults the name to something unique per host", () => {
     // App names are globally unique on GitHub, so a bare "DeployKit" would
     // collide with the first person who registered one.
-    expect(mod.buildManifest(mod.manifestUrls()).name).toBe(
-      "DeployKit - deploy.acme.io",
-    );
-    expect(mod.buildManifest(mod.manifestUrls(), "Acme Deploys").name).toBe(
-      "Acme Deploys",
-    );
+    expect(mod.buildManifest(mod.manifestUrls()).name).toBe("DeployKit - deploy.acme.io");
+    expect(mod.buildManifest(mod.manifestUrls(), "Acme Deploys").name).toBe("Acme Deploys");
   });
 
   it("adds the organization, so a second App on the same host does not collide", () => {
-    expect(
-      mod.buildManifest(mod.manifestUrls(), undefined, "acme-inc").name,
-    ).toBe("DeployKit - deploy.acme.io (acme-inc)");
-    expect(
-      mod.buildManifest(mod.manifestUrls(), "Mine", "acme-inc").name,
-    ).toBe("Mine");
+    expect(mod.buildManifest(mod.manifestUrls(), undefined, "acme-inc").name).toBe(
+      "DeployKit - deploy.acme.io (acme-inc)",
+    );
+    expect(mod.buildManifest(mod.manifestUrls(), "Mine", "acme-inc").name).toBe("Mine");
   });
 });
 
 describe("manifestPostUrl", () => {
   it("targets the personal account by default", () => {
-    expect(mod.manifestPostUrl("abc")).toBe(
-      "https://github.com/settings/apps/new?state=abc",
-    );
+    expect(mod.manifestPostUrl("abc")).toBe("https://github.com/settings/apps/new?state=abc");
   });
 
   it("targets an organization when one is given", () => {
@@ -161,13 +145,5 @@ describe("manifest state", () => {
   it("rejects an empty or unknown state", async () => {
     expect(await mod.consumeManifestState("", "user-1")).toBe(false);
     expect(await mod.consumeManifestState("made-up", "user-1")).toBe(false);
-  });
-});
-
-describe("installUrl", () => {
-  it("points at the App's install page", () => {
-    expect(mod.installUrl("https://github.com", "deploykit-acme")).toBe(
-      "https://github.com/apps/deploykit-acme/installations/new",
-    );
   });
 });

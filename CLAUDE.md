@@ -18,11 +18,11 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker) and `servers` (`server.*`, `sshKey.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`) and `webhooks` (`/api/webhooks/*`, no tRPC)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
-- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, github, template, user, audit, metrics, notification, dashboard, …)
+- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, template, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, webhook processing, log streaming, metrics collection, notifications
+- **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
@@ -399,7 +399,7 @@ what GitLab, Gitea and self-hosted git use; the App is preferred for github.com.
 only place that decides, and `deploy.worker.ts` just asks it.
 
 - **The App is registered per install, through the manifest flow**
-  (`services/github-manifest.ts`). A self-hosted PaaS cannot share a central
+  (`modules/github/infrastructure/runtime/github-manifest.ts`). A self-hosted PaaS cannot share a central
   App: the webhook has to reach *this* instance. The manifest freezes the
   webhook and redirect URLs into the App, both derived from **`WEB_URL` and
   never from the `Host` header** — a forged header would redirect GitHub's
@@ -421,13 +421,13 @@ only place that decides, and `deploy.worker.ts` just asks it.
   installation mint once. That map is registered *before* the function's first
   `await` — checking it after one lets every caller race past.
 - **Repositories are identified by GitHub's numeric id**, not by URL.
-  `matchApplications` in `services/webhook.ts` matches a connected app on
+  `isDeployedFrom` in `modules/webhooks/domain/deployable.ts` matches a connected app on
   installation + repo id and an unconnected one on the normalized URL, and the
   two rules are deliberately disjoint: a connected app is never matched by URL,
   so a repository webhook left over from the old setup cannot deploy it twice.
 - **Signature verification accepts either secret** — the App's own, or the
   instance-wide `WEBHOOK_SECRET` — computed over the **raw request bytes**
-  (`index.ts` retains them for `/api/webhooks/*` only). Hashing a re-serialized
+  (`registerJsonParser` in `modules/webhooks` retains them for `/api/webhooks/*` only). Hashing a re-serialized
   body silently dropped deliveries whose JSON escaping differed.
 - **`deployments.commit_hash` holds the full 40-character SHA**, because
   GitHub's statuses API rejects an abbreviated one. Everything a human or

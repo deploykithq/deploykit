@@ -5,6 +5,8 @@ import {
   applications,
   auditLogs,
   databases,
+  composeServices,
+  projectMembers,
   projects,
   servers,
   sshKeys,
@@ -285,7 +287,7 @@ describe("server queries", () => {
       .insert(databases)
       .values({ projectId, name: "db", type: "redis", internalPort: 1, serverId: remoteId })
       .returning();
-    expect(await as("viewer").server.list()).toEqual([
+    expect(await admin().server.list()).toEqual([
       { ...(await serverRow(localId)), sshKey: null, applications: [], databases: [] },
       {
         ...(await serverRow(remoteId)),
@@ -294,6 +296,37 @@ describe("server queries", () => {
         databases: [{ id: database!.id, name: "db", status: "idle", type: "redis", projectId }],
       },
     ]);
+  });
+
+  it("list shows others only what runs in their projects", async () => {
+    const seen = async () => {
+      const list = await as("operator").server.list();
+      expect(list).toHaveLength(2);
+      return list.flatMap((s) => [...s.applications, ...s.databases]).map((one) => one.name);
+    };
+    const ids: string[] = [];
+    for (const name of ["mine", "foreign"]) {
+      const [project] = await db.insert(projects).values({ name }).returning();
+      const projectId = project!.id;
+      ids.push(projectId);
+      await db
+        .insert(applications)
+        .values({ projectId, name: `${name}-app`, serverId: remoteId } as any);
+      await db
+        .insert(databases)
+        .values({
+          projectId,
+          name: `${name}-db`,
+          type: "redis",
+          internalPort: 1,
+          serverId: localId,
+        });
+    }
+    expect(await seen()).toEqual([]);
+    await db
+      .insert(projectMembers)
+      .values({ projectId: ids[0]!, userId: people.operator.id, role: "viewer" });
+    expect((await seen()).sort()).toEqual(["mine-app", "mine-db"]);
   });
 
   it("byId gives one", async () => {
@@ -383,14 +416,39 @@ describe("server changes", () => {
     expect(await outcome(admin().server.update({ id: MISSING, port: 1 }))).not.toBe("ok");
   });
 
-  it("delete leaves what ran on it", async () => {
+  it("delete refuses while something is deployed there", async () => {
+    const [project] = await db.insert(projects).values({ name: "p" }).returning();
+    const projectId = project!.id;
+    const remove = () => outcome(admin().server.delete({ id: remoteId }));
+    await db.insert(applications).values({ projectId, name: "app", serverId: remoteId } as any);
+    expect(await remove()).toBe(
+      'CONFLICT: 1 service is still deployed to "far". Delete or move them first.',
+    );
+    await db
+      .insert(databases)
+      .values({ projectId, name: "db", type: "redis", internalPort: 1, serverId: remoteId });
+    await db
+      .insert(composeServices)
+      .values({ projectId, name: "stack", composeFile: "services: {}", serverId: remoteId });
+    expect(await remove()).toMatch(/^CONFLICT: 3 services are still deployed/);
+    expect(await serverRow(remoteId)).toBeDefined();
+    expect(await audit()).toEqual([]);
+    await db.delete(projects);
+    expect(await remove()).toBe("ok");
+  });
+
+  it("delete of the local server leaves what runs on it local", async () => {
     const [project] = await db.insert(projects).values({ name: "p" }).returning();
     await db
       .insert(applications)
-      .values({ projectId: project!.id, name: "app", serverId: remoteId } as any);
+      .values({ projectId: project!.id, name: "app", serverId: localId } as any);
+    expect(await admin().server.delete({ id: localId })).toEqual({ success: true });
+    expect(await db.query.applications.findFirst()).toMatchObject({ serverId: null });
+  });
+
+  it("delete audits, and does not mind if it is gone", async () => {
     expect(await admin().server.delete({ id: remoteId })).toEqual({ success: true });
     expect(await serverRow(remoteId)).toBeUndefined();
-    expect(await db.query.applications.findFirst()).toMatchObject({ serverId: null });
     expect(await lastAudit()).toMatchObject({
       action: "server.delete",
       resourceType: "server",

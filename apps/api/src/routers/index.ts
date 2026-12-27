@@ -5,7 +5,7 @@ import { taskRouter } from "../modules/tasks/tasks.module";
 import { logsRouter } from "./logs";
 import { configRouter } from "./config";
 import { auditRouter } from "./audit";
-import { githubRouter } from "./github";
+import { githubRouter } from "../modules/github/github.module";
 import { serverRouter, sshKeyRouter } from "../modules/servers/servers.module";
 import { statusRouter } from "./status";
 import { composeRouter } from "../modules/compose/compose.module";

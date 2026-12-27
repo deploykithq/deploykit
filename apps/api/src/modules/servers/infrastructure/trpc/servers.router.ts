@@ -17,12 +17,12 @@ import type { InstallDockerHandler } from "../../application/commands/install-do
 import type { TestConnectionHandler } from "../../application/commands/test-connection.handler";
 import type { UpdateServerHandler } from "../../application/commands/update-server.handler";
 import type { GetServerHandler } from "../../application/queries/get-server.handler";
-import type { ServerReadModel } from "../../application/queries/server.read-model";
+import type { ListServersHandler } from "../../application/queries/list-servers.handler";
 import type { ImageCleaner } from "../../domain/image-cleaner";
 
 interface ServerHandlersI<TSummary, TDetail, TCleanup> {
-  /** Without rules of their own, so they are called directly. */
-  views: ServerReadModel<TSummary, unknown, unknown>;
+  list: ListServersHandler<TSummary>;
+  /** Without rules of its own, so it is called directly. */
   images: ImageCleaner<TCleanup>;
   byId: GetServerHandler<TDetail>;
   create: CreateServerHandler;
@@ -39,7 +39,7 @@ export const createServersRouter = <TSummary, TDetail, TCleanup>(
   handlers: ServerHandlersI<TSummary, TDetail, TCleanup>,
 ) =>
   router({
-    list: protectedProcedure.query(() => handlers.views.list()),
+    list: protectedProcedure.query(({ ctx }) => handlers.list.execute(ctx)),
 
     byId: protectedProcedure.input(byIdDto).query(({ input }) => handlers.byId.execute(input.id)),
 

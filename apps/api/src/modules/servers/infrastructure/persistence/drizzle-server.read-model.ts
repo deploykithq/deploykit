@@ -1,18 +1,24 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 
-import { servers, sshKeys } from "../../../../db/schema/index";
+import { applications, databases, servers, sshKeys } from "../../../../db/schema/index";
 
 import type { DB } from "../../../../db/index";
 import type { ServerReadModel } from "../../application/queries/server.read-model";
 
 const sshKey = { columns: { id: true, name: true, type: true, fingerprint: true } } as const;
 
-const summariesFrom = (db: DB) =>
+const summariesFrom = (db: DB, projectIds?: string[]) =>
   db.query.servers.findMany({
     with: {
       sshKey,
-      applications: { columns: { id: true, name: true, status: true, projectId: true } },
-      databases: { columns: { id: true, name: true, status: true, type: true, projectId: true } },
+      applications: {
+        columns: { id: true, name: true, status: true, projectId: true },
+        where: projectIds && inArray(applications.projectId, projectIds),
+      },
+      databases: {
+        columns: { id: true, name: true, status: true, type: true, projectId: true },
+        where: projectIds && inArray(databases.projectId, projectIds),
+      },
     },
     orderBy: [desc(servers.createdAt)],
   });
@@ -36,8 +42,8 @@ type KeyView = Awaited<ReturnType<typeof keysFrom>>[number];
 export class DrizzleServerReadModel implements ServerReadModel<Summary, Detail, KeyView> {
   constructor(private readonly db: DB) {}
 
-  list(): Promise<Summary[]> {
-    return summariesFrom(this.db);
+  list(projectIds?: string[]): Promise<Summary[]> {
+    return summariesFrom(this.db, projectIds);
   }
 
   async find(serverId: string): Promise<Detail | null> {

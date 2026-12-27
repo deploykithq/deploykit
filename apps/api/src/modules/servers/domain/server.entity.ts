@@ -124,6 +124,20 @@ export class Server {
     }
   }
 
+  /**
+   * What loses its server is taken to be on the local one: it would be deployed
+   * there next time, and nothing could reach what still runs on this one.
+   */
+  assertCanDelete(deployed: number): void {
+    if (!this.isLocal && deployed > 0) {
+      const what = deployed === 1 ? "1 service is" : `${deployed} services are`;
+      throw new DomainError(
+        "CONFLICT",
+        `${what} still deployed to "${this.name}". Delete or move them first.`,
+      );
+    }
+  }
+
   assertCanInstallDocker(): void {
     if (this.isLocal) {
       throw new DomainError("BAD_REQUEST", "Cannot install Docker on local server from here");

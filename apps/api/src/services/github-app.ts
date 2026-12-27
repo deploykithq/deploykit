@@ -87,7 +87,7 @@ const appForInstallation = async (
 };
 
 /** Sign a short-lived App JWT. Authenticates us as the App, not as a user. */
-const signAppJwt = (app: GithubAppT): string => {
+const signAppJwt = (app: Pick<GithubAppT, "appId" | "privateKey">): string => {
   const now = Math.floor(Date.now() / 1000);
   return jwt.sign(
     {
@@ -101,7 +101,7 @@ const signAppJwt = (app: GithubAppT): string => {
 };
 
 /** Auth material for an App-level endpoint (`/app`, `/app/installations`). */
-const appAuth = (app: GithubAppT) =>
+const appAuth = (app: Pick<GithubAppT, "appId" | "privateKey">) =>
   ({ scheme: "Bearer", value: signAppJwt(app) }) as const;
 
 const tokenCacheKey = (installationId: number) => `gh:itok:${installationId}`;

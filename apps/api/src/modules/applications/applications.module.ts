@@ -7,11 +7,14 @@ import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
 import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
 import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
 import { AddDomainHandler } from "./application/commands/add-domain.handler";
+import { ClosePreviewHandler } from "./application/commands/close-preview.handler";
 import { CreateApplicationHandler } from "./application/commands/create-application.handler";
 import { DeleteApplicationHandler } from "./application/commands/delete-application.handler";
 import { DeletePreviewHandler } from "./application/commands/delete-preview.handler";
 import { DeployApplicationHandler } from "./application/commands/deploy-application.handler";
 import { DeployBranchHandler } from "./application/commands/deploy-branch.handler";
+import { DeployCommitHandler } from "./application/commands/deploy-commit.handler";
+import { OpenPreviewHandler } from "./application/commands/open-preview.handler";
 import { RemoveDomainHandler } from "./application/commands/remove-domain.handler";
 import { RollbackApplicationHandler } from "./application/commands/rollback-application.handler";
 import { SetMaintenanceHandler } from "./application/commands/set-maintenance.handler";
@@ -19,6 +22,7 @@ import { StartApplicationHandler } from "./application/commands/start-applicatio
 import { StopApplicationHandler } from "./application/commands/stop-application.handler";
 import { UpdateApplicationHandler } from "./application/commands/update-application.handler";
 import { UpdateEnvironmentHandler } from "./application/commands/update-environment.handler";
+import { CommitDeployer } from "./application/commit-deployer";
 import { DeploymentLauncher } from "./application/deployment-launcher";
 import { GetApplicationLogsHandler } from "./application/queries/get-application-logs.handler";
 import { GetApplicationStatsHandler } from "./application/queries/get-application-stats.handler";
@@ -33,6 +37,7 @@ import { DrizzleDomainRepository } from "./infrastructure/persistence/drizzle-do
 import { BullmqDeploymentQueue } from "./infrastructure/runtime/bullmq-deployment-queue";
 import { DockerApplicationRuntime } from "./infrastructure/runtime/docker-application-runtime";
 import { GithubAppConnections } from "./infrastructure/runtime/github-app-connections";
+import { githubCommitReports as reports } from "./infrastructure/runtime/github-commit-reports";
 import { socketStatusEvents as events } from "./infrastructure/runtime/socket-status-events";
 import { TraefikMaintenancePage } from "./infrastructure/runtime/traefik-maintenance-page";
 import { createApplicationsRouter } from "./infrastructure/trpc/applications.router";
@@ -82,3 +87,9 @@ export const applicationRouter = createApplicationsRouter({
   listPreviews: new ListPreviewsHandler(access, views),
   deletePreview: new DeletePreviewHandler(access, applications, runtime, audit),
 });
+
+/** For webhooks. */
+const deployer = new CommitDeployer(applications, deployments, queue, reports);
+export const deployCommit = new DeployCommitHandler(applications, deployer);
+export const openPreview = new OpenPreviewHandler(applications, domains, deployer, reports);
+export const closePreview = new ClosePreviewHandler(applications, runtime, reports);

@@ -11,6 +11,7 @@ export class DeleteServerHandler {
 
   async execute({ actor, serverId }: DeleteServerCommand): Promise<void> {
     const server = await this.servers.findById(serverId);
+    server?.assertCanDelete(await this.servers.countDeployed(serverId));
     await this.servers.delete(serverId);
     await this.audit.record(actor, {
       action: "server.delete",
