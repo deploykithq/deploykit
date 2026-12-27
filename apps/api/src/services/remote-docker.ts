@@ -28,6 +28,27 @@ export class RemoteDockerService {
     return sshExec(this.opts, cmd, timeout);
   }
 
+  get host(): string {
+    return this.opts.host;
+  }
+
+  /** From the server itself: only there are its containers' own ports open. */
+  async connectTo(containerId: string, port: number, timeoutMs: number): Promise<void> {
+    const format = '{{(index .NetworkSettings.Networks "deploykit-network").IPAddress}}';
+    const found = await this.exec(
+      this.docker(`inspect -f ${shellEscape(format)} ${shellEscape(containerId)}`),
+      15_000,
+    );
+    const address = found.stdout.trim();
+    if (found.code !== 0 || !/^[\da-f.:]+$/i.test(address)) {
+      throw new Error("The container is not running");
+    }
+    const open = shellEscape(`exec 3<>/dev/tcp/${address}/${Number(port)}`);
+    const seconds = Math.max(1, Math.ceil(timeoutMs / 1000));
+    const { code } = await this.exec(`timeout ${seconds} bash -c ${open}`, timeoutMs + 15_000);
+    if (code !== 0) throw new Error(`Nothing answers on port ${port}`);
+  }
+
   private docker(cmd: string) {
     return `${this.s}docker ${cmd}`;
   }

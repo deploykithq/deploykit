@@ -1,7 +1,8 @@
-import { and, desc, eq, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max } from "drizzle-orm";
 import { docker } from "../../../../lib/docker";
 import { db } from "../../../../db/index";
 import { applications, deployments, servers } from "../../../../db/schema/index";
+import { builtImage } from "../../../../shared/domain/built-image";
 import { getDockerForServer } from "../../../../services/docker-factory";
 import type { RemoteDockerService } from "../../../../services/remote-docker";
 
@@ -22,6 +23,7 @@ export interface CleanupResultI {
  *
  * Safe-set = images currently used by a running container
  *           + the N most recent successful deployment images per app
+ *           + those of deployments under way
  *
  * Everything else in the deploykit/* namespace is removed.
  */
@@ -82,6 +84,16 @@ const pruneServerImages = async (opts: {
       .limit(keep);
 
     for (const { imageName } of recent) if (imageName) safeImages.add(imageName);
+  }
+
+  // One just built has no container yet, nor has its deployment worked so far.
+  const underWay = await db
+    .select({ name: applications.name, commitHash: deployments.commitHash })
+    .from(deployments)
+    .innerJoin(applications, eq(deployments.applicationId, applications.id))
+    .where(inArray(deployments.status, ["building", "deploying"]));
+  for (const { name, commitHash } of underWay) {
+    if (commitHash) safeImages.add(builtImage(name, commitHash));
   }
 
   // List and filter images on the target server

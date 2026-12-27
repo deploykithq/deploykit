@@ -36,7 +36,6 @@ modules/projects/
   application/
     commands/      create-project.command.ts + create-project.handler.ts, …
     queries/       get-project.query.ts + get-project.handler.ts, project.read-model.ts (port), …
-    testing/       in-memory ports for unit tests
   infrastructure/
     persistence/   drizzle-project.repository.ts, drizzle-project.read-model.ts, …
     runtime/       Docker and queue adapters
@@ -47,7 +46,7 @@ modules/projects/
 Dependencies point inwards only: `infrastructure` → `application` → `domain`.
 The two inner layers import nothing but each other and their `shared/`
 counterparts — not even a type from `db/`, `lib/` or a package.
-`src/architecture.test.ts` fails otherwise.
+`test/architecture.test.ts` fails otherwise.
 
 - **Domain** — entities hold the rules and change only through their methods;
   `toState()` gives a plain copy. Ports are interfaces here.
@@ -64,9 +63,15 @@ counterparts — not even a type from `db/`, `lib/` or a package.
   layer. It replaces Nest's DI container: handlers are plain classes, called
   directly rather than through a command bus, which would lose tRPC's types.
 
+Tests live in `apps/api/test/`, never in `src/`, under the path of what they
+test (`src/lib/cron.ts` → `test/lib/cron.test.ts`). In-memory ports are in
+`test/modules/<name>/application/in-memory.ts` and helpers in `test/support/`.
+`tsconfig.json` checks the types of both folders; `tsconfig.build.json` builds
+only `src/`.
+
 To move a router into a module, first write `<name>.contract.test.ts` against
 the *existing* router, through `appRouter` on `createTestDb()`
-(`test/test-db.ts`: an in-memory PostgreSQL built by the real migrations), and
+(`test/support/test-db.ts`: an in-memory PostgreSQL built by the real migrations), and
 see it pass. Then move the code without editing that test.
 
 ### Authorization & RBAC (READ BEFORE TOUCHING ANY ROUTER)
@@ -130,8 +135,15 @@ it. Rules that are easy to break:
 - **The environment is not passed as build arguments**: they stay in the image.
 - **The scan never stops a deployment**; the health check only if it is
   `required`; a volume that is missing from the container always does.
+- **What does not work gives way to what ran before**: if it does not start or
+  fails a required check, `goBack` runs the previous image, with today's
+  settings, and the application stays `running`. Not if it is the same image.
+- **A health check without a domain, or by TCP, asks the container itself**
+  (`network-health-probe.ts`). Never `localhost` from inside a container: that
+  is the API. A remote server's TCP port is tried from there, over SSH.
 - **The nightly image cleanup counts images that worked**, not deployments, or
-  a few failures in a row would leave nothing to roll back to.
+  a few failures in a row would leave nothing to roll back to. It also keeps
+  those of deployments under way, which have no container yet.
 
 ### Metrics, logs and cleanups
 

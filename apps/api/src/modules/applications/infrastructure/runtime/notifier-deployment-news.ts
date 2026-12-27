@@ -1,5 +1,5 @@
 import { fireNotification } from "../../../../services/notifier";
-import { shortHash } from "../../domain/deployment.entity";
+import { shortHash } from "../../../../shared/domain/built-image";
 
 import type { Application } from "../../domain/application.entity";
 import type { DeploymentNews, FinishedDeployment } from "../../domain/deployment-news";

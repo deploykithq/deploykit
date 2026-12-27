@@ -1,8 +1,8 @@
-import { shortHash } from "../../domain/deployment.entity";
+import { shortHash } from "../../../../shared/domain/built-image";
 
 import type { DeployLock } from "../../../../shared/domain/deploy-lock";
 import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
+import type { ApplicationRuntime, RunSpec } from "../../domain/application-runtime";
 import type { Application } from "../../domain/application.entity";
 import type { ApplicationRepository } from "../../domain/application.repository";
 import type { CommitReports } from "../../domain/commit-reports";
@@ -33,6 +33,8 @@ interface Progress {
   deployment: Deployment | null;
   /** The one it was asked for; by the time it is cloned the branch may have moved on. */
   askedCommit: string | null;
+  /** It failed, but what ran before is running again. */
+  wentBack: boolean;
 }
 
 /** For the worker: carries out a deployment that was asked for. */
@@ -56,7 +58,7 @@ export class RunDeploymentHandler {
   async execute(job: DeploymentJob): Promise<void> {
     const { applicationId, deploymentId } = job;
     const print = this.logs.of(deploymentId);
-    const progress: Progress = { job, print, deployment: null, askedCommit: null };
+    const progress: Progress = { job, print, deployment: null, askedCommit: null, wentBack: false };
     try {
       await this.lock.acquire(applicationId, deploymentId, () =>
         print(
@@ -184,26 +186,62 @@ export class RunDeploymentHandler {
     await this.runtime.remove(application).catch((err: Error) => {
       print(`Warning: could not remove previous container(s): ${err.message}\n`);
     });
-    const containerId = await this.runtime.deploy({
+    const spec = {
       application,
       image,
       deploymentId: deployment.id,
-      commitHash: deployment.commitHash,
       domains,
       environment: this.environmentOf(application),
-      // One of ours is in no registry: asking for it would be refused.
-      mayPull: before.publishedImage !== null,
-      print,
-    });
-
-    print("\n── Health check ───────────────────────────────\n");
-    await this.health.check(application, domains, print);
+    };
+    let containerId: string;
+    try {
+      containerId = await this.runtime.deploy({
+        ...spec,
+        commitHash: deployment.commitHash,
+        // One of ours is in no registry: asking for it would be refused.
+        mayPull: before.publishedImage !== null,
+        print,
+      });
+      print("\n── Health check ───────────────────────────────\n");
+      await this.health.check(application, domains, containerId, print);
+    } catch (err) {
+      print(`\n✗ ${(err as Error).message}\n`);
+      progress.wentBack = await this.goBack(spec, print);
+      throw err;
+    }
 
     application.runIn(containerId, image);
     await this.applications.save(application);
     deployment.succeed(image);
     await this.deployments.save(deployment);
     this.tellSuccess(application, deployment, containerId, domains, progress);
+  }
+
+  /**
+   * Runs what ran before again, as a rollback would: its image with today's
+   * settings. Returns whether it could. If not, the new one is left as it is,
+   * for its logs to be read.
+   */
+  private async goBack(spec: RunSpec, print: Print): Promise<boolean> {
+    const { application } = spec;
+    const image = application.runningImage;
+    if (!image || image === spec.image) return false;
+    try {
+      if (await this.runtime.isImageGone(application.serverId, image)) {
+        print(`The previous version (${image}) is gone: it cannot be restored.\n`);
+        return false;
+      }
+      print(`Going back to the previous version (${image})...\n`);
+      await this.runtime.remove(application);
+      application.runIn(await this.runtime.run({ ...spec, image }), image);
+      await this.applications.save(application);
+      this.events.applicationChanged(application.id, "running");
+      print("✓ The previous version is running again.\n");
+      return true;
+    } catch (err) {
+      print(`Could not go back to the previous version: ${(err as Error).message}\n`);
+      return false;
+    }
   }
 
   private tellSuccess(
@@ -237,7 +275,7 @@ export class RunDeploymentHandler {
       await this.deployments.save(deployment);
     }
     const application = await this.applications.findById(job.applicationId);
-    if (application) {
+    if (application && !progress.wentBack) {
       application.changeStatus("error");
       // It may be deleted right now, which is not what went wrong.
       await this.applications.save(application).catch(() => {});

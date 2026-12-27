@@ -1,5 +1,5 @@
+import { builtImage } from "../../../shared/domain/built-image";
 import { DomainError } from "../../../shared/domain/errors";
-import { shortHash } from "./deployment.entity";
 import { assertValidVolume } from "./volume";
 
 import type { ScalingPolicy } from "./autoscaling";
@@ -276,8 +276,13 @@ export class Application {
     return this.state.scanEnabled;
   }
 
+  /** The one its container was started from. */
+  get runningImage(): string | null {
+    return this.state.containerImage;
+  }
+
   imageOf(commitHash: string): string {
-    return `deploykit/${this.state.name}:${shortHash(commitHash, 12)}`;
+    return builtImage(this.state.name, commitHash);
   }
 
   get scalingPolicy(): ScalingPolicy {
