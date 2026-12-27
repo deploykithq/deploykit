@@ -8,6 +8,7 @@ import { CreateTaskHandler } from "./application/commands/create-task.handler";
 import { DeleteTaskHandler } from "./application/commands/delete-task.handler";
 import { ExecuteQueuedRunHandler } from "./application/commands/execute-queued-run.handler";
 import { ExecuteScheduledTaskHandler } from "./application/commands/execute-scheduled-task.handler";
+import { RecoverInterruptedRunsHandler } from "./application/commands/recover-interrupted-runs.handler";
 import { RunAdHocHandler } from "./application/commands/run-ad-hoc.handler";
 import { RunTaskHandler } from "./application/commands/run-task.handler";
 import { UpdateTaskHandler } from "./application/commands/update-task.handler";
@@ -30,7 +31,7 @@ import { LiveRunOutputs } from "./infrastructure/runtime/live-run-outputs";
 import { parserCronCalendar as calendar } from "./infrastructure/runtime/parser-cron-calendar";
 import { ProjectRunEvents } from "./infrastructure/runtime/project-run-events";
 import { projectTaskAccess } from "./infrastructure/runtime/project-task-access";
-import { createTaskWorker } from "./infrastructure/runtime/task.worker";
+import { startWorker } from "./infrastructure/runtime/task.worker";
 import { createTasksRouter } from "./infrastructure/trpc/tasks.router";
 
 const audit = createAuditLog(db);
@@ -51,15 +52,17 @@ export const taskRouter = createTasksRouter({
   runOutput: new GetRunOutputHandler(guard, views),
 });
 
-export const startTaskWorker = (): void => {
+export const startTaskWorker = (): Promise<void> => {
+  const runner = new ContainerCommandRunner(db);
   const executor = new RunExecutor(
     tasks,
     runs,
-    new ContainerCommandRunner(db),
+    runner,
     new LiveRunOutputs(db),
     new ProjectRunEvents(db),
   );
-  createTaskWorker(
+  return startWorker(
+    new RecoverInterruptedRunsHandler(tasks, runs, queue, runner),
     new ExecuteScheduledTaskHandler(tasks, runs, executor),
     new ExecuteQueuedRunHandler(runs, executor),
   );

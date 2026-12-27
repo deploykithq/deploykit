@@ -70,8 +70,11 @@ const passwordEnvFor = (type: DatabaseType): string | null => {
 const toEnvList = (vars: Record<string, string>): string[] =>
   Object.entries(vars).map(([k, v]) => `${k}=${v}`);
 
+/** Container names, unlike a replica's: one per run. */
+const oneOffName = (runId: string): string => `dk-oneoff-${runId.slice(0, 8)}`;
+
 const buildOneOffSpec = (input: OneOffInputT): OneOffSpecI => {
-  const name = `dk-oneoff-${input.runId.slice(0, 8)}`;
+  const name = oneOffName(input.runId);
   const labels: Record<string, string> = {
     "deploykit.managed": "true",
     "deploykit.oneoff": "true",
@@ -124,4 +127,4 @@ const buildOneOffSpec = (input: OneOffInputT): OneOffSpecI => {
   };
 };
 
-export { buildOneOffSpec, OneOffNotDeployedError };
+export { buildOneOffSpec, oneOffName, OneOffNotDeployedError };

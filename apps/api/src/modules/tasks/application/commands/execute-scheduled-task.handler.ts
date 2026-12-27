@@ -20,12 +20,13 @@ export class ExecuteScheduledTaskHandler {
     if (!task?.enabled) return;
 
     const run = TaskRun.ofTask(task, null);
-    if (await this.runs.isRunning(task.id)) {
+    // Stored before looking, so that a run asked for meanwhile sees it.
+    await this.runs.save(run);
+    if (await this.runs.mustWait(run)) {
       run.skip();
       await this.runs.save(run);
       return;
     }
-    await this.runs.save(run);
     await this.executor.execute(run);
   }
 }

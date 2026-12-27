@@ -41,6 +41,7 @@ vi.mock("bullmq", async (orig) => ({
       h.options = { queue, ...options };
     }
     on() {}
+    async run() {}
   },
 }));
 vi.mock("../../db/index", () => ({
@@ -48,7 +49,11 @@ vi.mock("../../db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../lib/redis", () => ({ redis: {}, taskQueue: {}, isRateLimited: vi.fn() }));
+vi.mock("../../lib/redis", () => ({
+  redis: {},
+  taskQueue: { getJobs: async () => [] },
+  isRateLimited: vi.fn(),
+}));
 vi.mock("../../lib/socket", () => ({
   emitTaskLog: (...args: unknown[]) => h.emitted.push(["log", ...args]),
   emitTaskStatus: (...args: unknown[]) => h.emitted.push(["status", ...args]),
@@ -89,7 +94,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   h.db = db;
   const { startTaskWorker } = await import("./tasks.module");
-  startTaskWorker();
+  await startTaskWorker();
 }, 60_000);
 afterAll(() => close?.());
 
@@ -252,6 +257,29 @@ describe("a manual job", () => {
     await fire({ runId: "00000000-0000-4000-8000-000000000000" });
     expect(h.ran).toEqual([]);
   });
+});
+
+it("runs one of two asked for at once", async () => {
+  const [first, second] = [await addRun({ taskId }), await addRun({ taskId })];
+  await Promise.all([fire({ runId: first }), fire({ runId: second })]);
+  expect([(await runOf(first)).status, (await runOf(second)).status]).toEqual([
+    "success",
+    "skipped",
+  ]);
+});
+
+it("lets a task run again after a restart cut it short", async () => {
+  const cut = await addRun({ taskId, output: "so far" });
+  const { startTaskWorker } = await import("./tasks.module");
+  await startTaskWorker();
+  expect(await runOf(cut)).toMatchObject({
+    status: "failed",
+    exitCode: null,
+    output: "so far\n[deploykit] Interrupted: DeployKit restarted while this was running.\n",
+  });
+  expect(h.options).toMatchObject({ autorun: false, maxStalledCount: 0 });
+  await fire({ taskId });
+  expect((await runs()).at(-1)!.status).toBe("success");
 });
 
 describe("where it runs", () => {

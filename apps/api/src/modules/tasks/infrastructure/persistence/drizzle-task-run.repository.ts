@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { taskRuns } from "../../../../db/schema/index";
 import { changedFields } from "../../../../shared/infrastructure/changed-fields";
@@ -18,10 +18,12 @@ export class DrizzleTaskRunRepository implements TaskRunRepository {
 
   async findById(id: string): Promise<TaskRun | null> {
     const row = await this.db.query.taskRuns.findFirst({ where: eq(taskRuns.id, id) });
-    if (!row) return null;
-    const run = new TaskRun(row);
-    this.stored.set(run, this.toOrm(run));
-    return run;
+    return row ? this.toDomain(row) : null;
+  }
+
+  async listUnfinished(): Promise<TaskRun[]> {
+    const rows = await this.db.query.taskRuns.findMany({ where: eq(taskRuns.status, "running") });
+    return rows.map((row) => this.toDomain(row));
   }
 
   async save(run: TaskRun): Promise<void> {
@@ -35,16 +37,22 @@ export class DrizzleTaskRunRepository implements TaskRunRepository {
     this.stored.set(run, row);
   }
 
-  async isRunning(taskId: string, exceptId?: string): Promise<boolean> {
-    const other = await this.db.query.taskRuns.findFirst({
-      where: and(
-        eq(taskRuns.taskId, taskId),
-        eq(taskRuns.status, "running"),
-        exceptId ? ne(taskRuns.id, exceptId) : undefined,
-      ),
-      columns: { id: true },
-    });
-    return other !== undefined;
+  async mustWait(run: TaskRun): Promise<boolean> {
+    if (!run.taskId) return false;
+    // Compared in the database: a Date drops the microseconds of its times.
+    const [earlier] = await this.db
+      .select({ id: taskRuns.id })
+      .from(taskRuns)
+      .where(
+        and(
+          eq(taskRuns.taskId, run.taskId),
+          eq(taskRuns.status, "running"),
+          sql`(${taskRuns.startedAt}, ${taskRuns.id}) <
+            (SELECT mine.started_at, mine.id FROM ${taskRuns} mine WHERE mine.id = ${run.id})`,
+        ),
+      )
+      .limit(1);
+    return earlier !== undefined;
   }
 
   async prune(run: TaskRun, keep: number): Promise<void> {
@@ -58,6 +66,12 @@ export class DrizzleTaskRunRepository implements TaskRunRepository {
       .orderBy(desc(taskRuns.startedAt))
       .offset(keep);
     await this.db.delete(taskRuns).where(inArray(taskRuns.id, old));
+  }
+
+  private toDomain(row: TaskRunT): TaskRun {
+    const run = new TaskRun(row);
+    this.stored.set(run, this.toOrm(run));
+    return run;
   }
 
   /** Same names on both sides. A column the entity lacks is a type error here. */

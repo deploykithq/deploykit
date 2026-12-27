@@ -12,7 +12,7 @@ export class ExecuteQueuedRunHandler {
     const run = await this.runs.findById(runId);
     if (!run) return; // Its service was deleted since.
 
-    if (run.taskId && (await this.runs.isRunning(run.taskId, run.id))) {
+    if (await this.runs.mustWait(run)) {
       run.skip();
       await this.runs.save(run);
       return;

@@ -13,4 +13,8 @@ export const bullmqRunQueue: RunQueue = {
   async enqueue(runId) {
     await taskQueue.add("task", { runId });
   },
+  async waiting() {
+    const jobs = await taskQueue.getJobs(["waiting", "delayed", "paused", "prioritized"]);
+    return jobs.flatMap((job) => (job?.data.runId ? [job.data.runId as string] : []));
+  },
 };

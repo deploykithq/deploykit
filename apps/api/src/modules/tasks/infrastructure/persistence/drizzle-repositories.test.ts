@@ -1,6 +1,7 @@
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
-import { applications, projects, scheduledTasks } from "../../../../db/schema/index";
+import { applications, projects, scheduledTasks, taskRuns } from "../../../../db/schema/index";
 import { createTestDb } from "../../../../test/test-db";
 import { Task } from "../../domain/task.entity";
 import { TaskRun } from "../../domain/task-run.entity";
@@ -54,6 +55,19 @@ it("does not undo a run's outcome or another edit", async () => {
     enabled: false,
     lastStatus: "failed",
   });
+});
+
+it("makes only the later of two runs wait, even within a millisecond", async () => {
+  const pair = [TaskRun.ofTask(task, null), TaskRun.ofTask(task, null)];
+  for (const run of pair) await runs.save(run);
+  const startedAt = new Date();
+  await db.update(taskRuns).set({ startedAt });
+  const waits = async () => Promise.all(pair.map((run) => runs.mustWait(run)));
+  expect((await waits()).sort()).toEqual([false, true]);
+  await db.execute(
+    sql`UPDATE task_runs SET started_at = started_at + interval '1 microsecond' WHERE id = ${pair[0]!.id}`,
+  );
+  expect(await waits()).toEqual([true, false]);
 });
 
 it("does not bring back a deleted task", async () => {

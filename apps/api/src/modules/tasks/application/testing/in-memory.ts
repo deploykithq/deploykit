@@ -50,10 +50,21 @@ export class InMemoryTaskRunRepository implements TaskRunRepository {
     this.rows.set(run.id, run.toState());
   }
 
-  async isRunning(taskId: string, exceptId?: string) {
-    return [...this.rows.values()].some(
-      (row) => row.taskId === taskId && row.status === "running" && row.id !== exceptId,
-    );
+  /** In the order they were stored. */
+  async mustWait(run: TaskRun) {
+    const rows = [...this.rows.values()];
+    return rows
+      .slice(
+        0,
+        rows.findIndex((row) => row.id === run.id),
+      )
+      .some((row) => row.taskId === run.taskId && row.status === "running");
+  }
+
+  async listUnfinished() {
+    return [...this.rows.values()]
+      .filter((row) => row.status === "running")
+      .map((row) => new TaskRun(row));
   }
 
   async prune() {}
@@ -70,6 +81,12 @@ export class ScriptedRunner implements CommandRunner {
     this.prints.forEach(print);
     if (this.result instanceof Error) throw this.result;
     return this.result;
+  }
+
+  readonly abandoned: string[] = [];
+
+  async abandon(run: TaskRun) {
+    this.abandoned.push(run.id);
   }
 }
 

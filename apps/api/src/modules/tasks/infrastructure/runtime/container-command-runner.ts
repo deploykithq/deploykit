@@ -5,7 +5,7 @@ import { decrypt, decryptEnvVars } from "../../../../lib/encryption";
 import { listComposeServices } from "../../../../services/compose";
 import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
 import { targetOf } from "../../domain/task-target";
-import { buildOneOffSpec } from "./one-off-spec";
+import { buildOneOffSpec, oneOffName } from "./one-off-spec";
 
 import type { DB } from "../../../../db/index";
 import type { CommandRunner } from "../../domain/command-runner";
@@ -23,6 +23,23 @@ export class ContainerCommandRunner implements CommandRunner {
     return kind === "compose"
       ? this.runInStack(run, id, print)
       : this.runNextToDatabase(run, id, print);
+  }
+
+  /** Not in a stack: Compose picks the name of its containers. */
+  async abandon(run: TaskRun): Promise<void> {
+    const { kind, id } = targetOf(run.toState());
+    if (kind === "compose") return;
+    try {
+      const { query } = this.db;
+      const columns = { serverId: true } as const;
+      const service = await (kind === "application"
+        ? query.applications.findFirst({ where: eq(applications.id, id), columns })
+        : query.databases.findFirst({ where: eq(databases.id, id), columns }));
+      const { docker } = await getDockerForServer(service?.serverId);
+      await docker.stopAndRemove(oneOffName(run.id));
+    } catch {
+      // It had ended, or its server is out of reach.
+    }
   }
 
   private async runInApplication(run: TaskRun, id: string, print: Print): Promise<CommandResult> {

@@ -18,9 +18,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`) and `tasks` (`task.*` and its worker)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker) and `servers` (`server.*`, `sshKey.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
-- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
+- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, github, template, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, webhook processing, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
@@ -265,7 +265,9 @@ running server. v1 runs on the **local daemon only**.
   restart `no`). Uploads/downloads are streamed Fastify routes in
   `routes/game-files.ts`, not tRPC. Backups are `/var/backups/deploykit/@games/<id>`,
   run on the `game-backup` queue (concurrency 1, so a safety backup always
-  precedes its restore) and are scheduled as `gamebackup:<id>`.
+  precedes its restore) and are scheduled as `gamebackup:<id>`. Retention is
+  not applied while a restore is pending, or the safety backup would push out
+  the very archive to restore; the restore applies it at the end.
 - **Authorization.** Console commands and file writes/uploads are
   `operatorProcedure` **and** project `canOperate` (a plugin jar is code);
   reading files and downloads need `canViewSecrets`; `secret_config` is never
@@ -334,6 +336,13 @@ the 50 newest runs per task, or per service for ad-hoc runs.
 
 The use cases, the worker and the runner are in `modules/tasks`;
 `infrastructure/runtime/one-off-spec.ts` builds the container.
+
+**A run cut short by a restart is ended, never repeated**: the command may have
+done half its work. `RecoverInterruptedRunsHandler` marks it `failed` at boot,
+before the worker takes any job, and removes its container (a stack's cannot be
+found); `maxStalledCount: 0` keeps BullMQ from running the job again. This
+assumes a single API process. A run waits only for *earlier* runs of its task
+(`mustWait`), or two started together would skip each other.
 
 **Every run is a new container from the service's image** — never a `docker
 exec` into the live one — so a command works with the app stopped, keeps a long

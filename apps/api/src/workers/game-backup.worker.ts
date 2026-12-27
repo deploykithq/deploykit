@@ -145,8 +145,19 @@ const runConsoleCommands = async (row: GameServerT, commands: string[]) => {
   }
 };
 
-/** Keep the newest `retention` successful archives; prune old failures. */
+/**
+ * Keep the newest `retention` successful archives; prune old failures.
+ *
+ * Not while a restore is pending: its safety backup would push out the oldest
+ * archive, which may be the very one to restore. The restore does it after.
+ */
 const applyRetention = async (row: GameServerT) => {
+  const now = await db.query.gameServers.findFirst({
+    where: eq(gameServers.id, row.id),
+    columns: { status: true },
+  });
+  if (now?.status === "restoring") return;
+
   const successful = await db.query.gameServerBackups.findMany({
     where: and(
       eq(gameServerBackups.gameServerId, row.id),
@@ -325,6 +336,9 @@ const runRestore = async (data: RestoreJobI): Promise<void> => {
     } else {
       await setGameServerStatus(row.id, "stopped");
     }
+    await applyRetention(row).catch((err) =>
+      console.error(`[game-backup] Retention on ${row.name} failed: ${err?.message ?? err}`),
+    );
   } catch (err: any) {
     await setGameServerStatus(row.id, "error", {
       statusMessage: `Restore failed: ${err?.message ?? err}`,
@@ -572,4 +586,4 @@ const startGameBackupWorker = () => {
   return worker;
 };
 
-export { startGameBackupWorker, includePaths, releaseAbandoned };
+export { startGameBackupWorker, includePaths, applyRetention, releaseAbandoned };

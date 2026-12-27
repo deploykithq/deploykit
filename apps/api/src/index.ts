@@ -356,7 +356,7 @@ async function main() {
   startComposeDeployWorker();
   startBackupWorker();
   startGameBackupWorker();
-  startTaskWorker();
+  void startTaskWorker();
   // Registers every task and backup cron with BullMQ, and drops schedules
   // whose row disappeared while this process was down.
   reconcileSchedules().catch((err) =>

@@ -115,6 +115,19 @@ export class TaskRun {
     this.state = { ...this.state, status: "skipped", finishedAt: new Date(), durationMs: 0 };
   }
 
+  /** DeployKit stopped while it ran, so nobody knows how it ended. */
+  interrupt(): void {
+    const { output, startedAt } = this.state;
+    const finishedAt = new Date();
+    this.state = {
+      ...this.state,
+      status: "failed",
+      output: `${output ?? ""}\n[deploykit] Interrupted: DeployKit restarted while this was running.\n`,
+      finishedAt,
+      durationMs: finishedAt.getTime() - startedAt.getTime(),
+    };
+  }
+
   finish(result: CommandResult, printed: PrintedOutput, durationMs: number): void {
     const { exitCode, containerId, timedOut } = result;
     this.state = {

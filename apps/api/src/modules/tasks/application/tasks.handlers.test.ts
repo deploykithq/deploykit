@@ -7,6 +7,7 @@ import { CreateTaskCommand } from "./commands/create-task.command";
 import { CreateTaskHandler } from "./commands/create-task.handler";
 import { ExecuteQueuedRunHandler } from "./commands/execute-queued-run.handler";
 import { ExecuteScheduledTaskHandler } from "./commands/execute-scheduled-task.handler";
+import { RecoverInterruptedRunsHandler } from "./commands/recover-interrupted-runs.handler";
 import { RunTaskCommand } from "./commands/run-task.command";
 import { RunTaskHandler } from "./commands/run-task.handler";
 import { UpdateTaskCommand } from "./commands/update-task.command";
@@ -46,6 +47,7 @@ let executor: RunExecutor;
 let log: InMemoryAuditLog;
 let guard: TaskGuard;
 let done: string[];
+let waiting: string[];
 let task: Task;
 
 const schedule = {
@@ -55,6 +57,7 @@ const schedule = {
 const queue = {
   // The worker may take it at once, so it has to be stored already.
   enqueue: async (id: string) => void done.push(runs.rows.has(id) ? "queued" : "queued too soon"),
+  waiting: async () => waiting,
 };
 
 beforeEach(async () => {
@@ -68,6 +71,7 @@ beforeEach(async () => {
     namesIn: async (id) => (id === "s" ? ["web"] : null),
   });
   done = [];
+  waiting = [];
   task = Task.create(input);
   await tasks.save(task);
 });
@@ -117,6 +121,34 @@ describe("running", () => {
     await scheduled();
     expect(stored()).toMatchObject([{ status: "failed", output: "\n[deploykit] no image\n" }]);
     expect(events.told).toEqual(["finished failed", "failed failed"]);
+  });
+
+  it("runs one of two asked for at once", async () => {
+    const [first, second] = [TaskRun.ofTask(task, "u"), TaskRun.ofTask(task, "u")];
+    await runs.save(first);
+    await runs.save(second);
+    const queued = new ExecuteQueuedRunHandler(runs, executor);
+    await Promise.all([queued.execute(second.id), queued.execute(first.id)]);
+    expect(stored().map((run) => run.status)).toEqual(["success", "skipped"]);
+  });
+
+  it("ends what a restart interrupted, without running it again", async () => {
+    const [cut, queued] = [TaskRun.ofTask(task, null), TaskRun.ofCommand(app, "x", 1, "u")];
+    await runs.save(cut);
+    await runs.save(queued);
+    waiting = [queued.id];
+    await new RecoverInterruptedRunsHandler(tasks, runs, queue, runner).execute();
+
+    expect(runs.rows.get(cut.id)).toMatchObject({
+      status: "failed",
+      output: expect.stringContaining("Interrupted"),
+    });
+    expect(runs.rows.get(queued.id)!.status).toBe("running");
+    expect(runner.abandoned).toEqual([cut.id]);
+    expect(runner.ran).toEqual([]);
+    expect(tasks.rows.get(task.id)!.lastStatus).toBe("failed");
+    await scheduled();
+    expect(stored().at(-1)!.status).toBe("success");
   });
 
   it("never runs a task twice at the same time", async () => {

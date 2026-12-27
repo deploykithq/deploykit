@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { gameServers, projects } from "../db/schema/index";
+import { gameServerBackups, gameServers, projects } from "../db/schema/index";
 
 import type { DB } from "../db/index";
 
@@ -27,26 +27,59 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => close?.());
 
+let projectId: string;
+
+beforeEach(async () => {
+  await db.delete(projects);
+  projectId = (await db.insert(projects).values({ name: "p" }).returning())[0]!.id;
+});
+
+const add = async (name: string, status: string, backupRetention = 7) => {
+  const [server] = await db
+    .insert(gameServers)
+    .values({
+      projectId,
+      name,
+      gameId: "g",
+      gameName: "G",
+      specVersion: "1",
+      spec: {} as any,
+      image: "i",
+      memoryMb: 1024,
+      status,
+      backupRetention,
+    })
+    .returning();
+  return server!.id;
+};
+
+it("keeps the backup being restored, whatever the retention", async () => {
+  const { applyRetention } = await import("./game-backup.worker");
+  const id = await add("mc", "running", 1);
+  // As it was read before the restore was asked for.
+  const row = (await db.query.gameServers.findFirst({ where: eq(gameServers.id, id) }))!;
+  await db.insert(gameServerBackups).values(
+    ["old", "safety"].map((filename, i) => ({
+      gameServerId: id,
+      filename,
+      status: "success",
+      trigger: "manual",
+      startedAt: new Date(2026, 0, 1 + i),
+    })),
+  );
+  const kept = async () => (await db.query.gameServerBackups.findMany()).map((b) => b.filename);
+
+  await db.update(gameServers).set({ status: "restoring" });
+  await applyRetention(row);
+  expect(await kept()).toEqual(["old", "safety"]);
+
+  await db.update(gameServers).set({ status: "running" });
+  await applyRetention(row);
+  expect(await kept()).toEqual(["safety"]);
+});
+
 it("releases servers whose job is gone, and only those", async () => {
   const { releaseAbandoned } = await import("./game-backup.worker");
-  const [project] = await db.insert(projects).values({ name: "p" }).returning();
-  const add = async (name: string, status: string) => {
-    const [server] = await db
-      .insert(gameServers)
-      .values({
-        projectId: project!.id,
-        name,
-        gameId: "g",
-        gameName: "G",
-        specVersion: "1",
-        spec: {} as any,
-        image: "i",
-        memoryMb: 1024,
-        status,
-      })
-      .returning();
-    return server!.id;
-  };
   const queued = await add("queued", "restoring");
   const onlyBackup = await add("only-backup", "restoring");
   const lost = await add("lost", "regenerating");
