@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 
 import { applications, composeServices, databases, gameServers } from "../../../../db/schema/index";
 import { removeGameBackupSchedule } from "../../../../lib/task-scheduler";
-import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../services/docker-factory";
+import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
 import { removeGameServer } from "../../../game-servers/game-servers.api";
 import { disableMaintenance } from "../../../applications/applications.api";
 

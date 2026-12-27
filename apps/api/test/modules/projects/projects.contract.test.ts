@@ -48,33 +48,40 @@ vi.mock("../../../src/lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/services/docker-factory", () => {
-  const on = (serverId: string | null | undefined) => async (what: string) => {
+function on(serverId: string | null | undefined) {
+  return async (what: string) => {
     h.removed.push(`${serverId ? "remote" : "local"}: ${what}`);
     await h.remove(what);
   };
-  return {
-    getDockerForServer: async (serverId?: string | null) => ({
-      isRemote: !!serverId,
-      docker: {
-        stopAndRemove: (id: string) => on(serverId)(`container ${id}`),
-        removeServiceContainers: (id: string) => on(serverId)(`replicas of ${id}`),
-      },
-    }),
-    getComposeRunnerForServer: async (serverId?: string | null) => ({
-      isRemote: !!serverId,
-      runner: {
-        down: ({ stackId, stackName, removeVolumes }: any) =>
-          on(serverId)(`stack ${stackId} ${stackName}${removeVolumes ? " and volumes" : ""}`),
-        removeStack: (id: string) => on(serverId)(`directory of ${id}`),
-      },
-    }),
-  };
-});
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-server")>()),
-  removeGameServer: h.removeGameServer,
+}
+vi.mock("../../../src/services/docker-factory", () => ({
+  getDockerForServer: async (serverId?: string | null) => ({
+    isRemote: !!serverId,
+    docker: {
+      stopAndRemove: (id: string) => on(serverId)(`container ${id}`),
+      removeServiceContainers: (id: string) => on(serverId)(`replicas of ${id}`),
+    },
+  }),
 }));
+vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
+  getComposeRunnerForServer: async (serverId?: string | null) => ({
+    isRemote: !!serverId,
+    runner: {
+      down: ({ stackId, stackName, removeVolumes }: any) =>
+        on(serverId)(`stack ${stackId} ${stackName}${removeVolumes ? " and volumes" : ""}`),
+      removeStack: (id: string) => on(serverId)(`directory of ${id}`),
+    },
+  }),
+}));
+vi.mock(
+  "../../../src/modules/game-servers/infrastructure/containers/game-server",
+  async (orig) => ({
+    ...(await orig<
+      typeof import("../../../src/modules/game-servers/infrastructure/containers/game-server")
+    >()),
+    removeGameServer: h.removeGameServer,
+  }),
+);
 vi.mock("../../../src/lib/task-scheduler", async (orig) => ({
   ...(await orig<typeof import("../../../src/lib/task-scheduler")>()),
   removeGameBackupSchedule: h.removeGameBackupSchedule,

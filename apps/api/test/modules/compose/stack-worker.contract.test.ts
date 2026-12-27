@@ -2,7 +2,12 @@ import { parse } from "yaml";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { composeDomains, composeServices, deployments, projects } from "../../../src/db/schema/index";
+import {
+  composeDomains,
+  composeServices,
+  deployments,
+  projects,
+} from "../../../src/db/schema/index";
 
 import type { DB } from "../../../src/db/index";
 
@@ -50,7 +55,11 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({ redis: {}, composeDeployQueue: {}, isRateLimited: vi.fn() }));
+vi.mock("../../../src/lib/redis", () => ({
+  redis: {},
+  composeDeployQueue: {},
+  isRateLimited: vi.fn(),
+}));
 vi.mock("../../../src/lib/deploy-lock", () => ({
   hasActiveComposeDeployment: vi.fn(),
   hasActiveDeployment: vi.fn(),
@@ -71,8 +80,7 @@ vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", ()
     throw new Error("nobody listens");
   },
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
-  getDockerForServer: vi.fn(),
+vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
   getComposeRunnerForServer: async (serverId: string | null) => ({
     isRemote: !!serverId,
     runner: {

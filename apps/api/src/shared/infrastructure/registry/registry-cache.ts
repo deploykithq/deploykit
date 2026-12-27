@@ -1,5 +1,5 @@
-import { redis } from "../lib/redis";
-import { assertSafeUrl } from "../lib/ssrf";
+import { redis } from "../../../lib/redis";
+import { assertSafeUrl } from "../../../lib/ssrf";
 
 /**
  * Reading from the public registry (`deploykithq/deploykit-templates`), shared
@@ -16,10 +16,7 @@ const DEFAULT_REGISTRY_URL =
   "https://raw.githubusercontent.com/deploykithq/deploykit-templates/master";
 
 const registryUrl = (): string =>
-  (process.env.TEMPLATES_REGISTRY_URL || DEFAULT_REGISTRY_URL).replace(
-    /\/+$/,
-    "",
-  );
+  (process.env.TEMPLATES_REGISTRY_URL || DEFAULT_REGISTRY_URL).replace(/\/+$/, "");
 
 /** How old a cached copy may be before the registry is consulted again. */
 const FRESH_FOR_MS = 60 * 60 * 1000;
@@ -100,17 +97,11 @@ const readCache = async <T>(
 
 const writeCache = async <T>(key: string, value: T): Promise<void> => {
   await redis
-    .set(
-      key,
-      JSON.stringify({ fetchedAt: Date.now(), value }),
-      "EX",
-      CACHE_TTL_SEC,
-    )
+    .set(key, JSON.stringify({ fetchedAt: Date.now(), value }), "EX", CACHE_TTL_SEC)
     .catch(() => {});
 };
 
-const isFresh = (entry: CachedI<unknown>): boolean =>
-  Date.now() - entry.fetchedAt < FRESH_FOR_MS;
+const isFresh = (entry: CachedI<unknown>): boolean => Date.now() - entry.fetchedAt < FRESH_FOR_MS;
 
 interface CachedReadI<T> {
   /** null only when `source` is `unavailable`. */
@@ -160,9 +151,7 @@ const cachedRegistryRead = async <T>(opts: {
 };
 
 /** Drop every cached entry under a key prefix so the next read re-fetches. */
-const clearRegistryCache = async (
-  prefix: string,
-): Promise<{ cleared: number }> => {
+const clearRegistryCache = async (prefix: string): Promise<{ cleared: number }> => {
   const keys = await redis.keys(`${prefix}*`);
   if (keys.length === 0) return { cleared: 0 };
   await redis.del(...keys);

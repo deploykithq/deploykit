@@ -6,7 +6,7 @@ import {
   resolveVariables,
   substitute,
   TemplateVariableError,
-} from "../../src/services/template-variables";
+} from "../../../../src/shared/infrastructure/registry/template-variables";
 
 import type { TemplateSpecT } from "@deploykit/shared";
 
@@ -57,9 +57,7 @@ describe("resolveVariables — helpers", () => {
 
   it("generates a v4 uuid", () => {
     const { u } = resolveVariables({ u: "${uuid}" }, CTX);
-    expect(u).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-    );
+    expect(u).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
   it("generates a port in the ephemeral range", () => {
@@ -71,10 +69,7 @@ describe("resolveVariables — helpers", () => {
   });
 
   it("generates a username and an email on the deployment domain", () => {
-    const { u, e } = resolveVariables(
-      { u: "${username}", e: "${email}" },
-      CTX,
-    );
+    const { u, e } = resolveVariables({ u: "${username}", e: "${email}" }, CTX);
     expect(u).toMatch(/^[a-z0-9-]+$/);
     expect(e).toMatch(/^[a-z0-9-]+@app\.example\.com$/);
   });
@@ -95,63 +90,43 @@ describe("resolveVariables — ${jwt}", () => {
   it("signs with an already-resolved variable, whatever the declaration order", () => {
     // `token` is declared *before* the secret it depends on: the second pass is
     // what makes this work, and ordering must not matter to blueprint authors.
-    const resolved = resolveVariables(
-      { token: "${jwt:secret:anon}", secret: "${base64:32}" },
-      CTX,
-    );
+    const resolved = resolveVariables({ token: "${jwt:secret:anon}", secret: "${base64:32}" }, CTX);
 
-    const payload = jwt.verify(resolved.token!, resolved.secret!) as Record<
-      string,
-      unknown
-    >;
+    const payload = jwt.verify(resolved.token!, resolved.secret!) as Record<string, unknown>;
     expect(payload.role).toBe("anon");
     expect(payload.iss).toBe("deploykit");
   });
 
   it("omits role when none is given", () => {
-    const resolved = resolveVariables(
-      { secret: "${base64:32}", token: "${jwt:secret}" },
-      CTX,
-    );
-    const payload = jwt.verify(resolved.token!, resolved.secret!) as Record<
-      string,
-      unknown
-    >;
+    const resolved = resolveVariables({ secret: "${base64:32}", token: "${jwt:secret}" }, CTX);
+    const payload = jwt.verify(resolved.token!, resolved.secret!) as Record<string, unknown>;
     expect(payload.role).toBeUndefined();
   });
 
   it("rejects a jwt that references an unknown variable", () => {
-    expect(() => resolveVariables({ t: "${jwt:nope}" }, CTX)).toThrow(
-      TemplateVariableError,
-    );
+    expect(() => resolveVariables({ t: "${jwt:nope}" }, CTX)).toThrow(TemplateVariableError);
   });
 
   it("rejects a jwt that references another jwt", () => {
     // Second-pass values are not available to other second-pass entries, so
     // this would silently sign with `undefined` if it were allowed.
-    expect(() =>
-      resolveVariables({ a: "${jwt:b}", b: "${jwt:a}" }, CTX),
-    ).toThrow(TemplateVariableError);
+    expect(() => resolveVariables({ a: "${jwt:b}", b: "${jwt:a}" }, CTX)).toThrow(
+      TemplateVariableError,
+    );
   });
 });
 
 describe("resolveVariables — errors", () => {
   it("rejects an unknown helper", () => {
-    expect(() => resolveVariables({ x: "${nosuchhelper}" }, CTX)).toThrow(
-      TemplateVariableError,
-    );
+    expect(() => resolveVariables({ x: "${nosuchhelper}" }, CTX)).toThrow(TemplateVariableError);
   });
 
   it("rejects a non-numeric helper argument", () => {
-    expect(() => resolveVariables({ x: "${password:abc}" }, CTX)).toThrow(
-      TemplateVariableError,
-    );
+    expect(() => resolveVariables({ x: "${password:abc}" }, CTX)).toThrow(TemplateVariableError);
   });
 
   it("rejects an out-of-range helper argument", () => {
-    expect(() => resolveVariables({ x: "${password:9999}" }, CTX)).toThrow(
-      TemplateVariableError,
-    );
+    expect(() => resolveVariables({ x: "${password:9999}" }, CTX)).toThrow(TemplateVariableError);
   });
 });
 
@@ -161,9 +136,7 @@ describe("substitute", () => {
   });
 
   it("throws on a reference that was never declared", () => {
-    expect(() => substitute("${missing}", { a: "1" })).toThrow(
-      TemplateVariableError,
-    );
+    expect(() => substitute("${missing}", { a: "1" })).toThrow(TemplateVariableError);
   });
 
   it("treats $${ as an escaped literal ${", () => {
@@ -215,8 +188,8 @@ describe("resolveTemplateSpec", () => {
   });
 
   it("fails loudly when env references a variable that was never declared", () => {
-    expect(() =>
-      resolveTemplateSpec(spec({ env: { X: "${typo}" } }), CTX),
-    ).toThrow(TemplateVariableError);
+    expect(() => resolveTemplateSpec(spec({ env: { X: "${typo}" } }), CTX)).toThrow(
+      TemplateVariableError,
+    );
   });
 });

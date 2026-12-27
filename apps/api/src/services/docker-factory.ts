@@ -1,17 +1,10 @@
-import { eq } from "drizzle-orm";
-import { db } from "../db/index";
-import { servers } from "../db/schema/index";
 import { DockerService } from "./docker";
 import { RemoteDockerService } from "./remote-docker";
-import { resolveSshOpts } from "./ssh-key-resolver";
-import {
-  localComposeRunner,
-  RemoteComposeRunner,
-  type ComposeRunnerI,
-} from "./compose-runner";
+import { remoteConnectionOf } from "../shared/infrastructure/ssh/server-connection";
 
 import type { ContainerExecOptsI } from "./container-exec";
-import type { OneOffResultI, OneOffSpecI } from "./docker";
+import type { OneOffResultI } from "../shared/infrastructure/one-off-result";
+import type { OneOffSpecI } from "./docker";
 
 // Shared local instance
 const localDocker = new DockerService();
@@ -106,21 +99,10 @@ export interface DockerServiceI {
 const getDockerForServer = async (
   serverId?: string | null,
 ): Promise<{ docker: DockerServiceI; isRemote: boolean }> => {
-  if (!serverId) {
-    return { docker: localDocker, isRemote: false };
-  }
-
-  const server = await db.query.servers.findFirst({
-    where: eq(servers.id, serverId),
-  });
-
-  if (!server || server.isLocal) {
-    return { docker: localDocker, isRemote: false };
-  }
-
-  const remote = new RemoteDockerService(await resolveSshOpts(server));
-
-  return { docker: remote, isRemote: true };
+  const connection = await remoteConnectionOf(serverId);
+  return connection
+    ? { docker: new RemoteDockerService(connection), isRemote: true }
+    : { docker: localDocker, isRemote: false };
 };
 
 /**
@@ -137,30 +119,4 @@ const getRemoteDocker = async (
   return docker as RemoteDockerService;
 };
 
-/**
- * The `docker compose` runner for a server.
- *
- * Same local/remote split as `getDockerForServer`, kept beside it so both
- * resolve a server the same way — a stack and an application deployed to the
- * same server must agree on which host they mean.
- */
-const getComposeRunnerForServer = async (
-  serverId?: string | null,
-): Promise<{ runner: ComposeRunnerI; isRemote: boolean }> => {
-  if (!serverId) return { runner: localComposeRunner, isRemote: false };
-
-  const server = await db.query.servers.findFirst({
-    where: eq(servers.id, serverId),
-  });
-
-  if (!server || server.isLocal) {
-    return { runner: localComposeRunner, isRemote: false };
-  }
-
-  return {
-    runner: new RemoteComposeRunner(await resolveSshOpts(server)),
-    isRemote: true,
-  };
-};
-
-export { getDockerForServer, getRemoteDocker, getComposeRunnerForServer };
+export { getDockerForServer, getRemoteDocker };

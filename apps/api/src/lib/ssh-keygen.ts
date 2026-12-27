@@ -85,6 +85,17 @@ const parsePrivateKey = (pem: string): ParsedKeyI => {
 };
 
 /**
+ * ssh2 drops the zeros an ed25519 key starts with, and nobody can read the
+ * result: it happens to one key in 256, so another one is made.
+ */
+const generateEd25519 = (comment: string) => {
+  for (;;) {
+    const pair = sshUtils.generateKeyPairSync("ed25519", { comment });
+    if (!(sshUtils.parseKey(pair.private) instanceof Error)) return pair;
+  }
+};
+
+/**
  * Generate a keypair in the formats DeployKit needs: an OpenSSH private key
  * (the only ed25519 format ssh2 can read) and a one-line authorized_keys entry.
  */
@@ -95,7 +106,7 @@ const generateKeyPair = (
   const pair =
     type === "rsa"
       ? sshUtils.generateKeyPairSync("rsa", { bits: RSA_MODULUS_BITS, comment })
-      : sshUtils.generateKeyPairSync("ed25519", { comment });
+      : generateEd25519(comment);
 
   return {
     type,

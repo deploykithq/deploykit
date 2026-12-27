@@ -1,11 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 
-import type {
-  TemplateDomainT,
-  TemplateMountT,
-  TemplateSpecT,
-} from "@deploykit/shared";
+import type { TemplateDomainT, TemplateMountT, TemplateSpecT } from "@deploykit/shared";
 
 /**
  * Resolves the `variables` block of a blueprint into concrete values, then
@@ -58,18 +54,14 @@ interface ResolvedTemplateI {
  */
 const ESCAPE_SENTINEL = "\0DK_ESCAPED_BRACE\0";
 
-const protectEscapes = (value: string): string =>
-  value.split("$${").join(ESCAPE_SENTINEL);
+const protectEscapes = (value: string): string => value.split("$${").join(ESCAPE_SENTINEL);
 
-const restoreEscapes = (value: string): string =>
-  value.split(ESCAPE_SENTINEL).join("${");
+const restoreEscapes = (value: string): string => value.split(ESCAPE_SENTINEL).join("${");
 
 /** Built fresh per scan: a shared global regex carries `lastIndex` and skips matches. */
-const placeholderRegex = (): RegExp =>
-  /\$\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([^}]*))?\}/g;
+const placeholderRegex = (): RegExp => /\$\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([^}]*))?\}/g;
 
-const PASSWORD_ALPHABET =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const PASSWORD_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 /**
  * Rejection sampling, not `% alphabet.length`: 256 is not a multiple of 62, so
@@ -125,19 +117,13 @@ const HELPERS: Record<string, HelperSpecI> = {
 /** Helper name that is resolved in the second pass instead of the first. */
 const JWT_HELPER = "jwt";
 
-const parseHelperArg = (
-  helperName: string,
-  spec: HelperSpecI,
-  raw: string | undefined,
-): number => {
+const parseHelperArg = (helperName: string, spec: HelperSpecI, raw: string | undefined): number => {
   if (!spec.arg) return 0;
   if (raw === undefined || raw === "") return spec.arg.fallback;
 
   const parsed = Number(raw);
   if (!Number.isInteger(parsed)) {
-    throw new TemplateVariableError(
-      `\${${helperName}:${raw}} — argument must be a whole number`,
-    );
+    throw new TemplateVariableError(`\${${helperName}:${raw}} — argument must be a whole number`);
   }
   if (parsed < spec.arg.min || parsed > spec.arg.max) {
     throw new TemplateVariableError(
@@ -154,10 +140,7 @@ const parseHelperArg = (
  * them (Supabase-style anon/service keys baked into a deployment's env): they
  * are rotated by redeploying, not by refresh.
  */
-const signJwt = (
-  rawArg: string | undefined,
-  resolved: Record<string, string>,
-): string => {
+const signJwt = (rawArg: string | undefined, resolved: Record<string, string>): string => {
   const [secretName, role] = (rawArg ?? "").split(":");
   if (!secretName) {
     throw new TemplateVariableError(
@@ -188,9 +171,7 @@ const runFirstPass = (
   ctx: ResolveContextI,
 ): { text: string; secret: boolean } | null => {
   if (placeholderRegex().test(protectEscapes(value))) {
-    const names = [...protectEscapes(value).matchAll(placeholderRegex())].map(
-      (m) => m[1]!,
-    );
+    const names = [...protectEscapes(value).matchAll(placeholderRegex())].map((m) => m[1]!);
     if (names.includes(JWT_HELPER)) return null;
   }
 
@@ -254,9 +235,7 @@ const resolveVariablesWithSecrets = (
             // another helper in one value would land here.
             const spec = HELPERS[helperName];
             if (!spec) {
-              throw new TemplateVariableError(
-                `Unknown template helper "\${${helperName}}"`,
-              );
+              throw new TemplateVariableError(`Unknown template helper "\${${helperName}}"`);
             }
             return spec.run(parseHelperArg(helperName, spec, rawArg), ctx);
           }
@@ -277,10 +256,7 @@ const resolveVariablesWithSecrets = (
  * blueprint would otherwise deploy a stack with a blank secret or a blank
  * hostname, which fails much later and much more confusingly.
  */
-const substitute = (
-  input: string,
-  resolved: Record<string, string>,
-): string => {
+const substitute = (input: string, resolved: Record<string, string>): string => {
   const replaced = protectEscapes(input).replace(
     placeholderRegex(),
     (_match, name: string, rawArg: string | undefined) => {
@@ -303,14 +279,8 @@ const substitute = (
 };
 
 /** Resolve a whole blueprint: variables first, then everything that reads them. */
-const resolveTemplateSpec = (
-  spec: TemplateSpecT,
-  ctx: ResolveContextI,
-): ResolvedTemplateI => {
-  const { values, secretNames } = resolveVariablesWithSecrets(
-    spec.variables,
-    ctx,
-  );
+const resolveTemplateSpec = (spec: TemplateSpecT, ctx: ResolveContextI): ResolvedTemplateI => {
+  const { values, secretNames } = resolveVariablesWithSecrets(spec.variables, ctx);
 
   const secrets: Record<string, string> = {};
   for (const name of secretNames) secrets[name] = values[name]!;
@@ -324,10 +294,7 @@ const resolveTemplateSpec = (
       ...(d.path ? { path: substitute(d.path, values) } : {}),
     })),
     env: Object.fromEntries(
-      Object.entries(spec.env).map(([key, value]) => [
-        key,
-        substitute(value, values),
-      ]),
+      Object.entries(spec.env).map(([key, value]) => [key, substitute(value, values)]),
     ),
     mounts: spec.mounts.map((m) => ({
       filePath: m.filePath,

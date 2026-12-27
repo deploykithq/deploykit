@@ -56,13 +56,15 @@ const sourceFiles = readdirSync(SRC, { recursive: true, encoding: "utf8" })
 
 /**
  * A module is used through its `<name>.api.ts`, or `<name>.module.ts` by those
- * who put things together: never through its insides. `shared/` uses none.
+ * who put things together: never through its insides. `shared/` uses none,
+ * nor `services/`.
  */
 const trespasses = (file: string, source: string): string[] => {
   const moduleOf = (path: string) => /^modules\/([^/]+)\//.exec(path)?.[1];
   const isRoot = !file.startsWith("modules/") || file.endsWith(".module.ts");
   return importsOf(file, source)
     .filter((target) => {
+      if (file.startsWith("shared/") && target.startsWith("services/")) return true;
       const owner = moduleOf(target);
       if (!owner || owner === moduleOf(file)) return false;
       if (file.startsWith("shared/")) return true;
@@ -92,6 +94,7 @@ describe("the dependency rule", () => {
     expect(bad(adapter, "../../../y/y.module")).toBe(true);
     expect(bad("lib/a.ts", "../modules/y/domain/y")).toBe(true);
     expect(bad("shared/infrastructure/a.ts", "../../modules/y/y.api")).toBe(true);
+    expect(bad("shared/infrastructure/a.ts", "../../services/docker")).toBe(true);
 
     expect(bad(adapter, "../../../y/y.api")).toBe(false);
     expect(bad(adapter, "./b")).toBe(false);

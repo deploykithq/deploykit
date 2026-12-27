@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../db/index";
-import { sshKeys } from "../db/schema/index";
+import { db } from "../../../db/index";
+import { servers, sshKeys } from "../../../db/schema/index";
 
-import { decrypt } from "../lib/encryption";
+import { decrypt } from "../../../lib/encryption";
 
-import type { SSHConnectionOpts } from "./ssh";
+import type { SSHConnectionOpts } from "./ssh-client";
 
 interface ServerConnectionFieldsI {
   name: string;
@@ -33,9 +33,7 @@ export const resolveSshOpts = async (
   });
 
   if (!key) {
-    throw new Error(
-      `The SSH key attached to "${server.name}" no longer exists.`,
-    );
+    throw new Error(`The SSH key attached to "${server.name}" no longer exists.`);
   }
 
   return {
@@ -44,4 +42,13 @@ export const resolveSshOpts = async (
     username: server.username,
     privateKey: decrypt(key.privateKey),
   };
+};
+
+/** How to reach a server. Null for this machine, which needs no connection. */
+export const remoteConnectionOf = async (
+  serverId?: string | null,
+): Promise<SSHConnectionOpts | null> => {
+  if (!serverId) return null;
+  const server = await db.query.servers.findFirst({ where: eq(servers.id, serverId) });
+  return !server || server.isLocal ? null : resolveSshOpts(server);
 };

@@ -53,6 +53,10 @@ describe.each([
 });
 
 describe("generateKeyPair output shape", () => {
+  it("never makes a key that cannot be read, as ssh2 does once in 256", () => {
+    for (let i = 0; i < 2000; i++) expect(() => generateKeyPair("ed25519", "x")).not.toThrow();
+  });
+
   it("emits a one-line authorized_keys entry carrying the comment", () => {
     const key = generateKeyPair("ed25519", "admin@deploykit");
     expect(key.publicKey).toMatch(

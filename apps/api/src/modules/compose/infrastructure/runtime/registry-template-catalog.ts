@@ -1,5 +1,5 @@
 import { getTemplate } from "../catalogue/template-catalog";
-import { resolveTemplateSpec } from "../../../../services/template-variables";
+import { resolveTemplateSpec } from "../../../../shared/infrastructure/registry/template-variables";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { Template, TemplateCatalog } from "../../domain/template-catalog";

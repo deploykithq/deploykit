@@ -1,4 +1,4 @@
-import { substitute } from "../../../../services/template-variables";
+import { substitute } from "../../../../shared/infrastructure/registry/template-variables";
 
 import type { GameModsSpecT, GameSpecT, ModSourceIdT } from "@deploykit/shared";
 import type { GameModpackI } from "../../../../db/schema/index";

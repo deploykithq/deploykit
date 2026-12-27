@@ -16,7 +16,7 @@ import {
   worldInfo,
 } from "../containers/game-world";
 import { getDockerForServer } from "../../../../services/docker-factory";
-import { resolveHostAddress } from "../../../../services/stack-domain";
+import { resolveHostAddress } from "../../../../shared/infrastructure/host-address";
 import { DomainError } from "../../../../shared/domain/errors";
 import { toRow } from "../persistence/game-server.mapper";
 

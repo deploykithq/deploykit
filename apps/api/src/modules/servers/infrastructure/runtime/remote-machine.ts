@@ -1,118 +1,7 @@
-import { Client as SSHClient } from "ssh2";
-import { shellEscape } from "../lib/shell";
+import { shellEscape } from "../../../../lib/shell";
+import { sshExec, sshTestConnection } from "../../../../shared/infrastructure/ssh/ssh-client";
 
-export interface SSHConnectionOpts {
-  host: string;
-  port: number;
-  username: string;
-  /**
-   * Decrypted private key in a format ssh2 accepts (OpenSSH, or PKCS#1 for RSA).
-   * Resolved from the ssh_keys catalogue by services/ssh-key-resolver.ts.
-   */
-  privateKey: string;
-}
-
-interface SSHExecResult {
-  stdout: string;
-  stderr: string;
-  code: number;
-}
-
-/**
- * Execute a command on a remote server via SSH.
- */
-export function sshExec(
-  opts: SSHConnectionOpts,
-  command: string,
-  timeoutMs = 30_000,
-): Promise<SSHExecResult> {
-  return new Promise((resolve, reject) => {
-    const client = new SSHClient();
-    const timer = setTimeout(() => {
-      client.end();
-      reject(new Error("SSH command timed out"));
-    }, timeoutMs);
-
-    client.on("ready", () => {
-      client.exec(command, (err, stream) => {
-        if (err) {
-          clearTimeout(timer);
-          client.end();
-          return reject(err);
-        }
-
-        let stdout = "";
-        let stderr = "";
-
-        stream.on("data", (data: Buffer) => {
-          stdout += data.toString();
-        });
-
-        stream.stderr.on("data", (data: Buffer) => {
-          stderr += data.toString();
-        });
-
-        stream.on("close", (code: number) => {
-          clearTimeout(timer);
-          client.end();
-          resolve({ stdout, stderr, code: code ?? 0 });
-        });
-      });
-    });
-
-    client.on("error", (err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-
-    client.connect({
-      host: opts.host,
-      port: opts.port,
-      username: opts.username,
-      privateKey: opts.privateKey,
-      readyTimeout: 10_000,
-    });
-  });
-}
-
-/**
- * Test SSH connection — just connect and disconnect.
- */
-export function sshTestConnection(
-  opts: SSHConnectionOpts,
-): Promise<{ success: boolean; error?: string }> {
-  return new Promise((resolve) => {
-    const client = new SSHClient();
-    const timer = setTimeout(() => {
-      client.end();
-      resolve({ success: false, error: "Connection timed out" });
-    }, 10_000);
-
-    client.on("ready", () => {
-      clearTimeout(timer);
-      client.end();
-      resolve({ success: true });
-    });
-
-    client.on("error", (err) => {
-      clearTimeout(timer);
-      resolve({ success: false, error: err.message });
-    });
-
-    try {
-      client.connect({
-        host: opts.host,
-        port: opts.port,
-        username: opts.username,
-        privateKey: opts.privateKey,
-        readyTimeout: 10_000,
-      });
-    } catch (err: any) {
-      clearTimeout(timer);
-      resolve({ success: false, error: err.message });
-    }
-  });
-}
+import type { SSHConnectionOpts } from "../../../../shared/infrastructure/ssh/ssh-client";
 
 /** Helper: prefix command with sudo when user is not root */
 function sudo(opts: SSHConnectionOpts): string {
@@ -244,20 +133,12 @@ export async function sshInstallDocker(
 
   try {
     // 1. Install via official script (needs root/sudo)
-    const install = await sshExec(
-      opts,
-      `curl -fsSL https://get.docker.com | ${s}sh 2>&1`,
-      300_000,
-    );
+    const install = await sshExec(opts, `curl -fsSL https://get.docker.com | ${s}sh 2>&1`, 300_000);
 
     if (install.code !== 0) {
       return {
         success: false,
-        error:
-          `Install script failed: ${install.stderr || install.stdout}`.slice(
-            0,
-            500,
-          ),
+        error: `Install script failed: ${install.stderr || install.stdout}`.slice(0, 500),
       };
     }
 
@@ -267,11 +148,7 @@ export async function sshInstallDocker(
 
     // 3. Add user to docker group if not root
     if (opts.username !== "root") {
-      await sshExec(
-        opts,
-        `${s}usermod -aG docker ${shellEscape(opts.username)} 2>&1`,
-        15_000,
-      );
+      await sshExec(opts, `${s}usermod -aG docker ${shellEscape(opts.username)} 2>&1`, 15_000);
     }
 
     // 4. Verify (use sudo since group change needs re-login)
@@ -280,10 +157,7 @@ export async function sshInstallDocker(
       return { success: false, error: "Docker installed but failed to start" };
     }
 
-    const version = verify.stdout
-      .trim()
-      .replace("Docker version ", "")
-      .split(",")[0];
+    const version = verify.stdout.trim().replace("Docker version ", "").split(",")[0];
     return { success: true, version };
   } catch (err: any) {
     return { success: false, error: err.message };

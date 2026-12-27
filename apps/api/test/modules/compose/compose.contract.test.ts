@@ -50,27 +50,30 @@ vi.mock("../../../src/lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/services/docker-factory", () => {
-  const recorder = (serverId?: string | null) =>
-    new Proxy(
-      {},
-      {
-        get: (_, method: string) =>
-          method === "then"
-            ? undefined
-            : async (...args: unknown[]) => {
-                h.calls.push([serverId ? "remote" : "local", method, ...args]);
-                return h.answers[method]?.(...args);
-              },
-      },
-    );
-  return {
-    getComposeRunnerForServer: async (id?: string | null) => ({ runner: recorder(id) }),
-    getDockerForServer: async (id?: string | null) => ({ docker: recorder(id) }),
-  };
-});
+function recorder(serverId?: string | null): any {
+  return new Proxy(
+    {},
+    {
+      get: (_, method: string) =>
+        method === "then"
+          ? undefined
+          : async (...args: unknown[]) => {
+              h.calls.push([serverId ? "remote" : "local", method, ...args]);
+              return h.answers[method]?.(...args);
+            },
+    },
+  );
+}
+vi.mock("../../../src/services/docker-factory", () => ({
+  getDockerForServer: async (id?: string | null) => ({ docker: recorder(id) }),
+}));
+vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
+  getComposeRunnerForServer: async (id?: string | null) => ({ runner: recorder(id) }),
+}));
 vi.mock("../../../src/modules/compose/infrastructure/catalogue/template-catalog", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/compose/infrastructure/catalogue/template-catalog")>()),
+  ...(await orig<
+    typeof import("../../../src/modules/compose/infrastructure/catalogue/template-catalog")
+  >()),
   getTemplate: async (id: string) => (id === "blog" ? h.template : null),
 }));
 

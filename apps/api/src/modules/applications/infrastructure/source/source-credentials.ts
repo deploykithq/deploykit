@@ -10,7 +10,7 @@ import { getInstallationById, getInstallationToken } from "../../../github/githu
  * made it. The App wins when an application has one, and the PAT stays for
  * GitLab, Gitea, self-hosted git and anyone who never registered an App.
  *
- * Mirrors `ssh-key-resolver.ts`: the secret is fetched at the moment of use and
+ * Mirrors `server-connection.ts`: the secret is fetched at the moment of use and
  * never held anywhere the caller can forget about.
  */
 

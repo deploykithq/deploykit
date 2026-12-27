@@ -1,4 +1,4 @@
-import { sshExec, type SSHConnectionOpts } from "./ssh";
+import { sshExec, type SSHConnectionOpts } from "../shared/infrastructure/ssh/ssh-client";
 import { injectToken, sanitizeGitRef, credentialStoreLine } from "./git";
 import { shellEscape } from "../lib/shell";
 import { buildTraefikLabels } from "../lib/traefik";
@@ -7,7 +7,8 @@ import { execInRemoteContainer } from "./container-exec";
 import { explainStartFailure } from "./docker";
 
 import type { ContainerExecOptsI } from "./container-exec";
-import type { OneOffResultI, OneOffSpecI } from "./docker";
+import type { OneOffResultI } from "../shared/infrastructure/one-off-result";
+import type { OneOffSpecI } from "./docker";
 
 /**
  * Executes Docker commands on a remote server via SSH.

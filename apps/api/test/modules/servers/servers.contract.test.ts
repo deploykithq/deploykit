@@ -62,9 +62,11 @@ const answer =
     h.calls.push([what, ...args]);
     return h.answers[what];
   };
-vi.mock("../../../src/services/ssh", () => ({
+vi.mock("../../../src/shared/infrastructure/ssh/ssh-client", () => ({
   sshExec: answer("exec"),
   sshTestConnection: answer("test"),
+}));
+vi.mock("../../../src/modules/servers/infrastructure/runtime/remote-machine", () => ({
   sshDockerHealthCheck: answer("docker"),
   sshGetServerInfo: answer("info"),
   sshInstallDocker: answer("install"),

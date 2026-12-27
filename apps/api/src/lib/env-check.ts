@@ -51,8 +51,9 @@ export const checkEnv = (): void => {
  * than at deploy time so the problem surfaces before someone tries.
  */
 export const checkComposeSupport = async (): Promise<void> => {
-  const { localComposeRunner, composeRoot } = await import(
-    "../services/compose-runner"
+  const { composeRoot } = await import("../shared/infrastructure/compose/stack-files");
+  const { localComposeRunner } = await import(
+    "../shared/infrastructure/compose/local-compose-runner"
   );
 
   if (!(await localComposeRunner.available())) {

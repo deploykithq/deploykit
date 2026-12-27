@@ -19,10 +19,10 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
 - **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`), `terminal` (the web shell, over Socket.IO) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
-- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
+- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`; and in `infrastructure/`, SSH (`ssh/`), `docker compose` (`compose/`) and the template registry (`registry/`)
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — Technical pieces several modules share: Docker and Compose (local and over SSH), SSH, the template registry. What belongs to a module lives in it
+- **`services/`** — Docker, on this machine and over SSH, until it moves to `shared/infrastructure/`. Nothing else goes here
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -62,7 +62,7 @@ counterparts — not even a type from `db/`, `lib/` or a package.
 - **Routers** pick the procedure builder, validate the DTO and run one handler.
 - **`<name>.api.ts`** is the only door of a module: others import it, never its
   insides. Only a `.module.ts`, or a file outside the modules, may also import
-  another `.module.ts`. `shared/` imports no module. The same test checks it.
+  another `.module.ts`. `shared/` imports no module, nor `services/`. The same test checks it.
 - **`<name>.module.ts`** is the composition root, the only file that knows every
   layer. It replaces Nest's DI container: handlers are plain classes, called
   directly rather than through a command bus, which would lose tRPC's types.
@@ -250,7 +250,7 @@ from Git or pulled as an image) and a **Compose stack** (`compose_services`) —
 catalogue holding `docker-compose.yml` + `template.json` (+ an optional logo):
 
 - `template.json` never contains a secret. It *declares* how to derive one —
-  `"secret": "${base64:64}"` — and `services/template-variables.ts` generates a fresh
+  `"secret": "${base64:64}"` — and `shared/infrastructure/registry/template-variables.ts` generates a fresh
   value per deployment. Helpers: `domain`, `password:N`, `base64:N`, `hash:N`, `uuid`,
   `randomPort`, `email`, `username`, `timestamp`, `jwt:<secretVar>[:<role>]`.
 - **Two different `${}` syntaxes, deliberately.** DeployKit's generator syntax exists
@@ -282,6 +282,10 @@ catalogue holding `docker-compose.yml` + `template.json` (+ an optional logo):
 labels for routed services, and the shared network. The user's Compose file is never
 rewritten on disk.
 
+**On a remote server the files of a stack are written as root**, through one
+`sudo sh -c` (`remote-compose-runner.ts`): its directory belongs to root, and
+another user could not write in it.
+
 **The same-path rule (`COMPOSE_ROOT`).** The API runs in a container with the *host's*
 Docker socket, so the daemon executing everything is the host's. Compose resolves a
 stack's relative binds into absolute paths and sends them to that daemon. The stack
@@ -302,7 +306,7 @@ sites in `infrastructure/catalogues/`. Paths below are inside `infrastructure/`.
 A **game server** (`game_servers`) is a third kind of service: one container built
 from a game definition, `games/<id>/game.json` in the same template registry
 (`catalogues/game-catalog.ts`, sharing the stale-while-error cache in
-`services/registry-cache.ts`). The contract is `gameSpecSchema` in
+`shared/infrastructure/registry/registry-cache.ts`). The contract is `gameSpecSchema` in
 `packages/shared/src/games`; re-emit its JSON Schema with
 `schema:emit -- --schema game --out ../../../deploykit-templates/schema/game.schema.json`.
 Unlike a blueprint, its `variables` are form fields the user fills in;
@@ -439,6 +443,10 @@ run --rm --env-file` over SSH); stack services go through `docker compose run
 with `DK_DB_*` exported and the tool's own password variable (`PGPASSWORD`,
 `MYSQL_PWD`, `REDISCLI_AUTH`) set, and the data volume is deliberately not
 mounted.
+
+**Killing the client does not stop the command.** `docker compose run`, here or
+over SSH, leaves its container working, so a stack's one-off has a name
+(`oneOffName`) and is removed by it when its time is up.
 
 **Three invariants to check on any change here.** A one-off container (a)
 never carries the `deploykit.service` label — that label is how

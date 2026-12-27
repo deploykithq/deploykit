@@ -1,11 +1,7 @@
 import { docker } from "../../../../lib/docker";
-import {
-  sshDockerHealthCheck,
-  sshGetServerInfo,
-  sshInstallDocker,
-  sshTestConnection,
-} from "../../../../services/ssh";
-import { resolveSshOpts } from "../../../../services/ssh-key-resolver";
+import { resolveSshOpts } from "../../../../shared/infrastructure/ssh/server-connection";
+import { sshTestConnection } from "../../../../shared/infrastructure/ssh/ssh-client";
+import { sshDockerHealthCheck, sshGetServerInfo, sshInstallDocker } from "./remote-machine";
 
 import type { Server, ServerHealth } from "../../domain/server.entity";
 import type { ServerHost } from "../../domain/server-host";

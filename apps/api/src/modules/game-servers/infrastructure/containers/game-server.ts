@@ -21,7 +21,7 @@ import { getDockerForServer } from "../../../../services/docker-factory";
 import { forgetConsole, isRunning, sendConsoleCommand } from "./game-console";
 import { loadModEnv } from "../catalogues/game-mods";
 import { modEnvForProvision, snapshotModEnv } from "../catalogues/game-mods-env";
-import { substitute } from "../../../../services/template-variables";
+import { substitute } from "../../../../shared/infrastructure/registry/template-variables";
 
 import type { GameServerT, GameServerPortT } from "../../../../db/schema/index";
 

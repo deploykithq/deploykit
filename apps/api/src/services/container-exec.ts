@@ -6,7 +6,7 @@ import { Client as SSHClient } from "ssh2";
 import { shellEscape } from "../lib/shell";
 
 import type { Readable, Writable } from "stream";
-import type { SSHConnectionOpts } from "./ssh";
+import type { SSHConnectionOpts } from "../shared/infrastructure/ssh/ssh-client";
 
 export interface ContainerExecOptsI {
   /** Sent to the command's stdin. */

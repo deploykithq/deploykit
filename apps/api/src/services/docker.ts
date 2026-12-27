@@ -5,7 +5,8 @@ import { buildTraefikLabels } from "../lib/traefik";
 
 import { execInLocalContainer } from "./container-exec";
 
-import type { ContainerExecOptsI } from "./container-exec";
+import type { ContainerExecOptsI } from "./container-exec";
+import type { OneOffResultI } from "../shared/infrastructure/one-off-result";
 
 interface CreateContainerOptsI {
   name: string;
@@ -51,12 +52,6 @@ export interface OneOffSpecI {
   cpuMillicores?: number;
   memoryMb?: number;
   timeoutMs: number;
-}
-
-export interface OneOffResultI {
-  exitCode: number;
-  containerId: string | null;
-  timedOut: boolean;
 }
 
 /**

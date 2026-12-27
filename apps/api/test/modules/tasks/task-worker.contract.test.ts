@@ -73,6 +73,8 @@ vi.mock("../../../src/services/docker-factory", () => ({
       },
     },
   }),
+}));
+vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
   getComposeRunnerForServer: async (id: string | null) => ({
     runner: {
       runOneOff: ({ onLog, ...spec }: any) => {

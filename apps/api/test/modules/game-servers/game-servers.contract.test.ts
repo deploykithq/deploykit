@@ -118,7 +118,6 @@ vi.mock("../../../src/services/docker-factory", () => ({
       },
     },
   }),
-  getComposeRunnerForServer: async () => ({}),
 }));
 vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-console", async (orig) => ({
   ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-console")>()),

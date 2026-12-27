@@ -57,7 +57,6 @@ vi.mock("../../../src/lib/redis", () => ({
   isRateLimited: vi.fn(async () => false),
 }));
 vi.mock("../../../src/services/docker-factory", () => ({
-  getComposeRunnerForServer: vi.fn(),
   getDockerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     docker: new Proxy(

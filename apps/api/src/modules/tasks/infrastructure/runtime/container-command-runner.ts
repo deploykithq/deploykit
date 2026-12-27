@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { applications, composeServices, databases } from "../../../../db/schema/index";
 import { decrypt, decryptEnvVars } from "../../../../lib/encryption";
 import { listComposeServices } from "../../../compose/compose.api";
-import { getComposeRunnerForServer, getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../services/docker-factory";
+import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
 import { targetOf } from "../../domain/task-target";
 import { buildOneOffSpec, oneOffName } from "./one-off-spec";
 

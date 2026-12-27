@@ -13,7 +13,7 @@ import { RELATIVE_PATH_REGEX } from "../types";
  *
  * `template.json` never contains a secret. It declares *how* to derive one —
  * `"secret_key_base": "${base64:64}"` — and the API generates a fresh value per
- * deployment (see services/template-variables.ts). That is what keeps the
+ * deployment (see template-variables.ts in the API). That is what keeps the
  * catalogue publishable while every install ends up with distinct credentials.
  *
  * The resolved values are substituted into `domains`, `env` and `mounts`, then

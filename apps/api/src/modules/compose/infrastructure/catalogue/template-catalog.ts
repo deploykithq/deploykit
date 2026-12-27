@@ -13,7 +13,7 @@ import {
   fetchText,
   registryUrl,
   type CatalogSourceT,
-} from "../../../../services/registry-cache";
+} from "../../../../shared/infrastructure/registry/registry-cache";
 
 /**
  * The template catalogue.
