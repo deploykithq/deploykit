@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRuntime } from "../../domain/database-runtime";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { StopDatabaseCommand } from "./stop-database.command";
 
 export class StopDatabaseHandler {

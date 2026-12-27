@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
 
-import { applications, composeServices, databases } from "../../../../db/schema/index";
-import { decrypt, decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
-import { listComposeServices } from "../../../compose/compose.api";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
-import { targetOf } from "../../domain/task-target";
+import { applications, composeServices, databases } from "@/db/schema/index";
+import { decrypt, decryptEnvVars } from "@/shared/infrastructure/security/encryption";
+import { listComposeServices } from "@/modules/compose/compose.api";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import { getComposeRunnerForServer } from "@/shared/infrastructure/compose/compose-for-server";
+import { targetOf } from "@/modules/tasks/domain/task-target";
 import { buildOneOffSpec, oneOffName } from "./one-off-spec";
 
-import type { DB } from "../../../../db/index";
-import type { CommandRunner } from "../../domain/command-runner";
-import type { CommandResult, TaskRun } from "../../domain/task-run.entity";
+import type { DB } from "@/db/index";
+import type { CommandRunner } from "@/modules/tasks/domain/command-runner";
+import type { CommandResult, TaskRun } from "@/modules/tasks/domain/task-run.entity";
 
 type Print = (text: string) => void;
 

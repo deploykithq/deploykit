@@ -9,21 +9,21 @@ import {
   type GameSpecT,
 } from "@deploykit/shared";
 
-import { db } from "../../../../db/index";
-import { gameServers, gameServerPorts } from "../../../../db/schema/index";
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { db } from "@/db/index";
+import { gameServers, gameServerPorts } from "@/db/schema/index";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 import { GAME_HARDENING, GAME_NETWORK } from "./game-isolation";
-import { emitServiceStatus } from "../../../../shared/infrastructure/realtime/socket";
-import { DomainError } from "../../../../shared/domain/errors";
-import { decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
+import { emitServiceStatus } from "@/shared/infrastructure/realtime/socket";
+import { DomainError } from "@/shared/domain/errors";
+import { decryptEnvVars } from "@/shared/infrastructure/security/encryption";
 
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 import { forgetConsole, isRunning, sendConsoleCommand } from "./game-console";
-import { loadModEnv } from "../catalogues/game-mods";
-import { modEnvForProvision, snapshotModEnv } from "../catalogues/game-mods-env";
-import { substitute } from "../../../../shared/infrastructure/registry/template-variables";
+import { loadModEnv } from "@/modules/game-servers/infrastructure/catalogues/game-mods";
+import { modEnvForProvision, snapshotModEnv } from "@/modules/game-servers/infrastructure/catalogues/game-mods-env";
+import { substitute } from "@/shared/infrastructure/registry/template-variables";
 
-import type { GameServerT, GameServerPortT } from "../../../../db/schema/index";
+import type { GameServerT, GameServerPortT } from "@/db/schema/index";
 
 /**
  * Game servers: one container per server, built from a game definition.

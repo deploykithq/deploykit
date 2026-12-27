@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { gameServers } from "../../../../db/schema/index";
-import { CronSchedules } from "../../../../shared/infrastructure/queue/cron-schedules";
-import { createQueue } from "../../../../shared/infrastructure/queue/job-queue";
+import { db } from "@/db/index";
+import { gameServers } from "@/db/schema/index";
+import { CronSchedules } from "@/shared/infrastructure/queue/cron-schedules";
+import { createQueue } from "@/shared/infrastructure/queue/job-queue";
 
-import type { GameServerT } from "../../../../db/schema/index";
+import type { GameServerT } from "@/db/schema/index";
 
 /**
  * World backups and restores of game servers. One queue for both, with

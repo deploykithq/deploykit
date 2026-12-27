@@ -1,7 +1,7 @@
 import type { Redis } from "ioredis";
-import type { LiveMetrics } from "../../domain/live-metrics";
-import type { LiveSample } from "../../domain/metrics";
-import type { SampleStore } from "../../domain/sample-store";
+import type { LiveMetrics } from "@/modules/monitoring/domain/live-metrics";
+import type { LiveSample } from "@/modules/monitoring/domain/metrics";
+import type { SampleStore } from "@/modules/monitoring/domain/sample-store";
 
 const liveKey = (id: string) => `metrics:ring:${id}`;
 const pendingKey = (id: string) => `metrics:pending:${id}`;

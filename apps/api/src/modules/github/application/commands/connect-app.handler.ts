@@ -1,11 +1,11 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { GITHUB_API } from "../../domain/github-app";
+import { DomainError } from "@/shared/domain/errors";
+import { GITHUB_API } from "@/modules/github/domain/github-app";
 
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { GithubApi } from "../../domain/github-api";
-import type { GithubAppRepository } from "../../domain/github-app.repository";
-import type { PrivateKeys } from "../../domain/private-keys";
-import type { AppRegistrar, ConnectedApp } from "../app-registrar";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { GithubApi } from "@/modules/github/domain/github-api";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
+import type { PrivateKeys } from "@/modules/github/domain/private-keys";
+import type { AppRegistrar, ConnectedApp } from "@/modules/github/application/app-registrar";
 import type { ConnectAppCommand } from "./connect-app.command";
 
 /**

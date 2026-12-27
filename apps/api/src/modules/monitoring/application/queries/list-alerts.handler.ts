@@ -1,11 +1,11 @@
-import { canOperate, isGlobalAdmin } from "../../../../shared/domain/project-role";
+import { canOperate, isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { ProjectRole } from "../../../../shared/domain/project-role";
-import type { AlertRule } from "../../domain/alert-rule";
-import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
-import type { ServiceAccess } from "../../domain/service-access";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { AlertRule } from "@/modules/monitoring/domain/alert-rule";
+import type { AlertRuleRepository } from "@/modules/monitoring/domain/alert-rule.repository";
+import type { ServiceAccess } from "@/modules/monitoring/domain/service-access";
 import type { AlertReadModel, AlertTotals } from "./alert.read-model";
 
 /** Everyone is shown the alerts of their own projects, and admins all of them. */

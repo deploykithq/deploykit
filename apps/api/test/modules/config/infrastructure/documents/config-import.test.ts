@@ -7,10 +7,10 @@ import {
   secretsManifestSchema,
 } from "@deploykit/shared";
 
-import { ManifestParseError, parseManifest, planImport } from "../../../../../src/modules/config/infrastructure/documents/config-import";
+import { ManifestParseError, parseManifest, planImport } from "@/modules/config/infrastructure/documents/config-import";
 
 import type { ConfigManifestI, SecretsManifestI } from "@deploykit/shared";
-import type { InstanceIndexI } from "../../../../../src/modules/config/infrastructure/documents/config-import";
+import type { InstanceIndexI } from "@/modules/config/infrastructure/documents/config-import";
 
 /**
  * The planner, exercised without a database: every fact about the instance

@@ -1,4 +1,4 @@
-import type { ProjectRole } from "../../../shared/domain/project-role";
+import type { ProjectRole } from "@/shared/domain/project-role";
 import type { TaskTarget } from "./task-target";
 
 /** Port: what a user may do with a service, by its project. */

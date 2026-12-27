@@ -1,17 +1,17 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { splitSecrets } from "../../domain/game";
-import { GameServer } from "../../domain/game-server.entity";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { splitSecrets } from "@/modules/game-servers/domain/game";
+import { GameServer } from "@/modules/game-servers/domain/game-server.entity";
 
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { GameCatalog } from "../../domain/game-catalog";
-import type { GameServerAccess } from "../../domain/game-server-access";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameSettings } from "../../domain/game-settings";
-import type { HostPorts } from "../../domain/host-ports";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { GameServerAudit } from "../game-server-audit";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { GameCatalog } from "@/modules/game-servers/domain/game-catalog";
+import type { GameServerAccess } from "@/modules/game-servers/domain/game-server-access";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameSettings } from "@/modules/game-servers/domain/game-settings";
+import type { HostPorts } from "@/modules/game-servers/domain/host-ports";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
 import type { CreateGameServerCommand } from "./create-game-server.command";
 
 export interface CreatedGameServer {

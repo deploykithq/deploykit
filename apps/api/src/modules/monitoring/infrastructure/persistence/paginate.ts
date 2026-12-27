@@ -1,4 +1,4 @@
-import type { Page } from "../../application/page";
+import type { Page } from "@/modules/monitoring/application/page";
 
 /** `list` takes a limit and an offset. */
 export const paginate = async <TEntry>(

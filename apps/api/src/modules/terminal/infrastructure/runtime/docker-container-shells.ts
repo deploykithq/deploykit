@@ -1,6 +1,10 @@
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 
-import type { ContainerShell, ContainerShells, Size } from "../../domain/container-shell";
+import type {
+  ContainerShell,
+  ContainerShells,
+  Size,
+} from "@/modules/terminal/domain/container-shell";
 
 const SHELLS = ["/bin/sh", "/bin/bash", "/bin/ash"];
 const LOOK_FOR_MS = 2000;

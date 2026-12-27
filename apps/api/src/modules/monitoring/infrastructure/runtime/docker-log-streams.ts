@@ -1,13 +1,13 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { emitContainerLog } from "../../../../shared/infrastructure/realtime/socket";
-import { db } from "../../../../db/index";
-import { containerLogs, type NewContainerLogRowT } from "../../../../db/schema/index";
-import { redactSecrets } from "../../../../shared/infrastructure/security/redact";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { emitContainerLog } from "@/shared/infrastructure/realtime/socket";
+import { db } from "@/db/index";
+import { containerLogs, type NewContainerLogRowT } from "@/db/schema/index";
+import { redactSecrets } from "@/shared/infrastructure/security/redact";
 
-import type { LogStreams } from "../../domain/log-streams";
-import type { ServiceType } from "../../domain/running-service";
+import type { LogStreams } from "@/modules/monitoring/domain/log-streams";
+import type { ServiceType } from "@/modules/monitoring/domain/running-service";
 
 // Single-owner container log stream manager.
 //

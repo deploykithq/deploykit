@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { deployments } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Deployment } from "../../domain/deployment.entity";
+import { deployments } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
 
-import type { DB } from "../../../../db/index";
-import type { DeploymentT } from "../../../../db/schema/index";
-import type { DeploymentRepository } from "../../domain/deployment.repository";
+import type { DB } from "@/db/index";
+import type { DeploymentT } from "@/db/schema/index";
+import type { DeploymentRepository } from "@/modules/applications/domain/deployment.repository";
 
 export class DrizzleDeploymentRepository implements DeploymentRepository {
   /** The worker writes logs to the same row, so `save` must not touch them. */

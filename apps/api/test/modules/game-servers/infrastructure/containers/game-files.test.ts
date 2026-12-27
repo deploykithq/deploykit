@@ -7,16 +7,16 @@ import { gameSpecSchema } from "@deploykit/shared";
  * helper container, but a path still must never leave the volume it names.
  */
 
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
-vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
 }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
 
 const { resolveSafePath, parseStatLines, assertFileName, GameFilesError } = await import(
-  "../../../../../src/modules/game-servers/infrastructure/containers/game-files"
+  "@/modules/game-servers/infrastructure/containers/game-files"
 );
 
 const row = {

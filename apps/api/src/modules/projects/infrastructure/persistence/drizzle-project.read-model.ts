@@ -1,11 +1,11 @@
 import { eq, inArray } from "drizzle-orm";
 
-import { projects } from "../../../../db/schema/index";
-import { toPublicProject } from "../../../../shared/infrastructure/security/public-rows";
+import { projects } from "@/db/schema/index";
+import { toPublicProject } from "@/shared/infrastructure/security/public-rows";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { ProjectReadModel } from "../../application/queries/project.read-model";
+import type { DB } from "@/db/index";
+import type { ProjectReadModel } from "@/modules/projects/application/queries/project.read-model";
 
 const listProjects = async (db: DB, where?: SQL) => {
   const rows = await db.query.projects.findMany({

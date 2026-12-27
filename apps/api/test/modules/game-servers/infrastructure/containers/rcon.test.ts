@@ -1,7 +1,7 @@
 import net from "net";
 import { describe, it, expect, afterEach } from "vitest";
 
-import { rconExec, encodePacket, decodePackets, RconError } from "../../../../../src/modules/game-servers/infrastructure/containers/rcon";
+import { rconExec, encodePacket, decodePackets, RconError } from "@/modules/game-servers/infrastructure/containers/rcon";
 
 /**
  * The RCON client against a fake server speaking the Source protocol, with

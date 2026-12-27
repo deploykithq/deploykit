@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasUrl, isDeployedFrom } from "../../../../src/modules/webhooks/domain/deployable";
+import { hasUrl, isDeployedFrom } from "@/modules/webhooks/domain/deployable";
 
 const URL = "https://github.com/acme/api.git";
 const byUrl = {

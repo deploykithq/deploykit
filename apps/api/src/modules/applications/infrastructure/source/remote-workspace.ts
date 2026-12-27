@@ -1,9 +1,9 @@
 import { RemoteBuilder } from "./remote-builder";
 
-import type { RemoteShell } from "../../../../shared/infrastructure/ssh/remote-shell";
-import type { ApplicationState } from "../../domain/application.entity";
-import type { Commit } from "../../domain/deployment.entity";
-import type { Print } from "../../domain/print";
+import type { RemoteShell } from "@/shared/infrastructure/ssh/remote-shell";
+import type { ApplicationState } from "@/modules/applications/domain/application.entity";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
+import type { Print } from "@/modules/applications/domain/print";
 import type { CloneOptions, Workspace } from "./workspace";
 
 export class RemoteWorkspace implements Workspace {

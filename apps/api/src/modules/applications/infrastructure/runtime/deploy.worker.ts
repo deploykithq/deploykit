@@ -1,11 +1,11 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
 import type {
   DeploymentJob,
   RunDeploymentHandler,
-} from "../../application/jobs/run-deployment.handler";
+} from "@/modules/applications/application/jobs/run-deployment.handler";
 
 export const startWorker = (deployment: RunDeploymentHandler): void => {
   const worker = new Worker<DeploymentJob>("deploy", ({ data }) => deployment.execute(data), {

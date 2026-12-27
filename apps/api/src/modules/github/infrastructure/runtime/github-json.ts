@@ -1,4 +1,4 @@
-import type { InstallationFacts } from "../../domain/installation";
+import type { InstallationFacts } from "@/modules/github/domain/installation";
 
 /** An installation as GitHub's API and webhooks describe it. */
 export interface InstallationJsonI {

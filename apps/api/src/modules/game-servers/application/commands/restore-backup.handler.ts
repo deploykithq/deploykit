@@ -1,11 +1,11 @@
-import { assertRestorable } from "../../domain/game-backup";
+import { assertRestorable } from "@/modules/game-servers/domain/game-backup";
 
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerJobs } from "../../domain/game-server-jobs";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { BackupLauncher } from "../backup-launcher";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { RestoreBackupCommand } from "./restore-backup.command";
 
 export class RestoreBackupHandler {

@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { networkHealthProbe as probe } from "../../../../../src/modules/applications/infrastructure/runtime/network-health-probe";
+import { networkHealthProbe as probe } from "@/modules/applications/infrastructure/runtime/network-health-probe";
 
 import type { AddressInfo } from "node:net";
 
@@ -16,12 +16,12 @@ vi.mock("fs", async (orig) => ({
   ...(await orig<typeof import("fs")>()),
   existsSync: (path: string) => path === "/.dockerenv" && h.isContainer,
 }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({ inspect: async () => ({ NetworkSettings: { Networks: h.networks } }) }),
   },
 }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({ docker: h.remote, isRemote: Boolean(h.remote) }),
 }));
 

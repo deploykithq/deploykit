@@ -1,9 +1,9 @@
 import jwt from "jsonwebtoken";
 
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 import { refreshTokenStore } from "./refresh-token-store";
 
-import type { Sessions } from "../../domain/sessions";
+import type { Sessions } from "@/modules/accounts/domain/sessions";
 
 const refused = (message: string) => new DomainError("UNAUTHORIZED", message);
 

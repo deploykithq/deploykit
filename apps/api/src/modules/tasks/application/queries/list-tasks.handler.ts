@@ -1,9 +1,9 @@
-import { viewOf } from "../task-view";
+import { viewOf } from "@/modules/tasks/application/task-view";
 
-import type { CronCalendar } from "../../domain/cron-calendar";
-import type { TaskRepository } from "../../domain/task.repository";
-import type { TaskGuard } from "../task-guard";
-import type { TaskView } from "../task-view";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
+import type { TaskView } from "@/modules/tasks/application/task-view";
 import type { ListTasksQuery } from "./list-tasks.query";
 
 export class ListTasksHandler {

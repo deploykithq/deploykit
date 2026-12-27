@@ -1,25 +1,25 @@
-import { protectedProcedure, publicProcedure, router, sessionProcedure } from "../../../../trpc";
-import { ChangePasswordCommand } from "../../application/commands/change-password.command";
-import { LoginCommand } from "../../application/commands/login.command";
-import { LogoutCommand } from "../../application/commands/logout.command";
-import { RegisterCommand } from "../../application/commands/register.command";
-import { UpdateProfileCommand } from "../../application/commands/update-profile.command";
-import { User } from "../../domain/user.entity";
+import { protectedProcedure, publicProcedure, router, sessionProcedure } from "@/trpc";
+import { ChangePasswordCommand } from "@/modules/accounts/application/commands/change-password.command";
+import { LoginCommand } from "@/modules/accounts/application/commands/login.command";
+import { LogoutCommand } from "@/modules/accounts/application/commands/logout.command";
+import { RegisterCommand } from "@/modules/accounts/application/commands/register.command";
+import { UpdateProfileCommand } from "@/modules/accounts/application/commands/update-profile.command";
+import { User } from "@/modules/accounts/domain/user.entity";
 import {
   changePasswordDto,
   loginDto,
   refreshTokenDto,
   registerDto,
   updateProfileDto,
-} from "./dto/auth.dto";
+} from "@/modules/accounts/infrastructure/trpc/dto/auth.dto";
 
-import type { ChangePasswordHandler } from "../../application/commands/change-password.handler";
-import type { LoginHandler } from "../../application/commands/login.handler";
-import type { LogoutHandler } from "../../application/commands/logout.handler";
-import type { RefreshSessionHandler } from "../../application/commands/refresh-session.handler";
-import type { RegisterHandler } from "../../application/commands/register.handler";
-import type { UpdateProfileHandler } from "../../application/commands/update-profile.handler";
-import type { UserRepository } from "../../domain/user.repository";
+import type { ChangePasswordHandler } from "@/modules/accounts/application/commands/change-password.handler";
+import type { LoginHandler } from "@/modules/accounts/application/commands/login.handler";
+import type { LogoutHandler } from "@/modules/accounts/application/commands/logout.handler";
+import type { RefreshSessionHandler } from "@/modules/accounts/application/commands/refresh-session.handler";
+import type { RegisterHandler } from "@/modules/accounts/application/commands/register.handler";
+import type { UpdateProfileHandler } from "@/modules/accounts/application/commands/update-profile.handler";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
 
 interface AuthHandlersI {
   users: UserRepository;

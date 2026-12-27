@@ -1,6 +1,6 @@
-import type { BackupNews } from "../../domain/backup-news";
-import type { BackupFiles } from "../../domain/backups";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { BackupNews } from "@/modules/databases/domain/backup-news";
+import type { BackupFiles } from "@/modules/databases/domain/backups";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 
 /** For the worker: a backup that was asked for, or whose time has come. */
 export class RunBackupHandler {

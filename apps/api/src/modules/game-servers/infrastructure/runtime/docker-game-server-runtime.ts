@@ -1,4 +1,4 @@
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 import {
   assertLocal,
   assertNameIsOurs,
@@ -12,13 +12,13 @@ import {
   startGameServer,
   stopContainerGracefully,
   stopGameServer,
-} from "../containers/game-server";
-import { isRunning } from "../containers/game-console";
-import { toRow } from "../persistence/game-server.mapper";
+} from "@/modules/game-servers/infrastructure/containers/game-server";
+import { isRunning } from "@/modules/game-servers/infrastructure/containers/game-console";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
-import type { GameServer } from "../../domain/game-server.entity";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
+import type { ContainerStats } from "@/shared/domain/container-stats";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
 
 export class DockerGameServerRuntime implements GameServerRuntime {
   assertSupported(serverId: string | null): Promise<void> {

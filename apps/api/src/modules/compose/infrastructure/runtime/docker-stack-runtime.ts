@@ -1,9 +1,13 @@
 import { transformCompose } from "./compose-file";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import { getComposeRunnerForServer } from "@/shared/infrastructure/compose/compose-for-server";
 
-import type { StackContainer, StackLaunch, StackRuntime } from "../../domain/stack-runtime";
-import type { Stack } from "../../domain/stack.entity";
+import type {
+  StackContainer,
+  StackLaunch,
+  StackRuntime,
+} from "@/modules/compose/domain/stack-runtime";
+import type { Stack } from "@/modules/compose/domain/stack.entity";
 
 const refOf = (stack: Stack) => ({ stackId: stack.id, stackName: stack.name });
 

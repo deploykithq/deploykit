@@ -7,8 +7,8 @@ import { describe, it, expect, vi } from "vitest";
  */
 
 const createContainer = vi.fn(async () => ({ start: vi.fn(async () => {}) }));
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({
       inspect: async () => {
@@ -19,13 +19,13 @@ vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => (
     createContainer,
   },
 }));
-vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
 }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
 
-const { ensureHelper } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-files");
+const { ensureHelper } = await import("@/modules/game-servers/infrastructure/containers/game-files");
 
 describe("ensureHelper", () => {
   it("creates an isolated, hardened one-off container", async () => {

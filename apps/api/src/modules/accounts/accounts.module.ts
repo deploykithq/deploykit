@@ -2,30 +2,30 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
-import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
-import { ChangePasswordHandler } from "./application/commands/change-password.handler";
-import { ChangeRoleHandler } from "./application/commands/change-role.handler";
-import { CreateApiTokenHandler } from "./application/commands/create-api-token.handler";
-import { CreateUserHandler } from "./application/commands/create-user.handler";
-import { DeleteUserHandler } from "./application/commands/delete-user.handler";
-import { LoginHandler } from "./application/commands/login.handler";
-import { LogoutHandler } from "./application/commands/logout.handler";
-import { RefreshSessionHandler } from "./application/commands/refresh-session.handler";
-import { RegisterHandler } from "./application/commands/register.handler";
-import { ResetPasswordHandler } from "./application/commands/reset-password.handler";
-import { RevokeApiTokenHandler } from "./application/commands/revoke-api-token.handler";
-import { UpdateProfileHandler } from "./application/commands/update-profile.handler";
-import { SessionStarter } from "./application/session-starter";
-import { DrizzleApiTokenRepository } from "./infrastructure/persistence/drizzle-api-token.repository";
-import { DrizzleUserRepository } from "./infrastructure/persistence/drizzle-user.repository";
-import { bcryptPasswordHasher as passwords } from "./infrastructure/runtime/bcrypt-password-hasher";
-import { jwtSessions as sessions } from "./infrastructure/runtime/jwt-sessions";
-import { redisLoginAttempts as attempts } from "./infrastructure/runtime/redis-login-attempts";
-import { randomTokenMaker as maker } from "./infrastructure/runtime/random-token-maker";
-import { createApiTokensRouter } from "./infrastructure/trpc/api-tokens.router";
-import { createAuthRouter } from "./infrastructure/trpc/auth.router";
-import { createUsersRouter } from "./infrastructure/trpc/users.router";
+import { db } from "@/db/index";
+import { createAuditLog } from "@/shared/infrastructure/audit/audit.adapter";
+import { ChangePasswordHandler } from "@/modules/accounts/application/commands/change-password.handler";
+import { ChangeRoleHandler } from "@/modules/accounts/application/commands/change-role.handler";
+import { CreateApiTokenHandler } from "@/modules/accounts/application/commands/create-api-token.handler";
+import { CreateUserHandler } from "@/modules/accounts/application/commands/create-user.handler";
+import { DeleteUserHandler } from "@/modules/accounts/application/commands/delete-user.handler";
+import { LoginHandler } from "@/modules/accounts/application/commands/login.handler";
+import { LogoutHandler } from "@/modules/accounts/application/commands/logout.handler";
+import { RefreshSessionHandler } from "@/modules/accounts/application/commands/refresh-session.handler";
+import { RegisterHandler } from "@/modules/accounts/application/commands/register.handler";
+import { ResetPasswordHandler } from "@/modules/accounts/application/commands/reset-password.handler";
+import { RevokeApiTokenHandler } from "@/modules/accounts/application/commands/revoke-api-token.handler";
+import { UpdateProfileHandler } from "@/modules/accounts/application/commands/update-profile.handler";
+import { SessionStarter } from "@/modules/accounts/application/session-starter";
+import { DrizzleApiTokenRepository } from "@/modules/accounts/infrastructure/persistence/drizzle-api-token.repository";
+import { DrizzleUserRepository } from "@/modules/accounts/infrastructure/persistence/drizzle-user.repository";
+import { bcryptPasswordHasher as passwords } from "@/modules/accounts/infrastructure/runtime/bcrypt-password-hasher";
+import { jwtSessions as sessions } from "@/modules/accounts/infrastructure/runtime/jwt-sessions";
+import { redisLoginAttempts as attempts } from "@/modules/accounts/infrastructure/runtime/redis-login-attempts";
+import { randomTokenMaker as maker } from "@/modules/accounts/infrastructure/runtime/random-token-maker";
+import { createApiTokensRouter } from "@/modules/accounts/infrastructure/trpc/api-tokens.router";
+import { createAuthRouter } from "@/modules/accounts/infrastructure/trpc/auth.router";
+import { createUsersRouter } from "@/modules/accounts/infrastructure/trpc/users.router";
 
 const audit = createAuditLog(db);
 const users = new DrizzleUserRepository(db);

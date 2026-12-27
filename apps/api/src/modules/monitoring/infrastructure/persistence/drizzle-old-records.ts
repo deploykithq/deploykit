@@ -1,8 +1,8 @@
 import { lt } from "drizzle-orm";
 
-import type { DB } from "../../../../db/index";
-import type { auditLogs, containerLogs } from "../../../../db/schema/index";
-import type { OldRecords } from "../../domain/old-records";
+import type { DB } from "@/db/index";
+import type { auditLogs, containerLogs } from "@/db/schema/index";
+import type { OldRecords } from "@/modules/monitoring/domain/old-records";
 
 /** Of any table that says when each row was written. */
 export class DrizzleOldRecords implements OldRecords {

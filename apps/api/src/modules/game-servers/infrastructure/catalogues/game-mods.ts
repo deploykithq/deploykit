@@ -1,12 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { gameServerMods } from "../../../../db/schema/index";
-import { newestVersion, pickVersion } from "../../domain/mod";
-import { DomainError } from "../../../../shared/domain/errors";
+import { db } from "@/db/index";
+import { gameServerMods } from "@/db/schema/index";
+import { newestVersion, pickVersion } from "@/modules/game-servers/domain/mod";
+import { DomainError } from "@/shared/domain/errors";
 
-import { getSetting } from "../runtime/instance-settings";
-import { adapterFor, contextFor, resolveVersionAlias, ModSourceError } from "./mod-sources/index";
+import { getSetting } from "@/modules/game-servers/infrastructure/runtime/instance-settings";
+import { adapterFor, contextFor, resolveVersionAlias, ModSourceError } from "@/modules/game-servers/infrastructure/catalogues/mod-sources/index";
 import {
   compatFilter,
   isDestructiveChange,
@@ -17,13 +17,13 @@ import {
 } from "./game-mods-env";
 
 import type { GameModpackRefT, GameSpecT, ModKindT, ModSourceIdT } from "@deploykit/shared";
-import type { GameModpackI, GameServerT } from "../../../../db/schema/index";
+import type { GameModpackI, GameServerT } from "@/db/schema/index";
 import type {
   ModFilterI,
   ModSearchResultI,
   ModSummaryI,
   ModVersionI,
-} from "./mod-sources/index";
+} from "@/modules/game-servers/infrastructure/catalogues/mod-sources/index";
 
 /**
  * Looking mods up in their catalogues, and what a server's list of them means

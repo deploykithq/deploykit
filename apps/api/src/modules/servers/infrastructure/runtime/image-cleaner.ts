@@ -1,10 +1,10 @@
 import { and, desc, eq, inArray, max } from "drizzle-orm";
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { db } from "../../../../db/index";
-import { applications, deployments, servers } from "../../../../db/schema/index";
-import { builtImage } from "../../../../shared/domain/built-image";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import type { RemoteShell } from "../../../../shared/infrastructure/ssh/remote-shell";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { db } from "@/db/index";
+import { applications, deployments, servers } from "@/db/schema/index";
+import { builtImage } from "@/shared/domain/built-image";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import type { RemoteShell } from "@/shared/infrastructure/ssh/remote-shell";
 
 // How many successful deployment images to keep per application (plus the live one)
 const DEFAULT_KEEP = 3;

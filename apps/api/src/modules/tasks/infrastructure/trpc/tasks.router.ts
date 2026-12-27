@@ -1,28 +1,28 @@
 import { createTaskSchema, runAdHocSchema, updateTaskSchema } from "@deploykit/shared";
 
-import { operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { CreateTaskCommand } from "../../application/commands/create-task.command";
-import { DeleteTaskCommand } from "../../application/commands/delete-task.command";
-import { RunAdHocCommand } from "../../application/commands/run-ad-hoc.command";
-import { RunTaskCommand } from "../../application/commands/run-task.command";
-import { UpdateTaskCommand } from "../../application/commands/update-task.command";
-import { GetRunOutputQuery } from "../../application/queries/get-run-output.query";
-import { ListRunsQuery } from "../../application/queries/list-runs.query";
-import { ListTasksQuery } from "../../application/queries/list-tasks.query";
-import { listRunsDto } from "./dto/list-runs.dto";
-import { listTasksDto } from "./dto/list-tasks.dto";
-import { previewCronDto } from "./dto/preview-cron.dto";
-import { byIdDto } from "./dto/task-id.dto";
+import { operatorProcedure, protectedProcedure, router } from "@/trpc";
+import { CreateTaskCommand } from "@/modules/tasks/application/commands/create-task.command";
+import { DeleteTaskCommand } from "@/modules/tasks/application/commands/delete-task.command";
+import { RunAdHocCommand } from "@/modules/tasks/application/commands/run-ad-hoc.command";
+import { RunTaskCommand } from "@/modules/tasks/application/commands/run-task.command";
+import { UpdateTaskCommand } from "@/modules/tasks/application/commands/update-task.command";
+import { GetRunOutputQuery } from "@/modules/tasks/application/queries/get-run-output.query";
+import { ListRunsQuery } from "@/modules/tasks/application/queries/list-runs.query";
+import { ListTasksQuery } from "@/modules/tasks/application/queries/list-tasks.query";
+import { listRunsDto } from "@/modules/tasks/infrastructure/trpc/dto/list-runs.dto";
+import { listTasksDto } from "@/modules/tasks/infrastructure/trpc/dto/list-tasks.dto";
+import { previewCronDto } from "@/modules/tasks/infrastructure/trpc/dto/preview-cron.dto";
+import { byIdDto } from "@/modules/tasks/infrastructure/trpc/dto/task-id.dto";
 
-import type { CreateTaskHandler } from "../../application/commands/create-task.handler";
-import type { DeleteTaskHandler } from "../../application/commands/delete-task.handler";
-import type { RunAdHocHandler } from "../../application/commands/run-ad-hoc.handler";
-import type { RunTaskHandler } from "../../application/commands/run-task.handler";
-import type { UpdateTaskHandler } from "../../application/commands/update-task.handler";
-import type { GetRunOutputHandler } from "../../application/queries/get-run-output.handler";
-import type { ListRunsHandler } from "../../application/queries/list-runs.handler";
-import type { ListTasksHandler } from "../../application/queries/list-tasks.handler";
-import type { PreviewCronHandler } from "../../application/queries/preview-cron.handler";
+import type { CreateTaskHandler } from "@/modules/tasks/application/commands/create-task.handler";
+import type { DeleteTaskHandler } from "@/modules/tasks/application/commands/delete-task.handler";
+import type { RunAdHocHandler } from "@/modules/tasks/application/commands/run-ad-hoc.handler";
+import type { RunTaskHandler } from "@/modules/tasks/application/commands/run-task.handler";
+import type { UpdateTaskHandler } from "@/modules/tasks/application/commands/update-task.handler";
+import type { GetRunOutputHandler } from "@/modules/tasks/application/queries/get-run-output.handler";
+import type { ListRunsHandler } from "@/modules/tasks/application/queries/list-runs.handler";
+import type { ListTasksHandler } from "@/modules/tasks/application/queries/list-tasks.handler";
+import type { PreviewCronHandler } from "@/modules/tasks/application/queries/preview-cron.handler";
 
 interface TaskHandlersI<TRun> {
   list: ListTasksHandler;

@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { taskRuns } from "../../../../db/schema/index";
+import { taskRuns } from "@/db/schema/index";
 import { createOutputTail } from "./output-tail";
-import { emitTaskLog } from "../../../../shared/infrastructure/realtime/socket";
+import { emitTaskLog } from "@/shared/infrastructure/realtime/socket";
 
-import type { DB } from "../../../../db/index";
-import type { RunOutput, RunOutputs } from "../../domain/run-output";
-import type { PrintedOutput } from "../../domain/task-run.entity";
+import type { DB } from "@/db/index";
+import type { RunOutput, RunOutputs } from "@/modules/tasks/domain/run-output";
+import type { PrintedOutput } from "@/modules/tasks/domain/task-run.entity";
 
 const STORE_EVERY_MS = 2000;
 

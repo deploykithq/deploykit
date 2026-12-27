@@ -1,7 +1,7 @@
-import type { ProjectAccess } from "../../../src/shared/domain/project-access";
-import type { ProjectRole } from "../../../src/shared/domain/project-role";
-import type { Actor } from "../../../src/shared/application/actor";
-import type { AuditEntry } from "../../../src/shared/application/audit.port";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { Actor } from "@/shared/application/actor";
+import type { AuditEntry } from "@/shared/application/audit.port";
 
 /** Ports every module's unit tests need, without a database. */
 

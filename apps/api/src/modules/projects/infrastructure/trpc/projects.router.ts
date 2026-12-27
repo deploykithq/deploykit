@@ -1,26 +1,26 @@
 import { createProjectSchema } from "@deploykit/shared";
 
-import { adminProcedure, operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { CreateProjectCommand } from "../../application/commands/create-project.command";
-import { DeleteProjectCommand } from "../../application/commands/delete-project.command";
-import { UpdateProjectCommand } from "../../application/commands/update-project.command";
-import { UpdateStatusPageCommand } from "../../application/commands/update-status-page.command";
-import { GetProjectQuery } from "../../application/queries/get-project.query";
-import { ListProjectsQuery } from "../../application/queries/list-projects.query";
-import { byIdDto } from "./dto/project-id.dto";
-import { updateProjectDto } from "./dto/update-project.dto";
-import { updateStatusPageDto } from "./dto/update-status-page.dto";
+import { adminProcedure, operatorProcedure, protectedProcedure, router } from "@/trpc";
+import { CreateProjectCommand } from "@/modules/projects/application/commands/create-project.command";
+import { DeleteProjectCommand } from "@/modules/projects/application/commands/delete-project.command";
+import { UpdateProjectCommand } from "@/modules/projects/application/commands/update-project.command";
+import { UpdateStatusPageCommand } from "@/modules/projects/application/commands/update-status-page.command";
+import { GetProjectQuery } from "@/modules/projects/application/queries/get-project.query";
+import { ListProjectsQuery } from "@/modules/projects/application/queries/list-projects.query";
+import { byIdDto } from "@/modules/projects/infrastructure/trpc/dto/project-id.dto";
+import { updateProjectDto } from "@/modules/projects/infrastructure/trpc/dto/update-project.dto";
+import { updateStatusPageDto } from "@/modules/projects/infrastructure/trpc/dto/update-status-page.dto";
 
-import type { CreateProjectHandler } from "../../application/commands/create-project.handler";
-import type { DeleteProjectHandler } from "../../application/commands/delete-project.handler";
-import type { UpdateProjectHandler } from "../../application/commands/update-project.handler";
-import type { UpdateStatusPageHandler } from "../../application/commands/update-status-page.handler";
-import type { GetProjectHandler } from "../../application/queries/get-project.handler";
-import type { ListProjectsHandler } from "../../application/queries/list-projects.handler";
+import type { CreateProjectHandler } from "@/modules/projects/application/commands/create-project.handler";
+import type { DeleteProjectHandler } from "@/modules/projects/application/commands/delete-project.handler";
+import type { UpdateProjectHandler } from "@/modules/projects/application/commands/update-project.handler";
+import type { UpdateStatusPageHandler } from "@/modules/projects/application/commands/update-status-page.handler";
+import type { GetProjectHandler } from "@/modules/projects/application/queries/get-project.handler";
+import type { ListProjectsHandler } from "@/modules/projects/application/queries/list-projects.handler";
 import type {
   ProjectDetailView,
   ProjectSummaryView,
-} from "../persistence/drizzle-project.read-model";
+} from "@/modules/projects/infrastructure/persistence/drizzle-project.read-model";
 
 interface ProjectHandlersI {
   list: ListProjectsHandler<ProjectSummaryView>;

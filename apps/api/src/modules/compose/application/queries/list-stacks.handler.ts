@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canView, isGlobalAdmin } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { canView, isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { StackAccess } from "../../domain/stack-access";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
 import type { ListStacksQuery } from "./list-stacks.query";
 import type { StackDetail, StackReadModel } from "./stack.read-model";
 

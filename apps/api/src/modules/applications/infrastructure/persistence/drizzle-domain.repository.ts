@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 
-import { domains } from "../../../../db/schema/index";
+import { domains } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { Domain } from "../../domain/domain";
-import type { DomainRepository } from "../../domain/domain.repository";
+import type { DB } from "@/db/index";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
 
 /** A domain has no behaviour, so its row is the domain object. */
 export class DrizzleDomainRepository implements DomainRepository {

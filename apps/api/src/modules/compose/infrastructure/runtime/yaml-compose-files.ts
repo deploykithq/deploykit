@@ -1,7 +1,7 @@
 import { ComposeFileError, listComposeServices } from "./compose-file";
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { ComposeFiles } from "../../domain/compose-files";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
 
 export const yamlComposeFiles: ComposeFiles = {
   servicesOf(composeFile) {

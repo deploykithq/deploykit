@@ -1,13 +1,13 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canViewSecrets } from "../../../../shared/domain/project-role";
-import { mayChangeCode } from "../game-server-finder";
+import { DomainError } from "@/shared/domain/errors";
+import { canViewSecrets } from "@/shared/domain/project-role";
+import { mayChangeCode } from "@/modules/game-servers/application/game-server-finder";
 
-import type { GameFiles } from "../../domain/game-files";
-import type { GameServer } from "../../domain/game-server.entity";
-import type { Mod, ModFilter, Modpack } from "../../domain/mod";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { ModRepository } from "../../domain/mod.repository";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameFiles } from "@/modules/game-servers/domain/game-files";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { Mod, ModFilter, Modpack } from "@/modules/game-servers/domain/mod";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { ModRepository } from "@/modules/game-servers/domain/mod.repository";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ListModsQuery } from "./list-mods.query";
 
 export interface ServerMods {

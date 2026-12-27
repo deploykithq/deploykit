@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { toPublicInstallation } from "../../domain/installation";
+import { DomainError } from "@/shared/domain/errors";
+import { toPublicInstallation } from "@/modules/github/domain/installation";
 
-import type { GithubApi } from "../../domain/github-api";
-import type { GithubAppRepository } from "../../domain/github-app.repository";
-import type { PublicInstallation } from "../../domain/installation";
-import type { InstallationRepository } from "../../domain/installation.repository";
+import type { GithubApi } from "@/modules/github/domain/github-api";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
+import type { PublicInstallation } from "@/modules/github/domain/installation";
+import type { InstallationRepository } from "@/modules/github/domain/installation.repository";
 
 /**
  * Records the installation GitHub just sent the browser back from.

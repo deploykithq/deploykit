@@ -11,13 +11,13 @@ import {
   projectMembers,
   projects,
   scheduledTasks,
-} from "../../../../../src/db/schema/index";
+} from "@/db/schema/index";
 import {
   buildManifest,
   EXCLUDED_COLUMNS,
   MANIFEST_COLUMNS,
   toApplicationValues,
-} from "../../../../../src/modules/config/infrastructure/documents/config-manifest";
+} from "@/modules/config/infrastructure/documents/config-manifest";
 
 import type {
   ApplicationT,
@@ -27,8 +27,8 @@ import type {
   DomainT,
   ProjectT,
   ScheduledTaskT,
-} from "../../../../../src/db/schema/index";
-import type { ProjectExportI } from "../../../../../src/modules/config/infrastructure/documents/config-manifest";
+} from "@/db/schema/index";
+import type { ProjectExportI } from "@/modules/config/infrastructure/documents/config-manifest";
 
 const NOW = new Date("2026-09-23T10:00:00.000Z");
 const PROJECT_ID = "11111111-1111-1111-1111-111111111111";

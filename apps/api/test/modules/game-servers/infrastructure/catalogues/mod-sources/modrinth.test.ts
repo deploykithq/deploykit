@@ -7,12 +7,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  */
 
 const redisMock = { get: vi.fn(async () => null), set: vi.fn(async () => "OK") };
-vi.mock("../../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisMock,
 }));
 
-const { modrinth, resolveVersionAlias } = await import("../../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/modrinth");
-const { ModSourceError } = await import("../../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/http");
+const { modrinth, resolveVersionAlias } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/modrinth");
+const { ModSourceError } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/http");
 
 const ctx = { apiKey: null };
 let calls: string[] = [];

@@ -1,10 +1,10 @@
-import { TaskRun } from "../../domain/task-run.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
 
-import type { RunQueue } from "../../domain/run-queue";
-import type { TaskRunState } from "../../domain/task-run.entity";
-import type { TaskRunRepository } from "../../domain/task-run.repository";
-import type { TaskAudit } from "../task-audit";
-import type { TaskGuard } from "../task-guard";
+import type { RunQueue } from "@/modules/tasks/domain/run-queue";
+import type { TaskRunState } from "@/modules/tasks/domain/task-run.entity";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { TaskAudit } from "@/modules/tasks/application/task-audit";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
 import type { RunTaskCommand } from "./run-task.command";
 
 export class RunTaskHandler {

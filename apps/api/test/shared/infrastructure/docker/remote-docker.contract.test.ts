@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RemoteDocker } from "../../../../src/shared/infrastructure/docker/remote-docker";
-import { shellWords, startSshServer } from "../../../support/ssh-server";
+import { RemoteDocker } from "@/shared/infrastructure/docker/remote-docker";
+import { shellWords, startSshServer } from "@test/support/ssh-server";
 
-import type { FakeSshServer, SshAnswer } from "../../../support/ssh-server";
+import type { FakeSshServer, SshAnswer } from "@test/support/ssh-server";
 
 /**
  * What a remote server is told over SSH, and what is made of its answers.

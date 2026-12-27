@@ -1,7 +1,7 @@
-import type { TaskRepository } from "../../domain/task.repository";
-import type { TaskSchedule } from "../../domain/task-schedule";
-import type { TaskAudit } from "../task-audit";
-import type { TaskGuard } from "../task-guard";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskSchedule } from "@/modules/tasks/domain/task-schedule";
+import type { TaskAudit } from "@/modules/tasks/application/task-audit";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
 import type { DeleteTaskCommand } from "./delete-task.command";
 
 export class DeleteTaskHandler {

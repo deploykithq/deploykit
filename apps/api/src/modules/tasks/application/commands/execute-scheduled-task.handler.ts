@@ -1,8 +1,8 @@
-import { TaskRun } from "../../domain/task-run.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
 
-import type { TaskRunRepository } from "../../domain/task-run.repository";
-import type { TaskRepository } from "../../domain/task.repository";
-import type { RunExecutor } from "../run-executor";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { RunExecutor } from "@/modules/tasks/application/run-executor";
 
 /**
  * For the worker: a task whose time has come. It is skipped while its previous

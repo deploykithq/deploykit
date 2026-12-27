@@ -1,9 +1,9 @@
 import { and, eq, isNull } from "drizzle-orm";
 
-import { alertEvents } from "../../../../db/schema/index";
+import { alertEvents } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { Alert, AlertRepository } from "../../domain/alerts";
+import type { DB } from "@/db/index";
+import type { Alert, AlertRepository } from "@/modules/monitoring/domain/alerts";
 
 export class DrizzleAlertRepository implements AlertRepository {
   constructor(private readonly db: DB) {}

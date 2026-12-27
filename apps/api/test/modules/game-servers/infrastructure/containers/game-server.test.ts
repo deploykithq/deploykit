@@ -9,16 +9,16 @@ import { gameSpecSchema } from "@deploykit/shared";
  * with a database's `dk-<name>`.
  */
 
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
-vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
 }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
 
-const { buildContainerSpec, gameContainerName, gameVolumeName } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-server");
-const { GAME_NETWORK } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-isolation");
+const { buildContainerSpec, gameContainerName, gameVolumeName } = await import("@/modules/game-servers/infrastructure/containers/game-server");
+const { GAME_NETWORK } = await import("@/modules/game-servers/infrastructure/containers/game-isolation");
 
 const spec = gameSpecSchema.parse({
   id: "valheim",

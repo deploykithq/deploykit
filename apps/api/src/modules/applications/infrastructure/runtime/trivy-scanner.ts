@@ -1,6 +1,6 @@
 import { execFile } from "child_process";
 
-import type { ScanSummaryI, ScanVulnerabilityI } from "../../../../db/schema/deployments";
+import type { ScanSummaryI, ScanVulnerabilityI } from "@/db/schema/deployments";
 
 // Trivy image vulnerability scanner.
 //

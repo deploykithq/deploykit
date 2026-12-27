@@ -1,8 +1,8 @@
 import { createPrivateKey } from "crypto";
 
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { PrivateKeys } from "../../domain/private-keys";
+import type { PrivateKeys } from "@/modules/github/domain/private-keys";
 
 export const pemPrivateKeys: PrivateKeys = {
   read(pasted) {

@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { requireOperator } from "../authorization";
+import { DomainError } from "@/shared/domain/errors";
+import { requireOperator } from "@/modules/projects/application/authorization";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { ProjectState } from "../../domain/project.entity";
-import type { ProjectRepository } from "../../domain/project.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectState } from "@/modules/projects/domain/project.entity";
+import type { ProjectRepository } from "@/modules/projects/domain/project.repository";
 import type { UpdateStatusPageCommand } from "./update-status-page.command";
 
 export class UpdateStatusPageHandler {

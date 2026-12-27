@@ -1,11 +1,11 @@
-import { assertIsAdmin } from "../../../../shared/domain/project-role";
-import { databaseNotFound } from "../find-database";
+import { assertIsAdmin } from "@/shared/domain/project-role";
+import { databaseNotFound } from "@/modules/databases/application/find-database";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { BackupScheduler } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRuntime } from "../../domain/database-runtime";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { BackupScheduler } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { DeleteDatabaseCommand } from "./delete-database.command";
 
 export class DeleteDatabaseHandler {

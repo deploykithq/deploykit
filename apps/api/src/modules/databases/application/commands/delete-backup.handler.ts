@@ -1,8 +1,8 @@
-import { findOperable } from "../find-database";
+import { findOperable } from "@/modules/databases/application/find-database";
 
-import type { BackupFiles } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { BackupFiles } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { DeleteBackupCommand } from "./delete-backup.command";
 
 export class DeleteBackupHandler {

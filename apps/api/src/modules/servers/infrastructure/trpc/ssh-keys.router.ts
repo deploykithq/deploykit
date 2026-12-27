@@ -1,18 +1,18 @@
 import { createSshKeySchema, generateSshKeySchema, updateSshKeySchema } from "@deploykit/shared";
 
-import { adminProcedure, router } from "../../../../trpc";
-import { CreateSshKeyCommand } from "../../application/commands/create-ssh-key.command";
-import { DeleteSshKeyCommand } from "../../application/commands/delete-ssh-key.command";
-import { UpdateSshKeyCommand } from "../../application/commands/update-ssh-key.command";
-import { byIdDto } from "./dto/id.dto";
+import { adminProcedure, router } from "@/trpc";
+import { CreateSshKeyCommand } from "@/modules/servers/application/commands/create-ssh-key.command";
+import { DeleteSshKeyCommand } from "@/modules/servers/application/commands/delete-ssh-key.command";
+import { UpdateSshKeyCommand } from "@/modules/servers/application/commands/update-ssh-key.command";
+import { byIdDto } from "@/modules/servers/infrastructure/trpc/dto/id.dto";
 
-import type { CreateSshKeyHandler } from "../../application/commands/create-ssh-key.handler";
-import type { DeleteSshKeyHandler } from "../../application/commands/delete-ssh-key.handler";
-import type { UpdateSshKeyHandler } from "../../application/commands/update-ssh-key.handler";
-import type { GetSshKeyHandler } from "../../application/queries/get-ssh-key.handler";
-import type { ServerReadModel } from "../../application/queries/server.read-model";
-import type { KeyMaker } from "../../domain/key-maker";
-import type { PublicSshKey } from "../../domain/ssh-key.entity";
+import type { CreateSshKeyHandler } from "@/modules/servers/application/commands/create-ssh-key.handler";
+import type { DeleteSshKeyHandler } from "@/modules/servers/application/commands/delete-ssh-key.handler";
+import type { UpdateSshKeyHandler } from "@/modules/servers/application/commands/update-ssh-key.handler";
+import type { GetSshKeyHandler } from "@/modules/servers/application/queries/get-ssh-key.handler";
+import type { ServerReadModel } from "@/modules/servers/application/queries/server.read-model";
+import type { KeyMaker } from "@/modules/servers/domain/key-maker";
+import type { PublicSshKey } from "@/modules/servers/domain/ssh-key.entity";
 
 interface SshKeyHandlersI<TKey> {
   /** Without rules of their own, so they are called directly. */

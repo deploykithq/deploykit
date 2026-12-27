@@ -1,9 +1,9 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { mayChangeCode } from "../game-server-finder";
+import { DomainError } from "@/shared/domain/errors";
+import { mayChangeCode } from "@/modules/game-servers/application/game-server-finder";
 
-import type { GameImages, ImageCheck } from "../../domain/game-images";
-import type { GameServerFinder } from "../game-server-finder";
-import type { RateLimiter } from "../rate-limiter";
+import type { GameImages, ImageCheck } from "@/modules/game-servers/domain/game-images";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
 import type { CheckImageQuery } from "./check-image.query";
 
 export class CheckImageHandler {

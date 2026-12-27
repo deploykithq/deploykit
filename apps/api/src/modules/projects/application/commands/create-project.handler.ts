@@ -1,11 +1,11 @@
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
-import { ProjectMember } from "../../domain/project-member.entity";
-import { Project } from "../../domain/project.entity";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
+import { ProjectMember } from "@/modules/projects/domain/project-member.entity";
+import { Project } from "@/modules/projects/domain/project.entity";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectMemberRepository } from "../../domain/project-member.repository";
-import type { ProjectState } from "../../domain/project.entity";
-import type { ProjectRepository } from "../../domain/project.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ProjectMemberRepository } from "@/modules/projects/domain/project-member.repository";
+import type { ProjectState } from "@/modules/projects/domain/project.entity";
+import type { ProjectRepository } from "@/modules/projects/domain/project.repository";
 import type { CreateProjectCommand } from "./create-project.command";
 
 export class CreateProjectHandler {

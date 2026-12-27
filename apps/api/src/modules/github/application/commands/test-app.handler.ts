@@ -1,7 +1,7 @@
-import { findApp } from "../find-app";
+import { findApp } from "@/modules/github/application/find-app";
 
-import type { GithubApi } from "../../domain/github-api";
-import type { GithubAppRepository } from "../../domain/github-app.repository";
+import type { GithubApi } from "@/modules/github/domain/github-api";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
 
 export interface AppGrants {
   ok: true;

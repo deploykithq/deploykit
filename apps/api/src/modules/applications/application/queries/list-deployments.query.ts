@@ -1,4 +1,4 @@
-import type { Actor } from "../../../../shared/application/actor";
+import type { Actor } from "@/shared/application/actor";
 
 export class ListDeploymentsQuery {
   constructor(

@@ -5,9 +5,9 @@ import { BuildService } from "./build-service";
 import { cloneRepository, commitIn, deleteCheckout } from "./local-git";
 
 import type { BuildType } from "@deploykit/shared";
-import type { ApplicationState } from "../../domain/application.entity";
-import type { Commit } from "../../domain/deployment.entity";
-import type { Print } from "../../domain/print";
+import type { ApplicationState } from "@/modules/applications/domain/application.entity";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
+import type { Print } from "@/modules/applications/domain/print";
 import type { CloneOptions, Workspace } from "./workspace";
 
 const builder = new BuildService();

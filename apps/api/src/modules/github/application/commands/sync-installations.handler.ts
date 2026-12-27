@@ -1,9 +1,9 @@
-import { findApp } from "../find-app";
+import { findApp } from "@/modules/github/application/find-app";
 
-import type { GithubApi } from "../../domain/github-api";
-import type { GithubAppRepository } from "../../domain/github-app.repository";
-import type { InstallationRepository } from "../../domain/installation.repository";
-import type { GithubAudit } from "../github-audit";
+import type { GithubApi } from "@/modules/github/domain/github-api";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
+import type { InstallationRepository } from "@/modules/github/domain/installation.repository";
+import type { GithubAudit } from "@/modules/github/application/github-audit";
 import type { SyncInstallationsCommand } from "./sync-installations.command";
 
 /** Makes ours the same as GitHub's, for when a webhook was missed. */

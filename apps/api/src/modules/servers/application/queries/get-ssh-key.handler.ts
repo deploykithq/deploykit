@@ -1,4 +1,4 @@
-import { sshKeyNotFound } from "../find";
+import { sshKeyNotFound } from "@/modules/servers/application/find";
 
 import type { ServerReadModel } from "./server.read-model";
 

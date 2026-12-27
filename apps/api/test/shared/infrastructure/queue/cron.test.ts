@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { assertValidCron, nextRunAt, nextRuns, InvalidCronError } from "../../../../src/shared/infrastructure/queue/cron";
+import { assertValidCron, nextRunAt, nextRuns, InvalidCronError } from "@/shared/infrastructure/queue/cron";
 
 describe("assertValidCron", () => {
   it("accepts the presets the UI offers, including every minute", () => {

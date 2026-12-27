@@ -1,11 +1,11 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { Stack } from "../../domain/stack.entity";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { Stack } from "@/modules/compose/domain/stack.entity";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ComposeFiles } from "../../domain/compose-files";
-import type { StackAccess } from "../../domain/stack-access";
-import type { PublicStack } from "../../domain/stack.entity";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { PublicStack } from "@/modules/compose/domain/stack.entity";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { CreateStackCommand } from "./create-stack.command";
 
 export class CreateStackHandler {

@@ -1,9 +1,9 @@
-import { findVisible } from "../find-database";
+import { findVisible } from "@/modules/databases/application/find-database";
 
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRuntime } from "../../domain/database-runtime";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { ContainerStats } from "@/shared/domain/container-stats";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { GetDatabaseStatsQuery } from "./get-database-stats.query";
 
 export class GetDatabaseStatsHandler {

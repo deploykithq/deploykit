@@ -1,4 +1,4 @@
-import type { OldRecords } from "../../domain/old-records";
+import type { OldRecords } from "@/modules/monitoring/domain/old-records";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

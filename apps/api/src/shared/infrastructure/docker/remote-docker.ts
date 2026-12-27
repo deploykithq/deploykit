@@ -1,6 +1,6 @@
-import { shellEscape } from "../ssh/shell-escape";
-import { RemoteShell } from "../ssh/remote-shell";
-import { SshTimeoutError } from "../ssh/ssh-client";
+import { shellEscape } from "@/shared/infrastructure/ssh/shell-escape";
+import { RemoteShell } from "@/shared/infrastructure/ssh/remote-shell";
+import { SshTimeoutError } from "@/shared/infrastructure/ssh/ssh-client";
 import { execInRemoteContainer } from "./container-exec";
 import { parseUsage, USAGE_FORMAT } from "./container-usage";
 import { deployApp } from "./deploy-app";
@@ -8,7 +8,7 @@ import { ImageMissingError } from "./image-missing-error";
 import { explainStartFailure } from "./one-off";
 import { remoteEnv } from "./remote-env";
 
-import type { SSHConnectionOpts } from "../ssh/ssh-client";
+import type { SSHConnectionOpts } from "@/shared/infrastructure/ssh/ssh-client";
 import type { ContainerExecOptsI } from "./container-exec";
 import type {
   AppSpec,

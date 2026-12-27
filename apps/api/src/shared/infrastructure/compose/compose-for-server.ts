@@ -1,4 +1,4 @@
-import { remoteConnectionOf } from "../ssh/server-connection";
+import { remoteConnectionOf } from "@/shared/infrastructure/ssh/server-connection";
 import { localComposeRunner } from "./local-compose-runner";
 import { RemoteComposeRunner } from "./remote-compose-runner";
 

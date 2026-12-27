@@ -1,11 +1,11 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { requireAdmin } from "../authorization";
+import { DomainError } from "@/shared/domain/errors";
+import { requireAdmin } from "@/modules/projects/application/authorization";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { ProjectMemberState } from "../../domain/project-member.entity";
-import type { ProjectMemberRepository } from "../../domain/project-member.repository";
-import type { UserDirectory } from "../../domain/user-directory";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectMemberState } from "@/modules/projects/domain/project-member.entity";
+import type { ProjectMemberRepository } from "@/modules/projects/domain/project-member.repository";
+import type { UserDirectory } from "@/modules/projects/domain/user-directory";
 import type { UpdateProjectMemberRoleCommand } from "./update-project-member-role.command";
 
 export class UpdateProjectMemberRoleHandler {

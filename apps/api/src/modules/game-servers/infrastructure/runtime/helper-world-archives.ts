@@ -3,15 +3,20 @@ import * as path from "path";
 import { PassThrough } from "stream";
 import { pipeline } from "stream/promises";
 
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { ensureHelper, execIn, helperName, MOUNT_ROOT } from "../containers/game-files";
-import { gameBackupDir } from "../containers/game-server";
-import { toRow } from "../persistence/game-server.mapper";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import {
+  ensureHelper,
+  execIn,
+  helperName,
+  MOUNT_ROOT,
+} from "@/modules/game-servers/infrastructure/containers/game-files";
+import { gameBackupDir } from "@/modules/game-servers/infrastructure/containers/game-server";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
 import type Docker from "dockerode";
-import type { GameServerT } from "../../../../db/schema/index";
-import type { GameBackup } from "../../domain/game-backup";
-import type { WorldArchives } from "../../domain/world-archives";
+import type { GameServerT } from "@/db/schema/index";
+import type { GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { WorldArchives } from "@/modules/game-servers/domain/world-archives";
 
 const volumesOf = (row: GameServerT) =>
   row.spec.volumes.flatMap(({ name, backup }) => (backup === false ? [] : [{ name, backup }]));

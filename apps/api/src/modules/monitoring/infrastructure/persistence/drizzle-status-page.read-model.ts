@@ -1,14 +1,14 @@
 import { and, asc, eq, exists, gte, isNull, min, sql } from "drizzle-orm";
 
-import { alertEvents, applications, metricSamples, projects } from "../../../../db/schema/index";
+import { alertEvents, applications, metricSamples, projects } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
+import type { DB } from "@/db/index";
 import type {
   StatusPageApplication,
   StatusPageProject,
   StatusPageReadModel,
-} from "../../application/queries/status-page.read-model";
-import type { MeasuredHours } from "../../domain/status-page";
+} from "@/modules/monitoring/application/queries/status-page.read-model";
+import type { MeasuredHours } from "@/modules/monitoring/domain/status-page";
 
 export class DrizzleStatusPageReadModel implements StatusPageReadModel {
   constructor(private readonly db: DB) {}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { assertServiceExists, canHaveCertificate, createStackDomain } from "../../../../src/modules/compose/domain/stack-domain";
-import { Stack } from "../../../../src/modules/compose/domain/stack.entity";
+import { assertServiceExists, canHaveCertificate, createStackDomain } from "@/modules/compose/domain/stack-domain";
+import { Stack } from "@/modules/compose/domain/stack.entity";
 
 const input = { projectId: "p", name: "shop", composeFile: "services: {web: {}}" };
 const template = {

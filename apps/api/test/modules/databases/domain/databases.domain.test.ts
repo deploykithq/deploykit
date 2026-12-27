@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { connectionString } from "../../../../src/modules/databases/domain/connection-string";
-import { Database } from "../../../../src/modules/databases/domain/database.entity";
+import { connectionString } from "@/modules/databases/domain/connection-string";
+import { Database } from "@/modules/databases/domain/database.entity";
 
-import type { DatabaseType, NewDatabase } from "../../../../src/modules/databases/domain/database.entity";
+import type { DatabaseType, NewDatabase } from "@/modules/databases/domain/database.entity";
 
 const create = (input: Partial<NewDatabase> = {}) =>
   Database.create(

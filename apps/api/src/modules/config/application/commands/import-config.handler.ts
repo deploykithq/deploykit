@@ -1,6 +1,10 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ConfigDocuments, ImportOutcome, ImportRequest } from "../../domain/config-documents";
-import type { ConfigAudit } from "../config-audit";
+import type { Actor } from "@/shared/application/actor";
+import type {
+  ConfigDocuments,
+  ImportOutcome,
+  ImportRequest,
+} from "@/modules/config/domain/config-documents";
+import type { ConfigAudit } from "@/modules/config/application/config-audit";
 
 /** Plans or applies: the same thing both times, so that what is confirmed is what is done. */
 export class ImportConfigHandler<TPlan extends ImportOutcome> {

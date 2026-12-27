@@ -1,6 +1,6 @@
 import { eq, or } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
+import { db } from "@/db/index";
 import {
   applications,
   composeServices,
@@ -8,8 +8,8 @@ import {
   deployments,
   gameServers,
   taskRuns,
-} from "../../../../db/schema/index";
-import { canViewSecrets } from "../../../../shared/domain/project-role";
+} from "@/db/schema/index";
+import { canViewSecrets } from "@/shared/domain/project-role";
 import {
   getProjectRole,
   getProjectRoleByAppId,
@@ -17,7 +17,7 @@ import {
   getProjectRoleByDbId,
 } from "./drizzle-project-access";
 
-import type { ProjectRole } from "../../../../shared/domain/project-role";
+import type { ProjectRole } from "@/shared/domain/project-role";
 
 interface UserRefI {
   id: string;

@@ -1,4 +1,4 @@
-import type { DatabaseType } from "../../domain/database.entity";
+import type { DatabaseType } from "@/modules/databases/domain/database.entity";
 
 /**
  * How each engine is dumped and restored, as commands for its own container.

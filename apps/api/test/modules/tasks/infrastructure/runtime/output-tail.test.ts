@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { createOutputTail } from "../../../../../src/modules/tasks/infrastructure/runtime/output-tail";
+import { createOutputTail } from "@/modules/tasks/infrastructure/runtime/output-tail";
 
 describe("createOutputTail", () => {
   it("keeps everything while under the cap", () => {

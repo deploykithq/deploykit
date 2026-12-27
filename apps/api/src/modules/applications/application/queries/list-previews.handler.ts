@@ -1,7 +1,7 @@
-import { canView } from "../../../../shared/domain/project-role";
-import { applicationNotFound } from "../find-application";
+import { canView } from "@/shared/domain/project-role";
+import { applicationNotFound } from "@/modules/applications/application/find-application";
 
-import type { ApplicationAccess } from "../../domain/application-access";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
 import type { ApplicationDetail, ApplicationReadModel } from "./application.read-model";
 import type { ListPreviewsQuery } from "./list-previews.query";
 

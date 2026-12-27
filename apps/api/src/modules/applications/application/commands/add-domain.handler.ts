@@ -1,12 +1,12 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { createDomain } from "../../domain/domain";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { createDomain } from "@/modules/applications/domain/domain";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { Domain } from "../../domain/domain";
-import type { DomainRepository } from "../../domain/domain.repository";
-import type { MaintenancePage } from "../../domain/maintenance-page";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { MaintenancePage } from "@/modules/applications/domain/maintenance-page";
 import type { AddDomainCommand } from "./add-domain.command";
 
 export class AddDomainHandler {

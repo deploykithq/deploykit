@@ -24,7 +24,7 @@ const h = vi.hoisted(() => ({
   beforeStart: undefined as undefined | (() => void),
 }));
 
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: (id: string) => ({
       inspect: async () => {
@@ -65,16 +65,16 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
     }),
   },
 }));
-vi.mock("../../../src/modules/accounts/accounts.api", () => ({
+vi.mock("@/modules/accounts/accounts.api", () => ({
   userOfAccessToken: async (token: string) => (token === "good" ? h.user : null),
 }));
-vi.mock("../../../src/modules/terminal/infrastructure/runtime/terminal-role", () => ({
+vi.mock("@/modules/terminal/infrastructure/runtime/terminal-role", () => ({
   terminalAccess: async (...args: unknown[]) => (h.asked.push(args), h.access),
 }));
 
 let register: (socket: any) => void;
 beforeAll(async () => {
-  register = (await import("../../../src/modules/terminal/terminal.module")).registerTerminal;
+  register = (await import("@/modules/terminal/terminal.module")).registerTerminal;
 });
 
 class FakeSocket {

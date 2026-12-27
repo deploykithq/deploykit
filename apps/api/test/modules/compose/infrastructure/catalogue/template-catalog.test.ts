@@ -23,10 +23,10 @@ const redisMock = {
 
 const assertSafeUrl = vi.fn(async (_url: string): Promise<void> => {});
 
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisMock,
 }));
-vi.mock("../../../../../src/shared/infrastructure/security/ssrf", () => ({
+vi.mock("@/shared/infrastructure/security/ssrf", () => ({
   assertSafeUrl: (url: string) => assertSafeUrl(url),
 }));
 
@@ -38,7 +38,7 @@ const {
   fetchTemplateFromUrl,
   registryUrl,
   DEFAULT_REGISTRY_URL,
-} = await import("../../../../../src/modules/compose/infrastructure/catalogue/template-catalog");
+} = await import("@/modules/compose/infrastructure/catalogue/template-catalog");
 
 const REGISTRY = "https://registry.test/catalogue";
 const HOUR = 60 * 60 * 1000;

@@ -4,17 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  auditLogs,
-  databases,
-  projectMembers,
-  projects,
-  servers,
-  users,
-} from "../../../src/db/schema/index";
+import { auditLogs, databases, projectMembers, projects, servers, users } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `database.*` promises its clients, checked through the real appRouter
@@ -37,16 +30,16 @@ const h = vi.hoisted(() => {
   };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: (name: string) =>
     ({
       backup: {
@@ -56,7 +49,7 @@ vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
       },
     })[name] ?? {},
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     docker: new Proxy(
@@ -96,16 +89,16 @@ vi.mock("fs", async (orig) => {
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
+let appRouter: typeof import("@/routers/index").appRouter;
+let encryption: typeof import("@/shared/infrastructure/security/encryption");
 
 beforeAll(async () => {
   h.var = mkdtempSync(join(tmpdir(), "dk-databases-"));
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/shared/infrastructure/security/encryption");
+  ({ appRouter } = await import("@/routers/index"));
+  encryption = await import("@/shared/infrastructure/security/encryption");
 }, 60_000);
 
 afterAll(async () => {

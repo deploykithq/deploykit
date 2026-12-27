@@ -1,10 +1,10 @@
-import { assertRestorable } from "../../domain/game-backup";
-import { refusalAfter } from "../../domain/safety-backup";
+import { assertRestorable } from "@/modules/game-servers/domain/game-backup";
+import { refusalAfter } from "@/modules/game-servers/domain/safety-backup";
 
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { WorldArchives } from "../../domain/world-archives";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { WorldArchives } from "@/modules/game-servers/domain/world-archives";
 import type { BackupRetention } from "./backup-retention";
 import type { JobReporter } from "./job-reporter";
 

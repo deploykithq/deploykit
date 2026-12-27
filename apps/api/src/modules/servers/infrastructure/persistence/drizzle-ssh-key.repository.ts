@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { servers, sshKeys } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { SshKey } from "../../domain/ssh-key.entity";
+import { servers, sshKeys } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { SshKey } from "@/modules/servers/domain/ssh-key.entity";
 
-import type { DB } from "../../../../db/index";
-import type { SshKeyT } from "../../../../db/schema/index";
-import type { SshKeyRepository } from "../../domain/ssh-key.repository";
+import type { DB } from "@/db/index";
+import type { SshKeyT } from "@/db/schema/index";
+import type { SshKeyRepository } from "@/modules/servers/domain/ssh-key.repository";
 
 export class DrizzleSshKeyRepository implements SshKeyRepository {
   /** Each key's row as last read or written, so `save` writes only changes. */

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { craft } from "../application/in-memory";
-import { splitSecrets } from "../../../../src/modules/game-servers/domain/game";
-import { assertDeletable, assertRestorable, createBackup } from "../../../../src/modules/game-servers/domain/game-backup";
-import { GameServer } from "../../../../src/modules/game-servers/domain/game-server.entity";
-import { refusalAfter } from "../../../../src/modules/game-servers/domain/safety-backup";
-import { createMod, newestVersion, pickVersion } from "../../../../src/modules/game-servers/domain/mod";
+import { craft } from "@test/modules/game-servers/application/in-memory";
+import { splitSecrets } from "@/modules/game-servers/domain/game";
+import { assertDeletable, assertRestorable, createBackup } from "@/modules/game-servers/domain/game-backup";
+import { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import { refusalAfter } from "@/modules/game-servers/domain/safety-backup";
+import { createMod, newestVersion, pickVersion } from "@/modules/game-servers/domain/mod";
 
-import type { ModFilter, ModProject, ModSource, ModVersion } from "../../../../src/modules/game-servers/domain/mod";
+import type { ModFilter, ModProject, ModSource, ModVersion } from "@/modules/game-servers/domain/mod";
 
 const input = {
   projectId: "p",

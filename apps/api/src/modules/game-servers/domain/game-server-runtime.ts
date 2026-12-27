@@ -1,4 +1,4 @@
-import type { ContainerStats } from "../../../shared/domain/container-stats";
+import type { ContainerStats } from "@/shared/domain/container-stats";
 import type { GameServer } from "./game-server.entity";
 
 /**

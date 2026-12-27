@@ -1,11 +1,14 @@
 import { eq } from "drizzle-orm";
 
-import { deployments } from "../../../../db/schema/index";
-import { emitDeployStatus } from "../../../../shared/infrastructure/realtime/socket";
-import { deploymentLog } from "../../../../shared/infrastructure/deployments/deployment-log";
+import { deployments } from "@/db/schema/index";
+import { emitDeployStatus } from "@/shared/infrastructure/realtime/socket";
+import { deploymentLog } from "@/shared/infrastructure/deployments/deployment-log";
 
-import type { DB } from "../../../../db/index";
-import type { DeploymentReport, DeploymentReports } from "../../domain/deployment-reports";
+import type { DB } from "@/db/index";
+import type {
+  DeploymentReport,
+  DeploymentReports,
+} from "@/modules/compose/domain/deployment-reports";
 
 type DeploymentChanges = Partial<typeof deployments.$inferInsert>;
 

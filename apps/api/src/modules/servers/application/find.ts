@@ -1,9 +1,9 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { Server } from "../domain/server.entity";
-import type { ServerRepository } from "../domain/server.repository";
-import type { SshKey } from "../domain/ssh-key.entity";
-import type { SshKeyRepository } from "../domain/ssh-key.repository";
+import type { Server } from "@/modules/servers/domain/server.entity";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { SshKey } from "@/modules/servers/domain/ssh-key.entity";
+import type { SshKeyRepository } from "@/modules/servers/domain/ssh-key.repository";
 
 export const serverNotFound = () => new DomainError("NOT_FOUND", "Server not found");
 export const sshKeyNotFound = () => new DomainError("NOT_FOUND", "SSH key not found");

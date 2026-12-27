@@ -1,9 +1,9 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findUser } from "../find-user";
+import { DomainError } from "@/shared/domain/errors";
+import { findUser } from "@/modules/accounts/application/find-user";
 
-import type { PublicUser } from "../../domain/user.entity";
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PublicUser } from "@/modules/accounts/domain/user.entity";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { ChangeRoleCommand } from "./change-role.command";
 
 /** Not one's own, so that there is always an admin left. */

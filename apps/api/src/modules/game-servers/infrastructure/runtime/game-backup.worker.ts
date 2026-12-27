@@ -1,16 +1,16 @@
 import * as fs from "fs";
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../shared/infrastructure/redis/redis";
-import { GAME_BACKUP_ROOT } from "../containers/game-server";
+import { redis } from "@/shared/infrastructure/redis/redis";
+import { GAME_BACKUP_ROOT } from "@/modules/game-servers/infrastructure/containers/game-server";
 
-import type { ReleaseAbandonedHandler } from "../../application/jobs/release-abandoned.handler";
-import type { RunApplyModsHandler } from "../../application/jobs/run-apply-mods.handler";
-import type { RunBackupHandler } from "../../application/jobs/run-backup.handler";
-import type { RunRegenerateWorldHandler } from "../../application/jobs/run-regenerate-world.handler";
-import type { RunRestoreHandler } from "../../application/jobs/run-restore.handler";
-import type { RunUpdateImageHandler } from "../../application/jobs/run-update-image.handler";
-import type { BackupTrigger } from "../../domain/game-backup";
+import type { ReleaseAbandonedHandler } from "@/modules/game-servers/application/jobs/release-abandoned.handler";
+import type { RunApplyModsHandler } from "@/modules/game-servers/application/jobs/run-apply-mods.handler";
+import type { RunBackupHandler } from "@/modules/game-servers/application/jobs/run-backup.handler";
+import type { RunRegenerateWorldHandler } from "@/modules/game-servers/application/jobs/run-regenerate-world.handler";
+import type { RunRestoreHandler } from "@/modules/game-servers/application/jobs/run-restore.handler";
+import type { RunUpdateImageHandler } from "@/modules/game-servers/application/jobs/run-update-image.handler";
+import type { BackupTrigger } from "@/modules/game-servers/domain/game-backup";
 
 /** What `bullmq-game-server-jobs.ts` and the schedules put in the queue. */
 interface GameJobDataI {

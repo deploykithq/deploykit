@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { actorWithRole, InMemoryAuditLog } from "../../../shared/application/in-memory";
-import { Task } from "../../../../src/modules/tasks/domain/task.entity";
-import { TaskRun } from "../../../../src/modules/tasks/domain/task-run.entity";
-import { CreateTaskCommand } from "../../../../src/modules/tasks/application/commands/create-task.command";
-import { CreateTaskHandler } from "../../../../src/modules/tasks/application/commands/create-task.handler";
-import { ExecuteQueuedRunHandler } from "../../../../src/modules/tasks/application/commands/execute-queued-run.handler";
-import { ExecuteScheduledTaskHandler } from "../../../../src/modules/tasks/application/commands/execute-scheduled-task.handler";
-import { RecoverInterruptedRunsHandler } from "../../../../src/modules/tasks/application/commands/recover-interrupted-runs.handler";
-import { RunTaskCommand } from "../../../../src/modules/tasks/application/commands/run-task.command";
-import { RunTaskHandler } from "../../../../src/modules/tasks/application/commands/run-task.handler";
-import { UpdateTaskCommand } from "../../../../src/modules/tasks/application/commands/update-task.command";
-import { UpdateTaskHandler } from "../../../../src/modules/tasks/application/commands/update-task.handler";
-import { RunExecutor } from "../../../../src/modules/tasks/application/run-executor";
-import { TaskGuard } from "../../../../src/modules/tasks/application/task-guard";
+import { actorWithRole, InMemoryAuditLog } from "@test/shared/application/in-memory";
+import { Task } from "@/modules/tasks/domain/task.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import { CreateTaskCommand } from "@/modules/tasks/application/commands/create-task.command";
+import { CreateTaskHandler } from "@/modules/tasks/application/commands/create-task.handler";
+import { ExecuteQueuedRunHandler } from "@/modules/tasks/application/commands/execute-queued-run.handler";
+import { ExecuteScheduledTaskHandler } from "@/modules/tasks/application/commands/execute-scheduled-task.handler";
+import { RecoverInterruptedRunsHandler } from "@/modules/tasks/application/commands/recover-interrupted-runs.handler";
+import { RunTaskCommand } from "@/modules/tasks/application/commands/run-task.command";
+import { RunTaskHandler } from "@/modules/tasks/application/commands/run-task.handler";
+import { UpdateTaskCommand } from "@/modules/tasks/application/commands/update-task.command";
+import { UpdateTaskHandler } from "@/modules/tasks/application/commands/update-task.handler";
+import { RunExecutor } from "@/modules/tasks/application/run-executor";
+import { TaskGuard } from "@/modules/tasks/application/task-guard";
 import {
   InMemoryTaskRepository,
   InMemoryTaskRunRepository,
@@ -23,7 +23,7 @@ import {
   simpleCalendar,
 } from "./in-memory";
 
-import type { TaskTarget } from "../../../../src/modules/tasks/domain/task-target";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 /** No database, no tRPC, no mocks: a handler and in-memory ports. */
 

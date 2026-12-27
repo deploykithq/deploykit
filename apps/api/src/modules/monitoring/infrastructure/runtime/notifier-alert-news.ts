@@ -1,7 +1,7 @@
-import { emitToViewers } from "../../../../shared/infrastructure/realtime/socket";
-import { notify } from "../../../notifications/notifications.api";
+import { emitToViewers } from "@/shared/infrastructure/realtime/socket";
+import { notify } from "@/modules/notifications/notifications.api";
 
-import type { AlertNews } from "../../domain/alerts";
+import type { AlertNews } from "@/modules/monitoring/domain/alerts";
 
 export const notifierAlertNews: AlertNews = {
   async raised({ channel, channelConfig, threshold, operator }, { id, ...alert }) {

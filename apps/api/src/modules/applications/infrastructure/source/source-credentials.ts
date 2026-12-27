@@ -1,5 +1,5 @@
-import { decrypt } from "../../../../shared/infrastructure/security/encryption";
-import { getInstallationById, getInstallationToken } from "../../../github/github.api";
+import { decrypt } from "@/shared/infrastructure/security/encryption";
+import { getInstallationById, getInstallationToken } from "@/modules/github/github.api";
 
 /**
  * Resolve the credential a deploy should clone with.

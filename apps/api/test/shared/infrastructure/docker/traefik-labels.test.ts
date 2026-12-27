@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { buildTraefikLabels } from "../../../../src/shared/infrastructure/docker/traefik-labels";
+import { buildTraefikLabels } from "@/shared/infrastructure/docker/traefik-labels";
 
 /**
  * These labels were previously duplicated inside the local `deployApp` and

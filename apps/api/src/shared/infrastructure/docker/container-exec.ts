@@ -3,10 +3,10 @@ import { createReadStream, createWriteStream } from "fs";
 import { finished, pipeline } from "stream/promises";
 import { Client as SSHClient } from "ssh2";
 
-import { shellEscape } from "../ssh/shell-escape";
+import { shellEscape } from "@/shared/infrastructure/ssh/shell-escape";
 
 import type { Readable, Writable } from "stream";
-import type { SSHConnectionOpts } from "../ssh/ssh-client";
+import type { SSHConnectionOpts } from "@/shared/infrastructure/ssh/ssh-client";
 
 export interface ContainerExecOptsI {
   /** Sent to the command's stdin. */

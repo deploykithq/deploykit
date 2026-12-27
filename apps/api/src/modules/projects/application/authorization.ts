@@ -1,7 +1,7 @@
-import { assertCanOperate, assertIsAdmin } from "../../../shared/domain/project-role";
+import { assertCanOperate, assertIsAdmin } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ProjectAccess } from "../../../shared/domain/project-access";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 
 export const requireOperator = async (
   access: ProjectAccess,

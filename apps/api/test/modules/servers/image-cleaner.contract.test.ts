@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { applications, deployments, projects, servers } from "../../../src/db/schema/index";
-import { captureTimers } from "../../support/capture-timers";
+import { applications, deployments, projects, servers } from "@/db/schema/index";
+import { captureTimers } from "@test/support/capture-timers";
 
-import type { DB } from "../../../src/db/index";
-import type { CapturedTimer } from "../../support/capture-timers";
+import type { DB } from "@/db/index";
+import type { CapturedTimer } from "@test/support/capture-timers";
 
 /**
  * Which images a cleanup deletes, on a real database with Docker and SSH
@@ -25,19 +25,19 @@ const h = vi.hoisted(() => ({
   noDocker: false,
 }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     listImages: async (options: unknown) => ((h.asked = options), h.images),
     getImage: (id: string) => ({
@@ -50,7 +50,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
     pruneImages: async () => (h.pruned++, { SpaceReclaimed: 1000 }),
   },
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => {
     if (h.unreachable) throw new Error("timeout");
     return {
@@ -81,12 +81,11 @@ let cleaner: {
 let projectId: string;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  cleaner = await import("../../../src/modules/servers/infrastructure/runtime/image-cleaner");
-  const { startImageCleanupScheduler } =
-    await import("../../../src/modules/servers/servers.module");
+  cleaner = await import("@/modules/servers/infrastructure/runtime/image-cleaner");
+  const { startImageCleanupScheduler } = await import("@/modules/servers/servers.module");
   timers = captureTimers(startImageCleanupScheduler);
 }, 60_000);
 afterAll(() => close?.());

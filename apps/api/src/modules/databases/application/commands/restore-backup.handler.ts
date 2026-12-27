@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findOperable } from "../find-database";
+import { DomainError } from "@/shared/domain/errors";
+import { findOperable } from "@/modules/databases/application/find-database";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { BackupFiles } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { BackupFiles } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { RestoreBackupCommand } from "./restore-backup.command";
 
 export class RestoreBackupHandler {

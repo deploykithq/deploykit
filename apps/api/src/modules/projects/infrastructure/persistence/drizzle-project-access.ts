@@ -1,17 +1,17 @@
 import { and, eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
+import { db } from "@/db/index";
 import {
   applications,
   composeServices,
   databases,
   gameServers,
   projectMembers,
-} from "../../../../db/schema/index";
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
+} from "@/db/schema/index";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { ProjectRole } from "../../../../shared/domain/project-role";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
 
 interface UserRefI {
   id: string;

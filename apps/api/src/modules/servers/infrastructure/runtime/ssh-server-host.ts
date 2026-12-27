@@ -1,10 +1,10 @@
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { resolveSshOpts } from "../../../../shared/infrastructure/ssh/server-connection";
-import { sshTestConnection } from "../../../../shared/infrastructure/ssh/ssh-client";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { resolveSshOpts } from "@/shared/infrastructure/ssh/server-connection";
+import { sshTestConnection } from "@/shared/infrastructure/ssh/ssh-client";
 import { sshDockerHealthCheck, sshGetServerInfo, sshInstallDocker } from "./remote-machine";
 
-import type { Server, ServerHealth } from "../../domain/server.entity";
-import type { ServerHost } from "../../domain/server-host";
+import type { Server, ServerHealth } from "@/modules/servers/domain/server.entity";
+import type { ServerHost } from "@/modules/servers/domain/server-host";
 
 const inspectLocal = async (): Promise<ServerHealth> => {
   try {

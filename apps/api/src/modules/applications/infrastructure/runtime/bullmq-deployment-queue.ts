@@ -2,10 +2,10 @@ import {
   hasActiveDeployment,
   releaseDeployLock,
   tryAcquireDeployLock,
-} from "../../../../shared/infrastructure/deployments/deploy-lock";
+} from "@/shared/infrastructure/deployments/deploy-lock";
 import { deployQueue } from "./deploy-queue";
 
-import type { DeploymentQueue } from "../../domain/deployment-queue";
+import type { DeploymentQueue } from "@/modules/applications/domain/deployment-queue";
 
 export class BullmqDeploymentQueue implements DeploymentQueue {
   async add(job: { deploymentId: string; applicationId: string; branch?: string }): Promise<void> {

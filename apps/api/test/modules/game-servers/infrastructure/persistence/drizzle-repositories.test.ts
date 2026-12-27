@@ -1,20 +1,15 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  gameServerMods,
-  gameServerPorts,
-  gameServers,
-  projects,
-} from "../../../../../src/db/schema/index";
-import { createTestDb } from "../../../../support/test-db";
-import { craft } from "../../application/in-memory";
-import { GameServer } from "../../../../../src/modules/game-servers/domain/game-server.entity";
-import { DrizzleGameServerRepository } from "../../../../../src/modules/game-servers/infrastructure/persistence/drizzle-game-server.repository";
-import { DrizzleModRepository } from "../../../../../src/modules/game-servers/infrastructure/persistence/drizzle-mod.repository";
+import { gameServerMods, gameServerPorts, gameServers, projects } from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
+import { craft } from "@test/modules/game-servers/application/in-memory";
+import { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import { DrizzleGameServerRepository } from "@/modules/game-servers/infrastructure/persistence/drizzle-game-server.repository";
+import { DrizzleModRepository } from "@/modules/game-servers/infrastructure/persistence/drizzle-mod.repository";
 
-import type { DB } from "../../../../../src/db/index";
-import type { Mod } from "../../../../../src/modules/game-servers/domain/mod";
+import type { DB } from "@/db/index";
+import type { Mod } from "@/modules/game-servers/domain/mod";
 
 /** What takes two people at once, which the contract test cannot show. */
 

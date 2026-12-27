@@ -1,6 +1,6 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { GameValue } from "../../domain/game";
-import type { ModSource } from "../../domain/mod";
+import type { Actor } from "@/shared/application/actor";
+import type { GameValue } from "@/modules/game-servers/domain/game";
+import type { ModSource } from "@/modules/game-servers/domain/mod";
 
 export interface CreateGameServerInput {
   projectId: string;

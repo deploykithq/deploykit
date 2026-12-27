@@ -1,4 +1,4 @@
-import type { ContainerStats } from "../../../shared/domain/container-stats";
+import type { ContainerStats } from "@/shared/domain/container-stats";
 import type { Database } from "./database.entity";
 
 /** Port: the container of a database, on whichever server it runs. */

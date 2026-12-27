@@ -1,9 +1,9 @@
-import { assertDeletable } from "../../domain/game-backup";
+import { assertDeletable } from "@/modules/game-servers/domain/game-backup";
 
-import type { BackupArchives } from "../../domain/backup-archives";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { BackupArchives } from "@/modules/game-servers/domain/backup-archives";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { DeleteBackupCommand } from "./delete-backup.command";
 
 export class DeleteBackupHandler {

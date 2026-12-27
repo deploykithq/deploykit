@@ -1,4 +1,4 @@
-import type { CronCalendar } from "../../domain/cron-calendar";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
 
 const PREVIEWED = 3;
 

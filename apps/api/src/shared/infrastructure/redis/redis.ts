@@ -1,4 +1,4 @@
-import "../env-file";
+import "@/shared/infrastructure/env-file";
 
 import IORedis from "ioredis";
 

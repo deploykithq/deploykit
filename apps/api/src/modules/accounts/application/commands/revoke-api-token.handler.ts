@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { ApiTokenRepository } from "../../domain/api-token.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { ApiTokenRepository } from "@/modules/accounts/domain/api-token.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { RevokeApiTokenCommand } from "./revoke-api-token.command";
 
 export class RevokeApiTokenHandler {

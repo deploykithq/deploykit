@@ -1,6 +1,6 @@
-import type { BackupArchives } from "../../domain/backup-archives";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerRepository } from "../../domain/game-server.repository";
+import type { BackupArchives } from "@/modules/game-servers/domain/backup-archives";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
 
 /** Failed ones are kept for a while, for the user to see why. */
 const FAILED_KEPT_MS = 7 * 24 * 60 * 60 * 1000;

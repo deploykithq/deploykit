@@ -1,10 +1,10 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { Application } from "../domain/application.entity";
-import type { ApplicationRepository } from "../domain/application.repository";
-import type { DeploymentQueue } from "../domain/deployment-queue";
-import type { Deployment } from "../domain/deployment.entity";
-import type { DeploymentRepository } from "../domain/deployment.repository";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { DeploymentQueue } from "@/modules/applications/domain/deployment-queue";
+import type { Deployment } from "@/modules/applications/domain/deployment.entity";
+import type { DeploymentRepository } from "@/modules/applications/domain/deployment.repository";
 
 export const alreadyDeploying = () =>
   new DomainError("CONFLICT", "A deployment is already in progress for this application");

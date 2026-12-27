@@ -1,9 +1,9 @@
 import { afterEach, expect, it } from "vitest";
 
-import { sshExec } from "../../../../src/shared/infrastructure/ssh/ssh-client";
-import { startSshServer } from "../../../support/ssh-server";
+import { sshExec } from "@/shared/infrastructure/ssh/ssh-client";
+import { startSshServer } from "@test/support/ssh-server";
 
-import type { FakeSshServer, SshAnswer } from "../../../support/ssh-server";
+import type { FakeSshServer, SshAnswer } from "@test/support/ssh-server";
 
 /**
  * A command over SSH, against a real server. Written against the client as it

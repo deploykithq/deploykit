@@ -4,7 +4,7 @@ import {
   docker,
   ensureNetwork,
   joinOwnContainer,
-} from "../../../../src/shared/infrastructure/docker/docker-daemon";
+} from "@/shared/infrastructure/docker/docker-daemon";
 
 /**
  * Game servers live on their own network, so the API has to join it to reach

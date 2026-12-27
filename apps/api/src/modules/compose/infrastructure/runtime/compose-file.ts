@@ -3,7 +3,7 @@ import { parse, stringify } from "yaml";
 import {
   buildTraefikLabels,
   type TraefikDomainI,
-} from "../../../../shared/infrastructure/docker/traefik-labels";
+} from "@/shared/infrastructure/docker/traefik-labels";
 
 /**
  * Turns a blueprint's Compose file into the one DeployKit actually runs.

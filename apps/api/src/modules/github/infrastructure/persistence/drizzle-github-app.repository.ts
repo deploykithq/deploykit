@@ -1,16 +1,16 @@
 import { count, eq } from "drizzle-orm";
 
-import { applications, githubApps, githubInstallations } from "../../../../db/schema/index";
+import { applications, githubApps, githubInstallations } from "@/db/schema/index";
 import {
   getGitHubAppByAppId,
   getGitHubAppById,
   invalidateGitHubApp,
   listGitHubApps,
-} from "../runtime/github-app";
+} from "@/modules/github/infrastructure/runtime/github-app";
 
-import type { DB } from "../../../../db/index";
-import type { GithubApp } from "../../domain/github-app";
-import type { GithubAppRepository } from "../../domain/github-app.repository";
+import type { DB } from "@/db/index";
+import type { GithubApp } from "@/modules/github/domain/github-app";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
 
 /** Reads through the short-lived cache that deployments use, and clears it. */
 export class DrizzleGithubAppRepository implements GithubAppRepository {

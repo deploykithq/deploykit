@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 
-import { db } from "../../../../db/index";
-import { users } from "../../../../db/schema/index";
+import { db } from "@/db/index";
+import { users } from "@/db/schema/index";
 
-import type { UserT } from "../../../../db/schema/index";
+import type { UserT } from "@/db/schema/index";
 
 const userIdIn = (token: string): string | null => {
   try {

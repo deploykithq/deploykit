@@ -1,7 +1,7 @@
-import { publicProcedure, router } from "../../../../trpc";
-import { statusPageDto } from "./dto/status-page.dto";
+import { publicProcedure, router } from "@/trpc";
+import { statusPageDto } from "@/modules/monitoring/infrastructure/trpc/dto/status-page.dto";
 
-import type { GetStatusPageHandler } from "../../application/queries/get-status-page.handler";
+import type { GetStatusPageHandler } from "@/modules/monitoring/application/queries/get-status-page.handler";
 
 export const createStatusPageRouter = (page: GetStatusPageHandler) =>
   router({

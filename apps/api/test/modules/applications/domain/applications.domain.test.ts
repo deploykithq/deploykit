@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { Application } from "../../../../src/modules/applications/domain/application.entity";
-import { Deployment } from "../../../../src/modules/applications/domain/deployment.entity";
-import { assertValidVolume } from "../../../../src/modules/applications/domain/volume";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
+import { assertValidVolume } from "@/modules/applications/domain/volume";
 
 const create = (settings = {}) =>
   Application.create({ projectId: "p", name: "api", sourceType: "github", ...settings });

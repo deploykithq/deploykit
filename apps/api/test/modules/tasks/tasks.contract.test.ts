@@ -11,10 +11,10 @@ import {
   scheduledTasks,
   taskRuns,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `task.*` promises its clients, checked through the real appRouter on a
@@ -28,16 +28,16 @@ const h = vi.hoisted(() => ({
   calls: [] as unknown[][],
 }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: (name: string) =>
     ({
       task: {
@@ -50,13 +50,13 @@ vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
+let appRouter: typeof import("@/routers/index").appRouter;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
+  ({ appRouter } = await import("@/routers/index"));
 }, 60_000);
 afterAll(() => close?.());
 

@@ -2,48 +2,48 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
+import { db } from "@/db/index";
 import {
   acquireDeployLock,
   releaseDeployLock,
-} from "../../shared/infrastructure/deployments/deploy-lock";
-import { getProjectRoleByComposeId } from "../projects/projects.api";
-import { aesSecretBox as secrets } from "../../shared/infrastructure/security/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
-import { projectAccess } from "../projects/projects.api";
-import { AddStackDomainHandler } from "./application/commands/add-stack-domain.handler";
-import { CreateStackHandler } from "./application/commands/create-stack.handler";
-import { DeleteStackHandler } from "./application/commands/delete-stack.handler";
-import { DeployStackHandler } from "./application/commands/deploy-stack.handler";
-import { DeployTemplateHandler } from "./application/commands/deploy-template.handler";
-import { RemoveStackDomainHandler } from "./application/commands/remove-stack-domain.handler";
-import { RunStackHandler } from "./application/commands/run-stack.handler";
-import { UpdateComposeFileHandler } from "./application/commands/update-compose-file.handler";
-import { UpdateStackEnvironmentHandler } from "./application/commands/update-stack-environment.handler";
-import { RunDeploymentHandler } from "./application/jobs/run-deployment.handler";
-import { GetContainerLogsHandler } from "./application/queries/get-container-logs.handler";
-import { GetStackHandler } from "./application/queries/get-stack.handler";
-import { ListStackContainersHandler } from "./application/queries/list-stack-containers.handler";
-import { ListStackDeploymentsHandler } from "./application/queries/list-stack-deployments.handler";
-import { BrowseTemplatesHandler } from "./application/queries/browse-templates.handler";
-import { ListStacksHandler } from "./application/queries/list-stacks.handler";
-import { StackLauncher } from "./application/stack-launcher";
-import { DrizzleStackDomainRepository } from "./infrastructure/persistence/drizzle-stack-domain.repository";
-import { DrizzleStackReadModel } from "./infrastructure/persistence/drizzle-stack.read-model";
-import { DrizzleStackRepository } from "./infrastructure/persistence/drizzle-stack.repository";
-import { BullmqStackDeployments } from "./infrastructure/runtime/bullmq-stack-deployments";
-import { startWorker } from "./infrastructure/runtime/compose-deploy.worker";
-import { DockerStackRuntime } from "./infrastructure/runtime/docker-stack-runtime";
-import { LiveDeploymentReports } from "./infrastructure/runtime/live-deployment-reports";
-import { notifierDeploymentNews as news } from "./infrastructure/runtime/notifier-deployment-news";
-import { registryTemplateCatalog as templates } from "./infrastructure/runtime/registry-template-catalog";
-import { registryTemplateGallery as gallery } from "./infrastructure/runtime/registry-template-gallery";
-import { serverHostnames as hostnames } from "./infrastructure/runtime/server-hostnames";
-import { yamlComposeFiles as files } from "./infrastructure/runtime/yaml-compose-files";
-import { createComposeRouter } from "./infrastructure/trpc/compose.router";
-import { createTemplatesRouter } from "./infrastructure/trpc/templates.router";
+} from "@/shared/infrastructure/deployments/deploy-lock";
+import { getProjectRoleByComposeId } from "@/modules/projects/projects.api";
+import { aesSecretBox as secrets } from "@/shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "@/shared/infrastructure/audit/audit.adapter";
+import { projectAccess } from "@/modules/projects/projects.api";
+import { AddStackDomainHandler } from "@/modules/compose/application/commands/add-stack-domain.handler";
+import { CreateStackHandler } from "@/modules/compose/application/commands/create-stack.handler";
+import { DeleteStackHandler } from "@/modules/compose/application/commands/delete-stack.handler";
+import { DeployStackHandler } from "@/modules/compose/application/commands/deploy-stack.handler";
+import { DeployTemplateHandler } from "@/modules/compose/application/commands/deploy-template.handler";
+import { RemoveStackDomainHandler } from "@/modules/compose/application/commands/remove-stack-domain.handler";
+import { RunStackHandler } from "@/modules/compose/application/commands/run-stack.handler";
+import { UpdateComposeFileHandler } from "@/modules/compose/application/commands/update-compose-file.handler";
+import { UpdateStackEnvironmentHandler } from "@/modules/compose/application/commands/update-stack-environment.handler";
+import { RunDeploymentHandler } from "@/modules/compose/application/jobs/run-deployment.handler";
+import { GetContainerLogsHandler } from "@/modules/compose/application/queries/get-container-logs.handler";
+import { GetStackHandler } from "@/modules/compose/application/queries/get-stack.handler";
+import { ListStackContainersHandler } from "@/modules/compose/application/queries/list-stack-containers.handler";
+import { ListStackDeploymentsHandler } from "@/modules/compose/application/queries/list-stack-deployments.handler";
+import { BrowseTemplatesHandler } from "@/modules/compose/application/queries/browse-templates.handler";
+import { ListStacksHandler } from "@/modules/compose/application/queries/list-stacks.handler";
+import { StackLauncher } from "@/modules/compose/application/stack-launcher";
+import { DrizzleStackDomainRepository } from "@/modules/compose/infrastructure/persistence/drizzle-stack-domain.repository";
+import { DrizzleStackReadModel } from "@/modules/compose/infrastructure/persistence/drizzle-stack.read-model";
+import { DrizzleStackRepository } from "@/modules/compose/infrastructure/persistence/drizzle-stack.repository";
+import { BullmqStackDeployments } from "@/modules/compose/infrastructure/runtime/bullmq-stack-deployments";
+import { startWorker } from "@/modules/compose/infrastructure/runtime/compose-deploy.worker";
+import { DockerStackRuntime } from "@/modules/compose/infrastructure/runtime/docker-stack-runtime";
+import { LiveDeploymentReports } from "@/modules/compose/infrastructure/runtime/live-deployment-reports";
+import { notifierDeploymentNews as news } from "@/modules/compose/infrastructure/runtime/notifier-deployment-news";
+import { registryTemplateCatalog as templates } from "@/modules/compose/infrastructure/runtime/registry-template-catalog";
+import { registryTemplateGallery as gallery } from "@/modules/compose/infrastructure/runtime/registry-template-gallery";
+import { serverHostnames as hostnames } from "@/modules/compose/infrastructure/runtime/server-hostnames";
+import { yamlComposeFiles as files } from "@/modules/compose/infrastructure/runtime/yaml-compose-files";
+import { createComposeRouter } from "@/modules/compose/infrastructure/trpc/compose.router";
+import { createTemplatesRouter } from "@/modules/compose/infrastructure/trpc/templates.router";
 
-import type { StackAccess } from "./domain/stack-access";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
 
 const access: StackAccess = { ...projectAccess, roleOn: getProjectRoleByComposeId };
 const audit = createAuditLog(db);
@@ -98,4 +98,4 @@ export const startComposeDeployWorker = (): void =>
 export {
   checkComposeSupport,
   checkTemplateRegistry,
-} from "./infrastructure/runtime/startup-checks";
+} from "@/modules/compose/infrastructure/runtime/startup-checks";

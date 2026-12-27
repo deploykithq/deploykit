@@ -2,9 +2,9 @@ import { createHmac } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { notificationChannels, projects } from "../../../src/db/schema/index";
+import { notificationChannels, projects } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What each channel is sent, on a real database with the network faked.
@@ -19,15 +19,15 @@ const h = vi.hoisted(() => ({
   status: 200,
   sent: [] as { url: string; headers: Record<string, string>; raw: string; body: any }[],
 }));
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitToViewers: async (...args: unknown[]) => void h.viewers.push(args),
 }));
-vi.mock("../../../src/shared/infrastructure/security/ssrf", () => ({
+vi.mock("@/shared/infrastructure/security/ssrf", () => ({
   assertSafeUrl: async () => {
     if (h.unsafe) throw new Error("not a public address");
   },
@@ -35,15 +35,15 @@ vi.mock("../../../src/shared/infrastructure/security/ssrf", () => ({
 
 let db: DB;
 let close: () => Promise<void>;
-let notifier: typeof import("../../../src/modules/notifications/infrastructure/runtime/notifier");
+let notifier: typeof import("@/modules/notifications/infrastructure/runtime/notifier");
 let projectId: string;
 let otherId: string;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  notifier = await import("../../../src/modules/notifications/infrastructure/runtime/notifier");
+  notifier = await import("@/modules/notifications/infrastructure/runtime/notifier");
 }, 60_000);
 afterAll(() => close?.());
 

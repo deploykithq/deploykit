@@ -7,17 +7,17 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ urls: [] as string[], fail: null as Error | null }));
 
-vi.mock("../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
 const LIST = { templates: [{ id: "blog" }], source: "stale", cachedAt: "x" };
-vi.mock("../../../src/modules/compose/infrastructure/catalogue/template-catalog", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/compose/infrastructure/catalogue/template-catalog")>()),
+vi.mock("@/modules/compose/infrastructure/catalogue/template-catalog", async (orig) => ({
+  ...(await orig<typeof import("@/modules/compose/infrastructure/catalogue/template-catalog")>()),
   listTemplates: async () => LIST,
   getTemplate: async (id: string) => (id === "blog" ? { spec: { id }, compose: "c" } : null),
   refreshCatalog: async () => ({ cleared: 3 }),
@@ -29,9 +29,9 @@ vi.mock("../../../src/modules/compose/infrastructure/catalogue/template-catalog"
   },
 }));
 
-let appRouter: typeof import("../../../src/routers/index").appRouter;
+let appRouter: typeof import("@/routers/index").appRouter;
 beforeAll(async () => {
-  ({ appRouter } = await import("../../../src/routers/index"));
+  ({ appRouter } = await import("@/routers/index"));
 }, 60_000);
 beforeEach(() => {
   h.urls = [];

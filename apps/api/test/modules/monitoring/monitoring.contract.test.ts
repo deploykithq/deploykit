@@ -15,10 +15,10 @@ import {
   projects,
   servers,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `metrics.*`, `logs.*`, `status.*`, `dashboard.*` and `audit.*` promise
@@ -29,24 +29,24 @@ import type { UserT } from "../../../src/db/schema/index";
 
 const h = vi.hoisted(() => ({ db: undefined as any, ring: {} as Record<string, unknown[]> }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {
     lrange: async (key: string) => (h.ring[key] ?? []).map((sample) => JSON.stringify(sample)),
   },
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
+let appRouter: typeof import("@/routers/index").appRouter;
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
 const HOUR = 3_600_000;
@@ -60,10 +60,10 @@ type Person = keyof typeof PEOPLE;
 const people = {} as Record<Person, UserT>;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
+  ({ appRouter } = await import("@/routers/index"));
   for (const [name, [role]] of Object.entries(PEOPLE)) {
     const [user] = await db
       .insert(users)

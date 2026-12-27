@@ -1,8 +1,8 @@
-import { limitCatalog } from "../rate-limiter";
+import { limitCatalog } from "@/modules/game-servers/application/rate-limiter";
 
-import type { ModCatalog, ModSearchResult } from "../../domain/mod-catalog";
-import type { GameServerFinder } from "../game-server-finder";
-import type { RateLimiter } from "../rate-limiter";
+import type { ModCatalog, ModSearchResult } from "@/modules/game-servers/domain/mod-catalog";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
 import type { SearchModsQuery } from "./search-mods.query";
 
 export class SearchModsHandler {

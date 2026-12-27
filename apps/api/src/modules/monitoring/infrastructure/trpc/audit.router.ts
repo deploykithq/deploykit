@@ -1,8 +1,8 @@
-import { adminProcedure, router } from "../../../../trpc";
-import { listAuditDto } from "./dto/audit.dto";
+import { adminProcedure, router } from "@/trpc";
+import { listAuditDto } from "@/modules/monitoring/infrastructure/trpc/dto/audit.dto";
 import { toDate } from "./to-date";
 
-import type { AuditReadModel } from "../../application/queries/audit.read-model";
+import type { AuditReadModel } from "@/modules/monitoring/application/queries/audit.read-model";
 
 export const createAuditRouter = <TEntry>(views: AuditReadModel<TEntry>) =>
   router({

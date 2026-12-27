@@ -1,7 +1,7 @@
 import { backupQueue, scheduleBackups, unscheduleBackups } from "./backup-queue";
 
-import type { BackupScheduler } from "../../domain/backups";
-import type { Database } from "../../domain/database.entity";
+import type { BackupScheduler } from "@/modules/databases/domain/backups";
+import type { Database } from "@/modules/databases/domain/database.entity";
 
 export class BullmqBackupScheduler implements BackupScheduler {
   async runNow(databaseId: string): Promise<void> {

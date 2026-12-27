@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import { RemoteBuilder } from "../../../../../src/modules/applications/infrastructure/source/remote-builder";
-import { RemoteShell } from "../../../../../src/shared/infrastructure/ssh/remote-shell";
-import { shellWords, startSshServer } from "../../../../support/ssh-server";
+import { RemoteBuilder } from "@/modules/applications/infrastructure/source/remote-builder";
+import { RemoteShell } from "@/shared/infrastructure/ssh/remote-shell";
+import { shellWords, startSshServer } from "@test/support/ssh-server";
 
-import type { FakeSshServer, SshAnswer } from "../../../../support/ssh-server";
+import type { FakeSshServer, SshAnswer } from "@test/support/ssh-server";
 
 /**
  * Cloning and building on a remote server. Written against the methods as they

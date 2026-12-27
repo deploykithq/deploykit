@@ -4,10 +4,10 @@ import {
   sshDockerHealthCheck,
   sshGetServerInfo,
   sshInstallDocker,
-} from "../../../../../src/modules/servers/infrastructure/runtime/remote-machine";
-import { startSshServer } from "../../../../support/ssh-server";
+} from "@/modules/servers/infrastructure/runtime/remote-machine";
+import { startSshServer } from "@test/support/ssh-server";
 
-import type { FakeSshServer, SshAnswer } from "../../../../support/ssh-server";
+import type { FakeSshServer, SshAnswer } from "@test/support/ssh-server";
 
 /**
  * What a remote server is asked, and what is made of its answers. Written

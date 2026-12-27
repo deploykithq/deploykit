@@ -1,5 +1,5 @@
-import type { ProjectAccess } from "../../../shared/domain/project-access";
-import type { ProjectRole } from "../../../shared/domain/project-role";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
 
 /** Port: what a user may do with a database, by its project. */
 export interface DatabaseAccess extends Pick<ProjectAccess, "roleIn"> {

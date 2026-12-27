@@ -1,5 +1,5 @@
-import type { ApplicationState } from "../../domain/application.entity";
-import type { Commit } from "../../domain/deployment.entity";
+import type { ApplicationState } from "@/modules/applications/domain/application.entity";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
 
 export interface CloneOptions {
   url: string;

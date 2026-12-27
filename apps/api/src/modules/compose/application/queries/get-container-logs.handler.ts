@@ -1,9 +1,9 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findStack, requireRole } from "../find-stack";
+import { DomainError } from "@/shared/domain/errors";
+import { findStack, requireRole } from "@/modules/compose/application/find-stack";
 
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackRuntime } from "../../domain/stack-runtime";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackRuntime } from "@/modules/compose/domain/stack-runtime";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { GetContainerLogsQuery } from "./get-container-logs.query";
 
 export class GetContainerLogsHandler {

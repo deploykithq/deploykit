@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { BackupConfig } from "../../domain/database.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { BackupConfig } from "@/modules/databases/domain/database.entity";
 
 export class UpdateBackupConfigCommand {
   constructor(

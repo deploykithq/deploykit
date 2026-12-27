@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Database } from "../../../../../src/modules/databases/domain/database.entity";
-import { LocalBackupFiles } from "../../../../../src/modules/databases/infrastructure/runtime/local-backup-files";
+import { Database } from "@/modules/databases/domain/database.entity";
+import { LocalBackupFiles } from "@/modules/databases/infrastructure/runtime/local-backup-files";
 
-import type { DatabaseType } from "../../../../../src/modules/databases/domain/database.entity";
+import type { DatabaseType } from "@/modules/databases/domain/database.entity";
 
 const h = vi.hoisted(() => ({ root: "", exec: vi.fn() }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({ docker: { execInContainer: h.exec } }),
 }));
 vi.mock("fs", async (orig) => {

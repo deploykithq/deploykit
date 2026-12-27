@@ -1,5 +1,5 @@
-import { builtImage } from "../../../shared/domain/built-image";
-import { DomainError } from "../../../shared/domain/errors";
+import { builtImage } from "@/shared/domain/built-image";
+import { DomainError } from "@/shared/domain/errors";
 import { assertValidVolume } from "./volume";
 
 import type { ScalingPolicy } from "./autoscaling";

@@ -1,8 +1,8 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findApp } from "../find-app";
+import { DomainError } from "@/shared/domain/errors";
+import { findApp } from "@/modules/github/application/find-app";
 
-import type { GithubAppRepository } from "../../domain/github-app.repository";
-import type { GithubAudit } from "../github-audit";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
+import type { GithubAudit } from "@/modules/github/application/github-audit";
 import type { DisconnectAppCommand } from "./disconnect-app.command";
 
 export class DisconnectAppHandler {

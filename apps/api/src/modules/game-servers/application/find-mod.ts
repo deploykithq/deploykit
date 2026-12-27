@@ -1,8 +1,8 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { GameServer } from "../domain/game-server.entity";
-import type { Mod } from "../domain/mod";
-import type { ModRepository } from "../domain/mod.repository";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { Mod } from "@/modules/game-servers/domain/mod";
+import type { ModRepository } from "@/modules/game-servers/domain/mod.repository";
 
 export const findMod = async (
   mods: ModRepository,

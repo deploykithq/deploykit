@@ -1,5 +1,5 @@
-import type { Sessions } from "../../domain/sessions";
-import type { AccountsAudit } from "../accounts-audit";
+import type { Sessions } from "@/modules/accounts/domain/sessions";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { LogoutCommand } from "./logout.command";
 
 export class LogoutHandler {

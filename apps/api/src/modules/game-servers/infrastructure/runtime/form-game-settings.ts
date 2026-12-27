@@ -1,13 +1,17 @@
 import { validateGameValues } from "@deploykit/shared";
 
-import { allValues, resolveImage, substitutionValues } from "../containers/game-server";
-import { resolveVariables } from "../../../../shared/infrastructure/registry/template-variables";
-import { DomainError } from "../../../../shared/domain/errors";
-import { toRow } from "../persistence/game-server.mapper";
+import {
+  allValues,
+  resolveImage,
+  substitutionValues,
+} from "@/modules/game-servers/infrastructure/containers/game-server";
+import { resolveVariables } from "@/shared/infrastructure/registry/template-variables";
+import { DomainError } from "@/shared/domain/errors";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
 import type { GameSpecT } from "@deploykit/shared";
-import type { Game } from "../../domain/game";
-import type { GameSettings } from "../../domain/game-settings";
+import type { Game } from "@/modules/game-servers/domain/game";
+import type { GameSettings } from "@/modules/game-servers/domain/game-settings";
 
 type Errors = Record<string, string>;
 

@@ -1,5 +1,5 @@
 import { GitHubApiError } from "./github-client";
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 /** Runs it, telling the user what GitHub said if it fails. */
 export const askingGithub = async <T>(fallback: string, ask: () => Promise<T>): Promise<T> => {

@@ -1,21 +1,21 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { Deployment } from "../../domain/deployment.entity";
-import { alreadyDeploying } from "../deployment-launcher";
-import { applicationNotFound } from "../find-application";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
+import { alreadyDeploying } from "@/modules/applications/application/deployment-launcher";
+import { applicationNotFound } from "@/modules/applications/application/find-application";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { Application } from "../../domain/application.entity";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { DeploymentQueue } from "../../domain/deployment-queue";
-import type { DeploymentState } from "../../domain/deployment.entity";
-import type { DeploymentRepository } from "../../domain/deployment.repository";
-import type { Domain } from "../../domain/domain";
-import type { DomainRepository } from "../../domain/domain.repository";
-import type { StatusEvents } from "../../domain/status-events";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { DeploymentQueue } from "@/modules/applications/domain/deployment-queue";
+import type { DeploymentState } from "@/modules/applications/domain/deployment.entity";
+import type { DeploymentRepository } from "@/modules/applications/domain/deployment.repository";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { StatusEvents } from "@/modules/applications/domain/status-events";
 import type { RollbackApplicationCommand } from "./rollback-application.command";
 
 export class RollbackApplicationHandler {

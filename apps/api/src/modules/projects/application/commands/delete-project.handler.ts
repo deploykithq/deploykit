@@ -1,6 +1,6 @@
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ProjectServices } from "../../domain/project-services";
-import type { ProjectRepository } from "../../domain/project.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ProjectServices } from "@/modules/projects/domain/project-services";
+import type { ProjectRepository } from "@/modules/projects/domain/project.repository";
 import type { DeleteProjectCommand } from "./delete-project.command";
 
 export class DeleteProjectHandler {

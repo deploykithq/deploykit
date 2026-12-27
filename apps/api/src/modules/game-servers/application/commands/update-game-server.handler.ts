@@ -1,13 +1,16 @@
-import { splitSecrets } from "../../domain/game";
+import { splitSecrets } from "@/modules/game-servers/domain/game";
 
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { GameServer, GameServerSettings } from "../../domain/game-server.entity";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameSettings } from "../../domain/game-settings";
-import type { HostPorts } from "../../domain/host-ports";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type {
+  GameServer,
+  GameServerSettings,
+} from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameSettings } from "@/modules/game-servers/domain/game-settings";
+import type { HostPorts } from "@/modules/game-servers/domain/host-ports";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { GameServerChanges, UpdateGameServerCommand } from "./update-game-server.command";
 
 /** Settings are part of the container, so changing them rebuilds it. */

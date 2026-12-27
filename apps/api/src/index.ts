@@ -1,4 +1,4 @@
-import "./shared/infrastructure/env-file";
+import "@/shared/infrastructure/env-file";
 
 import { createServer } from "http";
 import Fastify from "fastify";
@@ -7,30 +7,30 @@ import {
   fastifyTRPCPlugin,
   type FastifyTRPCPluginOptions,
 } from "@trpc/server/adapters/fastify";
-import { appRouter, type AppRouter } from "./routers/index";
+import { appRouter, type AppRouter } from "@/routers/index";
 import { createContext } from "./trpc";
-import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./shared/infrastructure/docker/docker-daemon";
-import { GAME_NETWORK } from "./modules/game-servers/game-servers.api";
-import { initSocket } from "./shared/infrastructure/realtime/socket";
-import { userOfAccessToken } from "./modules/accounts/accounts.api";
+import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "@/shared/infrastructure/docker/docker-daemon";
+import { GAME_NETWORK } from "@/modules/game-servers/game-servers.api";
+import { initSocket } from "@/shared/infrastructure/realtime/socket";
+import { userOfAccessToken } from "@/modules/accounts/accounts.api";
 import {
   checkComposeSupport,
   checkTemplateRegistry,
   startComposeDeployWorker,
-} from "./modules/compose/compose.module";
-import { restoreBackupSchedules, startBackupWorker } from "./modules/databases/databases.module";
+} from "@/modules/compose/compose.module";
+import { restoreBackupSchedules, startBackupWorker } from "@/modules/databases/databases.module";
 import {
   registerGameFileRoutes,
   restoreGameBackupSchedules,
   startGameBackupWorker,
-} from "./modules/game-servers/game-servers.module";
-import { restoreTaskSchedules, startTaskWorker } from "./modules/tasks/tasks.module";
-import { registerTerminal } from "./modules/terminal/terminal.module";
+} from "@/modules/game-servers/game-servers.module";
+import { restoreTaskSchedules, startTaskWorker } from "@/modules/tasks/tasks.module";
+import { registerTerminal } from "@/modules/terminal/terminal.module";
 import {
   prewarmImageScanner,
   startAutoscaleScheduler,
   startDeployWorker,
-} from "./modules/applications/applications.module";
+} from "@/modules/applications/applications.module";
 import {
   logViewers,
   startAuditCleanupScheduler,
@@ -39,17 +39,17 @@ import {
   startLogCollector,
   startMetricsRollupScheduler,
   startMetricsScheduler,
-} from "./modules/monitoring/monitoring.module";
+} from "@/modules/monitoring/monitoring.module";
 import {
   canViewDeployment,
   canViewService,
   canViewTaskRun,
-} from "./modules/projects/projects.api";
-import { startImageCleanupScheduler } from "./modules/servers/servers.module";
-import { registerJsonParser, registerWebhookRoutes } from "./modules/webhooks/webhooks.module";
-import { addRequestGuards, DEFAULT_BODY_LIMIT } from "./shared/infrastructure/http/request-guards";
-import { addSecurityHeaders } from "./shared/infrastructure/http/security-headers";
-import { checkSecrets } from "./shared/infrastructure/security/check-secrets";
+} from "@/modules/projects/projects.api";
+import { startImageCleanupScheduler } from "@/modules/servers/servers.module";
+import { registerJsonParser, registerWebhookRoutes } from "@/modules/webhooks/webhooks.module";
+import { addRequestGuards, DEFAULT_BODY_LIMIT } from "@/shared/infrastructure/http/request-guards";
+import { addSecurityHeaders } from "@/shared/infrastructure/http/security-headers";
+import { checkSecrets } from "@/shared/infrastructure/security/check-secrets";
 
 const PORT = parseInt(process.env.API_PORT || "3001", 10);
 

@@ -1,10 +1,10 @@
-import { DomainError } from "../../../shared/domain/errors";
-import { assertCanOperate } from "../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ProjectAccess } from "../../../shared/domain/project-access";
-import type { Channel } from "../domain/channel";
-import type { ChannelRepository } from "../domain/channel.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { Channel } from "@/modules/notifications/domain/channel";
+import type { ChannelRepository } from "@/modules/notifications/domain/channel.repository";
 
 export const channelNotFound = () => new DomainError("NOT_FOUND", "Notification channel not found");
 

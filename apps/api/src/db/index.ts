@@ -1,8 +1,8 @@
-import "../shared/infrastructure/env-file";
+import "@/shared/infrastructure/env-file";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import * as schema from "./schema/index";
+import * as schema from "@/db/schema/index";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {

@@ -1,8 +1,8 @@
-import { findServer } from "../find";
+import { findServer } from "@/modules/servers/application/find";
 
-import type { ServerHealth } from "../../domain/server.entity";
-import type { ServerRepository } from "../../domain/server.repository";
-import type { ServerHost } from "../../domain/server-host";
+import type { ServerHealth } from "@/modules/servers/domain/server.entity";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { ServerHost } from "@/modules/servers/domain/server-host";
 
 export class CheckServerHealthHandler {
   constructor(

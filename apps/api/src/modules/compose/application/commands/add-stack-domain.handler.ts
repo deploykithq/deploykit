@@ -1,12 +1,12 @@
-import { assertServiceExists, createStackDomain } from "../../domain/stack-domain";
-import { findOperable } from "../find-stack";
+import { assertServiceExists, createStackDomain } from "@/modules/compose/domain/stack-domain";
+import { findOperable } from "@/modules/compose/application/find-stack";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ComposeFiles } from "../../domain/compose-files";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackDomain } from "../../domain/stack-domain";
-import type { StackDomainRepository } from "../../domain/stack-domain.repository";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackDomain } from "@/modules/compose/domain/stack-domain";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { AddStackDomainCommand } from "./add-stack-domain.command";
 
 export class AddStackDomainHandler {

@@ -8,12 +8,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const redisMock = { get: vi.fn(), set: vi.fn(), del: vi.fn(), keys: vi.fn() };
 
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisMock,
 }));
-vi.mock("../../../../../src/shared/infrastructure/security/ssrf", () => ({ assertSafeUrl: async () => {} }));
+vi.mock("@/shared/infrastructure/security/ssrf", () => ({ assertSafeUrl: async () => {} }));
 
-const { listGames, getGame, refreshGameCatalog } = await import("../../../../../src/modules/game-servers/infrastructure/catalogues/game-catalog");
+const { listGames, getGame, refreshGameCatalog } = await import("@/modules/game-servers/infrastructure/catalogues/game-catalog");
 
 const REGISTRY = "https://registry.test/catalogue";
 const HOUR = 60 * 60 * 1000;

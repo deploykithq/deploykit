@@ -1,4 +1,4 @@
-import type { StackMount } from "../../domain/stack.entity";
+import type { StackMount } from "@/modules/compose/domain/stack.entity";
 
 /** What `GetStackHandler` has to know of a detail to hide its secrets. */
 export interface StackDetail {

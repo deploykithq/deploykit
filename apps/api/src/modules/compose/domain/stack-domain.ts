@@ -1,4 +1,4 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 /** A hostname routed to one service of a stack. */
 export interface StackDomain {

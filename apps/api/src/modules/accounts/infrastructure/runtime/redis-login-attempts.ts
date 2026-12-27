@@ -1,7 +1,7 @@
-import { isRateLimited } from "../../../../shared/infrastructure/redis/redis";
-import { DomainError } from "../../../../shared/domain/errors";
+import { isRateLimited } from "@/shared/infrastructure/redis/redis";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { LoginAttempts } from "../../domain/login-attempts";
+import type { LoginAttempts } from "@/modules/accounts/domain/login-attempts";
 
 const MAX = 10;
 const WINDOW_MS = 60_000;

@@ -1,9 +1,9 @@
-import { createGithubApp, installUrlOf, toPublicApp } from "../domain/github-app";
+import { createGithubApp, installUrlOf, toPublicApp } from "@/modules/github/domain/github-app";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { SecretBox } from "../../../shared/domain/secret-box";
-import type { NewGithubApp, PublicGithubApp } from "../domain/github-app";
-import type { GithubAppRepository } from "../domain/github-app.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { NewGithubApp, PublicGithubApp } from "@/modules/github/domain/github-app";
+import type { GithubAppRepository } from "@/modules/github/domain/github-app.repository";
 import type { GithubAudit } from "./github-audit";
 
 export interface ConnectedApp {

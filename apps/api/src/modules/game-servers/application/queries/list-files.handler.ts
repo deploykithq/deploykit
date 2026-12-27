@@ -1,5 +1,5 @@
-import type { FileEntry, GameFiles } from "../../domain/game-files";
-import type { GameServerFinder } from "../game-server-finder";
+import type { FileEntry, GameFiles } from "@/modules/game-servers/domain/game-files";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ListFilesQuery } from "./list-files.query";
 
 export class ListFilesHandler {

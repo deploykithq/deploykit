@@ -1,7 +1,7 @@
 import { and, eq, inArray, or } from "drizzle-orm";
 import { stringify } from "yaml";
 
-import { db } from "../../../../db/index";
+import { db } from "@/db/index";
 import {
   applications,
   composeDomains,
@@ -13,8 +13,8 @@ import {
   scheduledTasks,
   servers,
   users,
-} from "../../../../db/schema/index";
-import { decrypt, decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
+} from "@/db/schema/index";
+import { decrypt, decryptEnvVars } from "@/shared/infrastructure/security/encryption";
 import { buildManifest } from "./config-manifest";
 
 import type { SQL } from "drizzle-orm";

@@ -3,7 +3,7 @@ import { ghRequest, GitHubApiError } from "./github-client";
 import { askingGithub } from "./github-errors";
 import { installationFrom } from "./github-json";
 
-import type { AppCredentials, AppIdentity, GithubApi } from "../../domain/github-api";
+import type { AppCredentials, AppIdentity, GithubApi } from "@/modules/github/domain/github-api";
 import type { InstallationJsonI } from "./github-json";
 
 interface AppJsonI {

@@ -1,12 +1,12 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { GameImages } from "../../domain/game-images";
-import type { GameServerJobs } from "../../domain/game-server-jobs";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { BackupLauncher } from "../backup-launcher";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameImages } from "@/modules/game-servers/domain/game-images";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { UpdateImageCommand } from "./update-image.command";
 
 export class UpdateImageHandler {

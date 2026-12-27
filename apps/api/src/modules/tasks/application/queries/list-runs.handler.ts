@@ -1,4 +1,4 @@
-import type { TaskGuard } from "../task-guard";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
 import type { ListRunsQuery } from "./list-runs.query";
 import type { TaskRunReadModel } from "./task-run.read-model";
 

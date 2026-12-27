@@ -1,12 +1,12 @@
-import { Task } from "../../domain/task.entity";
-import { viewOf } from "../task-view";
+import { Task } from "@/modules/tasks/domain/task.entity";
+import { viewOf } from "@/modules/tasks/application/task-view";
 
-import type { CronCalendar } from "../../domain/cron-calendar";
-import type { TaskRepository } from "../../domain/task.repository";
-import type { TaskSchedule } from "../../domain/task-schedule";
-import type { TaskAudit } from "../task-audit";
-import type { TaskGuard } from "../task-guard";
-import type { TaskView } from "../task-view";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskSchedule } from "@/modules/tasks/domain/task-schedule";
+import type { TaskAudit } from "@/modules/tasks/application/task-audit";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
+import type { TaskView } from "@/modules/tasks/application/task-view";
 import type { CreateTaskCommand } from "./create-task.command";
 
 export class CreateTaskHandler {

@@ -2,27 +2,27 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
-import { invalidateRepositoryCache } from "./infrastructure/runtime/github-app";
-import { aesSecretBox as secretBox } from "../../shared/infrastructure/security/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
-import { projectAccess } from "../projects/projects.api";
-import { AppRegistrar } from "./application/app-registrar";
-import { CompleteManifestHandler } from "./application/commands/complete-manifest.handler";
-import { ConnectAppHandler } from "./application/commands/connect-app.handler";
-import { DisconnectAppHandler } from "./application/commands/disconnect-app.handler";
-import { FollowInstallationsHandler } from "./application/commands/follow-installations.handler";
-import { SyncInstallationHandler } from "./application/commands/sync-installation.handler";
-import { SyncInstallationsHandler } from "./application/commands/sync-installations.handler";
-import { TestAppHandler } from "./application/commands/test-app.handler";
-import { BrowseRepositoriesHandler } from "./application/queries/browse-repositories.handler";
-import { GetGithubStatusHandler } from "./application/queries/get-github-status.handler";
-import { DrizzleGithubAppRepository } from "./infrastructure/persistence/drizzle-github-app.repository";
-import { DrizzleInstallationRepository } from "./infrastructure/persistence/drizzle-installation.repository";
-import { manifestAppRegistration as registration } from "./infrastructure/runtime/manifest-app-registration";
-import { pemPrivateKeys as keys } from "./infrastructure/runtime/pem-private-keys";
-import { restGithubApi as api } from "./infrastructure/runtime/rest-github-api";
-import { createGithubRouter } from "./infrastructure/trpc/github.router";
+import { db } from "@/db/index";
+import { invalidateRepositoryCache } from "@/modules/github/infrastructure/runtime/github-app";
+import { aesSecretBox as secretBox } from "@/shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "@/shared/infrastructure/audit/audit.adapter";
+import { projectAccess } from "@/modules/projects/projects.api";
+import { AppRegistrar } from "@/modules/github/application/app-registrar";
+import { CompleteManifestHandler } from "@/modules/github/application/commands/complete-manifest.handler";
+import { ConnectAppHandler } from "@/modules/github/application/commands/connect-app.handler";
+import { DisconnectAppHandler } from "@/modules/github/application/commands/disconnect-app.handler";
+import { FollowInstallationsHandler } from "@/modules/github/application/commands/follow-installations.handler";
+import { SyncInstallationHandler } from "@/modules/github/application/commands/sync-installation.handler";
+import { SyncInstallationsHandler } from "@/modules/github/application/commands/sync-installations.handler";
+import { TestAppHandler } from "@/modules/github/application/commands/test-app.handler";
+import { BrowseRepositoriesHandler } from "@/modules/github/application/queries/browse-repositories.handler";
+import { GetGithubStatusHandler } from "@/modules/github/application/queries/get-github-status.handler";
+import { DrizzleGithubAppRepository } from "@/modules/github/infrastructure/persistence/drizzle-github-app.repository";
+import { DrizzleInstallationRepository } from "@/modules/github/infrastructure/persistence/drizzle-installation.repository";
+import { manifestAppRegistration as registration } from "@/modules/github/infrastructure/runtime/manifest-app-registration";
+import { pemPrivateKeys as keys } from "@/modules/github/infrastructure/runtime/pem-private-keys";
+import { restGithubApi as api } from "@/modules/github/infrastructure/runtime/rest-github-api";
+import { createGithubRouter } from "@/modules/github/infrastructure/trpc/github.router";
 
 const audit = createAuditLog(db);
 const apps = new DrizzleGithubAppRepository(db);

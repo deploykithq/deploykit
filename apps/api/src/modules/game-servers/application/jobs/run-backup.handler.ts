@@ -1,13 +1,18 @@
-import { beginBackup, completeBackup, createBackup, failBackup } from "../../domain/game-backup";
+import {
+  beginBackup,
+  completeBackup,
+  createBackup,
+  failBackup,
+} from "@/modules/game-servers/domain/game-backup";
 
-import type { BackupNews } from "../../domain/backup-news";
-import type { BackupTrigger, GameBackup } from "../../domain/game-backup";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameConsole } from "../../domain/game-console";
-import type { GameServer } from "../../domain/game-server.entity";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { WorldArchives } from "../../domain/world-archives";
+import type { BackupNews } from "@/modules/game-servers/domain/backup-news";
+import type { BackupTrigger, GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameConsole } from "@/modules/game-servers/domain/game-console";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { WorldArchives } from "@/modules/game-servers/domain/world-archives";
 import type { BackupRetention } from "./backup-retention";
 
 export interface BackupJob {

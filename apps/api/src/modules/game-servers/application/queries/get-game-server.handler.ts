@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canViewSecrets } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { canViewSecrets } from "@/shared/domain/project-role";
 
-import type { ProjectRole } from "../../../../shared/domain/project-role";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { HostAddress } from "../../domain/host-address";
-import type { GameServerFinder } from "../game-server-finder";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { HostAddress } from "@/modules/game-servers/domain/host-address";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { GameServerDetail, GameServerReadModel } from "./game-server.read-model";
 import type { GetGameServerQuery } from "./get-game-server.query";
 

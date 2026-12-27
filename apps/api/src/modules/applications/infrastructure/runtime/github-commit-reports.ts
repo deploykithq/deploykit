@@ -1,6 +1,6 @@
 import { publishDeployStatus, reportDeployOutcome, upsertPreviewComment } from "./github-status";
 
-import type { CommitReports } from "../../domain/commit-reports";
+import type { CommitReports } from "@/modules/applications/domain/commit-reports";
 
 export const githubCommitReports: CommitReports = {
   queued: (deploymentId, description) =>

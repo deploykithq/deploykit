@@ -1,4 +1,4 @@
-import type { MeasuredHours } from "../../domain/status-page";
+import type { MeasuredHours } from "@/modules/monitoring/domain/status-page";
 
 export interface StatusPageProject {
   id: string;

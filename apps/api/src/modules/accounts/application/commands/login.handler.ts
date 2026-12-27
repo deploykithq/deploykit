@@ -1,9 +1,12 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { LoginAttempts } from "../../domain/login-attempts";
-import type { PasswordHasher } from "../../domain/password-hasher";
-import type { UserRepository } from "../../domain/user.repository";
-import type { SessionStarter, StartedSession } from "../session-starter";
+import type { LoginAttempts } from "@/modules/accounts/domain/login-attempts";
+import type { PasswordHasher } from "@/modules/accounts/domain/password-hasher";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type {
+  SessionStarter,
+  StartedSession,
+} from "@/modules/accounts/application/session-starter";
 import type { LoginCommand } from "./login.command";
 
 export class LoginHandler {

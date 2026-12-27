@@ -1,17 +1,21 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { canHaveCertificate, createStackDomain } from "../../domain/stack-domain";
-import { Stack } from "../../domain/stack.entity";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { canHaveCertificate, createStackDomain } from "@/modules/compose/domain/stack-domain";
+import { Stack } from "@/modules/compose/domain/stack.entity";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ComposeFiles } from "../../domain/compose-files";
-import type { Hostnames } from "../../domain/hostnames";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackDomainRepository } from "../../domain/stack-domain.repository";
-import type { StackRepository } from "../../domain/stack.repository";
-import type { ResolvedTemplate, Template, TemplateCatalog } from "../../domain/template-catalog";
-import type { StackLauncher } from "../stack-launcher";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { Hostnames } from "@/modules/compose/domain/hostnames";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
+import type {
+  ResolvedTemplate,
+  Template,
+  TemplateCatalog,
+} from "@/modules/compose/domain/template-catalog";
+import type { StackLauncher } from "@/modules/compose/application/stack-launcher";
 import type { DeployTemplateCommand, DeployTemplateInput } from "./deploy-template.command";
 
 export interface DeployedTemplate {

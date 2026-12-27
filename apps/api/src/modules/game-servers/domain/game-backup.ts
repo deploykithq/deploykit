@@ -1,4 +1,4 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 /** Why it was made. Those that start with "pre" are safety backups. */
 export type BackupTrigger =

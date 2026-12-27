@@ -1,7 +1,7 @@
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 import type { DashboardProject, DashboardReadModel } from "./dashboard.read-model";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

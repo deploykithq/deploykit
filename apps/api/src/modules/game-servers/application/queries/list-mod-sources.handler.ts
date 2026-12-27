@@ -1,8 +1,8 @@
-import { findGame } from "../find-game";
+import { findGame } from "@/modules/game-servers/application/find-game";
 
-import type { GameCatalog } from "../../domain/game-catalog";
-import type { ModCatalog, ModSourceStatus } from "../../domain/mod-catalog";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameCatalog } from "@/modules/game-servers/domain/game-catalog";
+import type { ModCatalog, ModSourceStatus } from "@/modules/game-servers/domain/mod-catalog";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ListModSourcesQuery } from "./list-mod-sources.query";
 
 /** Where a game's mods can come from, and whether each source works now. */

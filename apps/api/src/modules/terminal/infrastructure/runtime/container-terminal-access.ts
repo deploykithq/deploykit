@@ -1,9 +1,9 @@
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { userOfAccessToken } from "../../../accounts/accounts.api";
-import { TerminalRefused } from "../../domain/terminal-access";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { userOfAccessToken } from "@/modules/accounts/accounts.api";
+import { TerminalRefused } from "@/modules/terminal/domain/terminal-access";
 import { terminalAccess } from "./terminal-role";
 
-import type { TerminalAccess } from "../../domain/terminal-access";
+import type { TerminalAccess } from "@/modules/terminal/domain/terminal-access";
 
 /** Both roles: operator on the instance, and on the project that owns the container. */
 export const containerTerminalAccess: TerminalAccess = {

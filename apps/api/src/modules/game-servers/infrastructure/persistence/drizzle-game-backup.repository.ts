@@ -1,10 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import { gameServerBackups } from "../../../../db/schema/index";
+import { gameServerBackups } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { GameBackup } from "../../domain/game-backup";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
+import type { DB } from "@/db/index";
+import type { GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
 
 export class DrizzleGameBackupRepository implements GameBackupRepository {
   constructor(private readonly db: DB) {}

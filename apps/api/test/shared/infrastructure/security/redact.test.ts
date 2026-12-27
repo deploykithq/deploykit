@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { redactSecrets } from "../../../../src/shared/infrastructure/security/redact";
+import { redactSecrets } from "@/shared/infrastructure/security/redact";
 
 describe("redactSecrets", () => {
   it("redacts a GitHub App installation token", () => {

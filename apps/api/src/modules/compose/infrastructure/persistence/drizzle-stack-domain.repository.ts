@@ -1,10 +1,10 @@
 import { asc, eq } from "drizzle-orm";
 
-import { composeDomains } from "../../../../db/schema/index";
+import { composeDomains } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { StackDomain } from "../../domain/stack-domain";
-import type { StackDomainRepository } from "../../domain/stack-domain.repository";
+import type { DB } from "@/db/index";
+import type { StackDomain } from "@/modules/compose/domain/stack-domain";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
 
 /** A domain has no behaviour, so its row is the domain object. */
 export class DrizzleStackDomainRepository implements StackDomainRepository {

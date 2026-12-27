@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { metricSamples } from "../../../../../src/db/schema/index";
-import { createTestDb } from "../../../../support/test-db";
-import { DrizzleStatusPageReadModel } from "../../../../../src/modules/monitoring/infrastructure/persistence/drizzle-status-page.read-model";
+import { metricSamples } from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
+import { DrizzleStatusPageReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-status-page.read-model";
 
-import type { DB } from "../../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 let db: DB;
 let close: () => Promise<void>;

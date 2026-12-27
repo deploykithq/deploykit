@@ -1,8 +1,8 @@
-import { findVisible } from "../find-database";
+import { findVisible } from "@/modules/databases/application/find-database";
 
-import type { BackupFile, BackupFiles } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { BackupFile, BackupFiles } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { ListBackupsQuery } from "./list-backups.query";
 
 export class ListBackupsHandler {

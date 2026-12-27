@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ModSearch } from "../../domain/mod-catalog";
+import type { Actor } from "@/shared/application/actor";
+import type { ModSearch } from "@/modules/game-servers/domain/mod-catalog";
 
 export class SearchModpacksQuery {
   constructor(

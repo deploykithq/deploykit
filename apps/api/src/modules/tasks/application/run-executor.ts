@@ -1,11 +1,11 @@
-import { RUNS_KEPT } from "../domain/task-run.entity";
+import { RUNS_KEPT } from "@/modules/tasks/domain/task-run.entity";
 
-import type { CommandRunner } from "../domain/command-runner";
-import type { RunEvents } from "../domain/run-events";
-import type { RunOutput, RunOutputs } from "../domain/run-output";
-import type { CommandResult, TaskRun } from "../domain/task-run.entity";
-import type { TaskRunRepository } from "../domain/task-run.repository";
-import type { TaskRepository } from "../domain/task.repository";
+import type { CommandRunner } from "@/modules/tasks/domain/command-runner";
+import type { RunEvents } from "@/modules/tasks/domain/run-events";
+import type { RunOutput, RunOutputs } from "@/modules/tasks/domain/run-output";
+import type { CommandResult, TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
 
 /** Runs a stored run to its end and records how it went. */
 export class RunExecutor {

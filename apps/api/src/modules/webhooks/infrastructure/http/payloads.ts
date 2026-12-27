@@ -1,4 +1,4 @@
-import type { Commit, PullRequest, Push } from "../../domain/delivery";
+import type { Commit, PullRequest, Push } from "@/modules/webhooks/domain/delivery";
 
 /**
  * Reads what each site sends. The bodies are not validated as a whole: only

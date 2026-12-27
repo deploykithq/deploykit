@@ -1,8 +1,8 @@
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { usageIn } from "../../../../shared/infrastructure/docker/container-usage";
-import { localDocker } from "../../../../shared/infrastructure/docker/local-docker";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { usageIn } from "@/shared/infrastructure/docker/container-usage";
+import { localDocker } from "@/shared/infrastructure/docker/local-docker";
 
-import type { Container, Containers } from "../../domain/containers";
+import type { Container, Containers } from "@/modules/monitoring/domain/containers";
 
 /** The part of `docker system df` that is used here. */
 interface DiskReportI {

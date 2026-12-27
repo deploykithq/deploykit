@@ -1,9 +1,9 @@
-import { findOperable } from "../find-stack";
+import { findOperable } from "@/modules/compose/application/find-stack";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ComposeFiles } from "../../domain/compose-files";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { UpdateComposeFileCommand } from "./update-compose-file.command";
 
 export class UpdateComposeFileHandler {

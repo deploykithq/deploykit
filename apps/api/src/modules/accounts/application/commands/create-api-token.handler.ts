@@ -1,9 +1,13 @@
-import { assertRoomForToken, createApiToken, toPublicToken } from "../../domain/api-token";
+import {
+  assertRoomForToken,
+  createApiToken,
+  toPublicToken,
+} from "@/modules/accounts/domain/api-token";
 
-import type { PublicApiToken } from "../../domain/api-token";
-import type { ApiTokenRepository } from "../../domain/api-token.repository";
-import type { TokenMaker } from "../../domain/token-maker";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PublicApiToken } from "@/modules/accounts/domain/api-token";
+import type { ApiTokenRepository } from "@/modules/accounts/domain/api-token.repository";
+import type { TokenMaker } from "@/modules/accounts/domain/token-maker";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { CreateApiTokenCommand } from "./create-api-token.command";
 
 /** The answer is the only time the token itself leaves the server. */

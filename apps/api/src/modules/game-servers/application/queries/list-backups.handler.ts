@@ -1,6 +1,6 @@
-import type { GameBackup } from "../../domain/game-backup";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ListBackupsQuery } from "./list-backups.query";
 
 export class ListBackupsHandler {

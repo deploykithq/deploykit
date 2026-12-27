@@ -7,7 +7,7 @@ import {
   modEnvPending,
   renderModEnv,
   snapshotModEnv,
-} from "../../../../../src/modules/game-servers/infrastructure/catalogues/game-mods-env";
+} from "@/modules/game-servers/infrastructure/catalogues/game-mods-env";
 
 /**
  * A server's mod list becomes the env vars its image reads. The image does

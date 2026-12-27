@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { createGithubApp, installUrlOf, toPublicApp } from "../../../../src/modules/github/domain/github-app";
+import { createGithubApp, installUrlOf, toPublicApp } from "@/modules/github/domain/github-app";
 
 const app = createGithubApp({
   appId: 1,

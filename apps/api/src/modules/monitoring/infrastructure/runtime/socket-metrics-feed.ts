@@ -1,6 +1,6 @@
-import { getIO } from "../../../../shared/infrastructure/realtime/socket";
+import { getIO } from "@/shared/infrastructure/realtime/socket";
 
-import type { MetricsFeed } from "../../domain/metrics-feed";
+import type { MetricsFeed } from "@/modules/monitoring/domain/metrics-feed";
 
 export const socketMetricsFeed: MetricsFeed = {
   publish({ id, name, type }, sample, parts) {

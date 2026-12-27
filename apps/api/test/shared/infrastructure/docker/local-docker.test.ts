@@ -2,7 +2,7 @@ import { PassThrough } from "node:stream";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LocalDocker } from "../../../../src/shared/infrastructure/docker/local-docker";
+import { LocalDocker } from "@/shared/infrastructure/docker/local-docker";
 
 /** Docker's own API, with the containers and images it has. */
 const h = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
   wait: undefined as undefined | (() => Promise<{ StatusCode: number }>),
   stream: undefined as any,
 }));
-vi.mock("../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   ensureNetwork: async (name: string) => void h.done.push(`network ${name}`),
   connectToNetwork: async (id: string, name: string) => void h.done.push(`connect ${id} ${name}`),
   docker: {

@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 
-import { applications, composeServices, databases, servers } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Server } from "../../domain/server.entity";
+import { applications, composeServices, databases, servers } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Server } from "@/modules/servers/domain/server.entity";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { ServerT } from "../../../../db/schema/index";
-import type { ServerRepository } from "../../domain/server.repository";
+import type { DB } from "@/db/index";
+import type { ServerT } from "@/db/schema/index";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
 
 export class DrizzleServerRepository implements ServerRepository {
   /** Each server's row as last read or written, so `save` writes only changes. */

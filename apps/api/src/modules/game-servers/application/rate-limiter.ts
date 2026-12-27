@@ -1,6 +1,6 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { Actor } from "../../../shared/application/actor";
+import type { Actor } from "@/shared/application/actor";
 
 /** Port: counts how often something happens. */
 export interface RateLimiter {

@@ -1,14 +1,14 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import { taskRuns } from "../../../../db/schema/index";
+import { taskRuns } from "@/db/schema/index";
 import { ownedBy } from "./owned-by";
 
-import type { DB } from "../../../../db/index";
+import type { DB } from "@/db/index";
 import type {
   RunOutputDetail,
   TaskRunReadModel,
-} from "../../application/queries/task-run.read-model";
-import type { TaskTarget } from "../../domain/task-target";
+} from "@/modules/tasks/application/queries/task-run.read-model";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 const summariesFrom = (db: DB, target: TaskTarget, limit: number, taskId?: string) =>
   db.query.taskRuns.findMany({

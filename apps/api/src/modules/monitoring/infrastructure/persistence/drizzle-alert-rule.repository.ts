@@ -1,11 +1,11 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import { alertRules } from "../../../../db/schema/index";
+import { alertRules } from "@/db/schema/index";
 import { isServiceOf } from "./services-of";
 
-import type { DB } from "../../../../db/index";
-import type { AlertRule, AlertRuleChanges } from "../../domain/alert-rule";
-import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
+import type { DB } from "@/db/index";
+import type { AlertRule, AlertRuleChanges } from "@/modules/monitoring/domain/alert-rule";
+import type { AlertRuleRepository } from "@/modules/monitoring/domain/alert-rule.repository";
 
 export class DrizzleAlertRuleRepository implements AlertRuleRepository {
   constructor(private readonly db: DB) {}

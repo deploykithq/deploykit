@@ -6,16 +6,10 @@ import { dirname, join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  applications,
-  deployments,
-  domains,
-  githubApps,
-  projects,
-} from "../../../src/db/schema/index";
+import { applications, deployments, domains, githubApps, projects } from "@/db/schema/index";
 
 import type { AddressInfo } from "node:net";
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What happens to a job of the `deploy` queue: the real worker on a real
@@ -100,19 +94,19 @@ vi.mock("bullmq", async (orig) => ({
     on() {}
   },
 }));
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
+vi.mock("@/shared/infrastructure/deployments/deploy-lock", () => ({
   hasActiveDeployment: vi.fn(),
   tryAcquireDeployLock: vi.fn(),
   acquireDeployLock: async (id: string, token: string, onWait: () => void) => {
@@ -121,30 +115,30 @@ vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
   },
   releaseDeployLock: async (id: string, token: string) => did("unlock", id, token),
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitDeployLog: (_id: string, text: string) => void (h.logged += text),
   emitDeployStatus: (...args: unknown[]) => did("status", ...args),
   emitServiceStatus: vi.fn(),
 }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     did("notify", event);
     throw new Error("nobody listens");
   },
 }));
-vi.mock("../../../src/modules/applications/infrastructure/runtime/github-status", () => ({
+vi.mock("@/modules/applications/infrastructure/runtime/github-status", () => ({
   publishDeployStatus: async (...args: unknown[]) => did("github", ...args),
   reportDeployOutcome: async (...args: unknown[]) => did("outcome", ...args),
   upsertPreviewComment: vi.fn(),
 }));
-vi.mock("../../../src/modules/github/infrastructure/runtime/github-app", () => ({
+vi.mock("@/modules/github/infrastructure/runtime/github-app", () => ({
   getInstallationById: async (id: string) => (h.fail.installation ? null : { id }),
   getInstallationToken: async () => {
     did("token");
     return "ghs_app";
   },
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getImage: (tag: string) => ({
       remove: async () => {
@@ -165,7 +159,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
     },
   },
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => {
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => {
   let started: any;
   const start = (what: string) => async (options: any) => {
     started = options;
@@ -191,7 +185,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => {
   };
   return { getDockerForServer: async () => ({ docker, isRemote: h.remote }) };
 });
-vi.mock("../../../src/modules/applications/infrastructure/source/remote-builder", () => ({
+vi.mock("@/modules/applications/infrastructure/source/remote-builder", () => ({
   RemoteBuilder: class {
     async gitClone({ onLog, ...options }: any) {
       did("remote clone", options);
@@ -260,11 +254,10 @@ beforeAll(async () => {
   featureHead = git("rev-parse", "HEAD");
   git("checkout", "main");
 
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  const { startDeployWorker } =
-    await import("../../../src/modules/applications/applications.module");
+  const { startDeployWorker } = await import("@/modules/applications/applications.module");
   startDeployWorker();
 }, 60_000);
 afterAll(async () => {
@@ -287,9 +280,7 @@ const queue = async (values: Partial<typeof deployments.$inferInsert> = {}) => {
   )[0]!.id;
 };
 const environment = async (variables: Record<string, string>) =>
-  (await import("../../../src/shared/infrastructure/security/encryption")).encryptEnvVars(
-    variables,
-  );
+  (await import("@/shared/infrastructure/security/encryption")).encryptEnvVars(variables);
 
 beforeEach(async () => {
   vi.restoreAllMocks();
@@ -820,7 +811,7 @@ describe("one that does not work once started", () => {
 
 describe("the credentials", () => {
   const connect = async () => {
-    const { githubInstallations } = await import("../../../src/db/schema/index");
+    const { githubInstallations } = await import("@/db/schema/index");
     await db.delete(githubApps);
     const [app] = await db
       .insert(githubApps)
@@ -856,7 +847,7 @@ describe("the credentials", () => {
   it("are the App's, then its own token, then none", async () => {
     await run();
     expect(token()).toBeUndefined();
-    const { encrypt } = await import("../../../src/shared/infrastructure/security/encryption");
+    const { encrypt } = await import("@/shared/infrastructure/security/encryption");
     await configure({ sourceToken: encrypt("pat") });
     h.calls = [];
     await run();
@@ -876,7 +867,7 @@ describe("the credentials", () => {
 });
 
 it("a token never reaches the image, which .git may", async () => {
-  const { encrypt } = await import("../../../src/shared/infrastructure/security/encryption");
+  const { encrypt } = await import("@/shared/infrastructure/security/encryption");
   const url = "https://git.example.com/web";
   await configure({ repositoryUrl: url, sourceToken: encrypt("s3cret-pat") });
   // Git goes to the test's repository instead, if it is given the token.

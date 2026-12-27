@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canView } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { canView } from "@/shared/domain/project-role";
 
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 import type { GetProjectQuery } from "./get-project.query";
 import type { ProjectReadModel } from "./project.read-model";
 

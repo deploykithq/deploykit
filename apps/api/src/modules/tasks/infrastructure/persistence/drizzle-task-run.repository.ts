@@ -1,14 +1,14 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
-import { taskRuns } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { TaskRun } from "../../domain/task-run.entity";
-import { targetOf } from "../../domain/task-target";
+import { taskRuns } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import { targetOf } from "@/modules/tasks/domain/task-target";
 import { ownedBy } from "./owned-by";
 
-import type { DB } from "../../../../db/index";
-import type { TaskRunT } from "../../../../db/schema/index";
-import type { TaskRunRepository } from "../../domain/task-run.repository";
+import type { DB } from "@/db/index";
+import type { TaskRunT } from "@/db/schema/index";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
 
 export class DrizzleTaskRunRepository implements TaskRunRepository {
   /** Each run's row as last read or written, so `save` writes only changes. */

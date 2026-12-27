@@ -1,8 +1,11 @@
 import { access, mkdir } from "fs/promises";
 
-import { localComposeRunner } from "../../../../shared/infrastructure/compose/local-compose-runner";
-import { composeRoot } from "../../../../shared/infrastructure/compose/stack-files";
-import { listTemplates, registryUrl } from "../catalogue/template-catalog";
+import { localComposeRunner } from "@/shared/infrastructure/compose/local-compose-runner";
+import { composeRoot } from "@/shared/infrastructure/compose/stack-files";
+import {
+  listTemplates,
+  registryUrl,
+} from "@/modules/compose/infrastructure/catalogue/template-catalog";
 
 /**
  * Warn (don't fail) when Compose stacks cannot work on this host.

@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { SshKeyChanges } from "../../domain/ssh-key.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { SshKeyChanges } from "@/modules/servers/domain/ssh-key.entity";
 
 export class UpdateSshKeyCommand {
   constructor(

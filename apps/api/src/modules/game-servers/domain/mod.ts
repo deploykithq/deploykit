@@ -1,4 +1,4 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 export type ModSource = "modrinth" | "curseforge" | "steam-workshop";
 export type ModKind = "mod" | "plugin" | "modpack";

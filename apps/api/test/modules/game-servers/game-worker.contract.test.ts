@@ -7,9 +7,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import { gameSpecSchema } from "@deploykit/shared";
 
-import { gameServerBackups, gameServers, projects } from "../../../src/db/schema/index";
+import { gameServerBackups, gameServers, projects } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What happens to a job of the `game-backup` queue: the real worker on a real
@@ -53,46 +53,46 @@ vi.mock("bullmq", async (orig) => ({
     }
   },
 }));
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: (name: string) =>
     ({ "game-backup": { getJobs: async () => h.jobs } })[name] ?? {},
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", async (orig) => ({
-  ...(await orig<typeof import("../../../src/shared/infrastructure/docker/docker-daemon")>()),
+vi.mock("@/shared/infrastructure/docker/docker-daemon", async (orig) => ({
+  ...(await orig<typeof import("@/shared/infrastructure/docker/docker-daemon")>()),
   docker: { modem: { demuxStream: (stream: Readable, out: any) => stream.pipe(out) } },
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async ({ event, title }: any) => did("notify", event, title),
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     docker: { pullImage: async (image: string) => did("pull", image) },
   }),
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({
+vi.mock("@/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({
   getGame: async (id: string) => h.games[id] ?? null,
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-console", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-console")>()),
+vi.mock("@/modules/game-servers/infrastructure/containers/game-console", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-console")>()),
   isRunning: async () => h.running,
   sendConsoleCommand: async (_row: unknown, command: string) => did("console", command),
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/game-mods", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/catalogues/game-mods")>()),
+vi.mock("@/modules/game-servers/infrastructure/catalogues/game-mods", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/catalogues/game-mods")>()),
   loadModEnv: async () => h.modEnv,
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-files", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-files")>()),
+vi.mock("@/modules/game-servers/infrastructure/containers/game-files", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-files")>()),
   ensureHelper: async (_row: unknown, opts: any) => {
     did("helper", opts.name, opts.readOnly ? "ro" : "rw", opts.volumes);
     return {
@@ -118,8 +118,8 @@ vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-files"
     return { exitCode, stdout: "", stderr: exitCode ? "no way" : "" };
   },
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-server")>()),
+vi.mock("@/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-server")>()),
   get GAME_BACKUP_ROOT() {
     return h.root;
   },
@@ -157,13 +157,13 @@ const SPEC = {
 };
 
 const startWorker = async () => {
-  const { startGameBackupWorker } = await import("../../../src/modules/game-servers/game-servers.module");
+  const { startGameBackupWorker } = await import("@/modules/game-servers/game-servers.module");
   startGameBackupWorker();
 };
 
 beforeAll(async () => {
   h.root = fs.mkdtempSync(path.join(tmpdir(), "dk-games-"));
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
   await startWorker();

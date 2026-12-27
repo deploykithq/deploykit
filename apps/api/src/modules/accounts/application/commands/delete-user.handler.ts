@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { DeleteUserCommand } from "./delete-user.command";
 
 /** Deleting one that is already gone is not an error. */

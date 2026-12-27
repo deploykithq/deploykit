@@ -1,12 +1,12 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canOperate } from "../../../../shared/domain/project-role";
-import { toPublicInstallation } from "../../domain/installation";
+import { DomainError } from "@/shared/domain/errors";
+import { canOperate } from "@/shared/domain/project-role";
+import { toPublicInstallation } from "@/modules/github/domain/installation";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { GithubApi, Repository } from "../../domain/github-api";
-import type { Installation, PublicInstallation } from "../../domain/installation";
-import type { InstallationRepository } from "../../domain/installation.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { GithubApi, Repository } from "@/modules/github/domain/github-api";
+import type { Installation, PublicInstallation } from "@/modules/github/domain/installation";
+import type { InstallationRepository } from "@/modules/github/domain/installation.repository";
 
 /**
  * For picking a repository to deploy. Seeing an organization's repositories

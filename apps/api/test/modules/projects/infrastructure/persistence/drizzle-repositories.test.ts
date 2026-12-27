@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { projectMembers, projects, users } from "../../../../../src/db/schema/index";
-import { createTestDb } from "../../../../support/test-db";
-import { ProjectMember } from "../../../../../src/modules/projects/domain/project-member.entity";
-import { Project } from "../../../../../src/modules/projects/domain/project.entity";
-import { DrizzleProjectMemberRepository } from "../../../../../src/modules/projects/infrastructure/persistence/drizzle-project-member.repository";
-import { DrizzleProjectRepository } from "../../../../../src/modules/projects/infrastructure/persistence/drizzle-project.repository";
+import { projectMembers, projects, users } from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
+import { ProjectMember } from "@/modules/projects/domain/project-member.entity";
+import { Project } from "@/modules/projects/domain/project.entity";
+import { DrizzleProjectMemberRepository } from "@/modules/projects/infrastructure/persistence/drizzle-project-member.repository";
+import { DrizzleProjectRepository } from "@/modules/projects/infrastructure/persistence/drizzle-project.repository";
 
-import type { DB } from "../../../../../src/db/index";
+import type { DB } from "@/db/index";
 
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
+vi.mock("@/db/index", () => ({ db: {} }));
 
 let db: DB;
 let close: () => Promise<void>;

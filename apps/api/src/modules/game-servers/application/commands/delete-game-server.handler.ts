@@ -1,8 +1,8 @@
-import type { BackupSchedule } from "../../domain/backup-schedule";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { BackupSchedule } from "@/modules/game-servers/domain/backup-schedule";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { DeleteGameServerCommand } from "./delete-game-server.command";
 
 export class DeleteGameServerHandler {

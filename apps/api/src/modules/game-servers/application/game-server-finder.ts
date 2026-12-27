@@ -1,17 +1,17 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 import {
   assertCanOperate,
   assertIsAdmin,
   canOperate,
   canView,
   canViewSecrets,
-} from "../../../shared/domain/project-role";
+} from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ProjectRole } from "../../../shared/domain/project-role";
-import type { GameServer } from "../domain/game-server.entity";
-import type { GameServerAccess } from "../domain/game-server-access";
-import type { GameServerRepository } from "../domain/game-server.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerAccess } from "@/modules/game-servers/domain/game-server-access";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
 
 export type Level = "view" | "operate" | "admin" | "secrets";
 

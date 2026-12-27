@@ -1,8 +1,8 @@
-import { isDeployedFrom } from "../../domain/deployable";
+import { isDeployedFrom } from "@/modules/webhooks/domain/deployable";
 
-import type { DeliveryResult, PullRequest } from "../../domain/delivery";
-import type { Deployables } from "../../domain/deployables";
-import type { Deployer } from "../../domain/deployer";
+import type { DeliveryResult, PullRequest } from "@/modules/webhooks/domain/delivery";
+import type { Deployables } from "@/modules/webhooks/domain/deployables";
+import type { Deployer } from "@/modules/webhooks/domain/deployer";
 
 /** Keeps a preview of each open pull request, for the applications that want them. */
 export class PreviewPullRequestHandler {

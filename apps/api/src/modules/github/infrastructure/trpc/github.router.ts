@@ -1,23 +1,30 @@
-import { adminProcedure, protectedProcedure, router } from "../../../../trpc";
-import { CompleteManifestCommand } from "../../application/commands/complete-manifest.command";
-import { ConnectAppCommand } from "../../application/commands/connect-app.command";
-import { DisconnectAppCommand } from "../../application/commands/disconnect-app.command";
-import { SyncInstallationsCommand } from "../../application/commands/sync-installations.command";
-import { appIdDto, disconnectDto } from "./dto/app-id.dto";
-import { listBranchesDto, listInstallationsDto, listRepositoriesDto } from "./dto/browse.dto";
-import { connectExistingDto } from "./dto/connect-existing.dto";
-import { completeManifestDto, startManifestDto } from "./dto/manifest.dto";
-import { syncInstallationDto } from "./dto/sync-installation.dto";
+import { adminProcedure, protectedProcedure, router } from "@/trpc";
+import { CompleteManifestCommand } from "@/modules/github/application/commands/complete-manifest.command";
+import { ConnectAppCommand } from "@/modules/github/application/commands/connect-app.command";
+import { DisconnectAppCommand } from "@/modules/github/application/commands/disconnect-app.command";
+import { SyncInstallationsCommand } from "@/modules/github/application/commands/sync-installations.command";
+import { appIdDto, disconnectDto } from "@/modules/github/infrastructure/trpc/dto/app-id.dto";
+import {
+  listBranchesDto,
+  listInstallationsDto,
+  listRepositoriesDto,
+} from "@/modules/github/infrastructure/trpc/dto/browse.dto";
+import { connectExistingDto } from "@/modules/github/infrastructure/trpc/dto/connect-existing.dto";
+import {
+  completeManifestDto,
+  startManifestDto,
+} from "@/modules/github/infrastructure/trpc/dto/manifest.dto";
+import { syncInstallationDto } from "@/modules/github/infrastructure/trpc/dto/sync-installation.dto";
 
-import type { CompleteManifestHandler } from "../../application/commands/complete-manifest.handler";
-import type { ConnectAppHandler } from "../../application/commands/connect-app.handler";
-import type { DisconnectAppHandler } from "../../application/commands/disconnect-app.handler";
-import type { SyncInstallationHandler } from "../../application/commands/sync-installation.handler";
-import type { SyncInstallationsHandler } from "../../application/commands/sync-installations.handler";
-import type { TestAppHandler } from "../../application/commands/test-app.handler";
-import type { BrowseRepositoriesHandler } from "../../application/queries/browse-repositories.handler";
-import type { GetGithubStatusHandler } from "../../application/queries/get-github-status.handler";
-import type { AppRegistration } from "../../domain/app-registration";
+import type { CompleteManifestHandler } from "@/modules/github/application/commands/complete-manifest.handler";
+import type { ConnectAppHandler } from "@/modules/github/application/commands/connect-app.handler";
+import type { DisconnectAppHandler } from "@/modules/github/application/commands/disconnect-app.handler";
+import type { SyncInstallationHandler } from "@/modules/github/application/commands/sync-installation.handler";
+import type { SyncInstallationsHandler } from "@/modules/github/application/commands/sync-installations.handler";
+import type { TestAppHandler } from "@/modules/github/application/commands/test-app.handler";
+import type { BrowseRepositoriesHandler } from "@/modules/github/application/queries/browse-repositories.handler";
+import type { GetGithubStatusHandler } from "@/modules/github/application/queries/get-github-status.handler";
+import type { AppRegistration } from "@/modules/github/domain/app-registration";
 
 interface GithubHandlersI {
   status: GetGithubStatusHandler;

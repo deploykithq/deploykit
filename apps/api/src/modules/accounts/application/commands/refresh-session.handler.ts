@@ -1,8 +1,8 @@
-import { findUser } from "../find-user";
+import { findUser } from "@/modules/accounts/application/find-user";
 
-import type { Sessions } from "../../domain/sessions";
-import type { UserRepository } from "../../domain/user.repository";
-import type { StartedSession } from "../session-starter";
+import type { Sessions } from "@/modules/accounts/domain/sessions";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { StartedSession } from "@/modules/accounts/application/session-starter";
 
 /** Trades a refresh token for a new pair. The old one is of no more use. */
 export class RefreshSessionHandler {

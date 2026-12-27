@@ -1,8 +1,8 @@
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
-import { requireAdmin } from "../authorization";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
+import { requireAdmin } from "@/modules/projects/application/authorization";
 
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { DirectoryUser, UserDirectory } from "../../domain/user-directory";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { DirectoryUser, UserDirectory } from "@/modules/projects/domain/user-directory";
 import type { ListAvailableUsersQuery } from "./list-available-users.query";
 import type { ProjectMemberReadModel } from "./project-member.read-model";
 

@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findUser } from "../find-user";
+import { DomainError } from "@/shared/domain/errors";
+import { findUser } from "@/modules/accounts/application/find-user";
 
-import type { PasswordHasher } from "../../domain/password-hasher";
-import type { Sessions } from "../../domain/sessions";
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PasswordHasher } from "@/modules/accounts/domain/password-hasher";
+import type { Sessions } from "@/modules/accounts/domain/sessions";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { ResetPasswordCommand } from "./reset-password.command";
 
 /** For whoever forgot theirs. One's own takes knowing the current one. */

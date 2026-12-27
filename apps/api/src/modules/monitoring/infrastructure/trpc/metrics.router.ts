@@ -1,4 +1,4 @@
-import { adminProcedure, operatorProcedure, protectedProcedure, router } from "../../../../trpc";
+import { adminProcedure, operatorProcedure, protectedProcedure, router } from "@/trpc";
 import {
   createRuleDto,
   deleteRuleDto,
@@ -7,12 +7,12 @@ import {
   recentEventsDto,
   timeseriesDto,
   updateRuleDto,
-} from "./dto/metrics.dto";
+} from "@/modules/monitoring/infrastructure/trpc/dto/metrics.dto";
 
-import type { ManageAlertRulesHandler } from "../../application/commands/manage-alert-rules.handler";
-import type { GetMetricsHandler } from "../../application/queries/get-metrics.handler";
-import type { ListAlertsHandler } from "../../application/queries/list-alerts.handler";
-import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
+import type { ManageAlertRulesHandler } from "@/modules/monitoring/application/commands/manage-alert-rules.handler";
+import type { GetMetricsHandler } from "@/modules/monitoring/application/queries/get-metrics.handler";
+import type { ListAlertsHandler } from "@/modules/monitoring/application/queries/list-alerts.handler";
+import type { AlertRuleRepository } from "@/modules/monitoring/domain/alert-rule.repository";
 
 const RECENT_EVENTS = 50;
 

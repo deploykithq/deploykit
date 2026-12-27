@@ -1,11 +1,11 @@
-import "../shared/infrastructure/env-file";
+import "@/shared/infrastructure/env-file";
 
 import { join } from "path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
-import { backfillSshKeys } from "./backfill/ssh-keys.backfill";
+import { backfillSshKeys } from "@/db/backfill/ssh-keys.backfill";
 import { assertJournalIsApplicable } from "./journal";
 
 const main = async () => {

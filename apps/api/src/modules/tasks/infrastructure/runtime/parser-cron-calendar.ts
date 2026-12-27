@@ -1,11 +1,7 @@
-import {
-  assertValidCron,
-  InvalidCronError,
-  nextRuns,
-} from "../../../../shared/infrastructure/queue/cron";
-import { DomainError } from "../../../../shared/domain/errors";
+import { assertValidCron, InvalidCronError, nextRuns } from "@/shared/infrastructure/queue/cron";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { CronCalendar } from "../../domain/cron-calendar";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
 
 /** With the parser BullMQ uses, so that what is accepted is really scheduled. */
 export const parserCronCalendar: CronCalendar = {

@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { overallOf, statusOf, uptimeOf } from "../../domain/status-page";
+import { DomainError } from "@/shared/domain/errors";
+import { overallOf, statusOf, uptimeOf } from "@/modules/monitoring/domain/status-page";
 
-import type { PublicStatus } from "../../domain/status-page";
+import type { PublicStatus } from "@/modules/monitoring/domain/status-page";
 import type { StatusPageReadModel } from "./status-page.read-model";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

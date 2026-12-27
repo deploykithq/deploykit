@@ -1,13 +1,13 @@
-import { DomainError } from "../../../shared/domain/errors";
-import { assertCanOperate, canView } from "../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate, canView } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ProjectRole } from "../../../shared/domain/project-role";
-import type { StackServices } from "../domain/stack-services";
-import type { TaskAccess } from "../domain/task-access";
-import type { Task } from "../domain/task.entity";
-import type { TaskRepository } from "../domain/task.repository";
-import type { TaskTarget } from "../domain/task-target";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { StackServices } from "@/modules/tasks/domain/stack-services";
+import type { TaskAccess } from "@/modules/tasks/domain/task-access";
+import type { Task } from "@/modules/tasks/domain/task.entity";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 export const targetNotFound = () => new DomainError("NOT_FOUND", "Task target not found");
 

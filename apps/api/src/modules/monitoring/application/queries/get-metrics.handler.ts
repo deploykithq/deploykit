@@ -1,11 +1,16 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canView } from "../../../../shared/domain/project-role";
-import { resolutionFor, startOf, withLive } from "../../domain/metrics";
+import { DomainError } from "@/shared/domain/errors";
+import { canView } from "@/shared/domain/project-role";
+import { resolutionFor, startOf, withLive } from "@/modules/monitoring/domain/metrics";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { LiveMetrics } from "../../domain/live-metrics";
-import type { LiveSample, MetricPoint, Resolution, TimeRange } from "../../domain/metrics";
-import type { ServiceAccess } from "../../domain/service-access";
+import type { Actor } from "@/shared/application/actor";
+import type { LiveMetrics } from "@/modules/monitoring/domain/live-metrics";
+import type {
+  LiveSample,
+  MetricPoint,
+  Resolution,
+  TimeRange,
+} from "@/modules/monitoring/domain/metrics";
+import type { ServiceAccess } from "@/modules/monitoring/domain/service-access";
 import type { MetricsReadModel } from "./metrics.read-model";
 
 export interface Timeseries {

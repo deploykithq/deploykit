@@ -1,12 +1,12 @@
 import { and, eq, isNull, or } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { notificationChannels } from "../../../../db/schema/index";
-import { emitToViewers } from "../../../../shared/infrastructure/realtime/socket";
-import { sendTo } from "../channels/index";
+import { db } from "@/db/index";
+import { notificationChannels } from "@/db/schema/index";
+import { emitToViewers } from "@/shared/infrastructure/realtime/socket";
+import { sendTo } from "@/modules/notifications/infrastructure/channels/index";
 
-import type { NotificationEvent } from "../../../../db/schema/index";
-import type { Notification } from "../channels/notification";
+import type { NotificationEvent } from "@/db/schema/index";
+import type { Notification } from "@/modules/notifications/infrastructure/channels/notification";
 
 export interface ProjectNotification extends Notification {
   event: NotificationEvent;

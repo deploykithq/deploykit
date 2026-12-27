@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { NewApplication } from "../../domain/application.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { NewApplication } from "@/modules/applications/domain/application.entity";
 
 export interface CreateApplicationInput extends NewApplication {
   /** In the clear: the handler seals it. */

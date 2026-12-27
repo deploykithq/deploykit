@@ -4,18 +4,18 @@ import {
   actorWithRole,
   FixedProjectAccess,
   InMemoryAuditLog,
-} from "../../../shared/application/in-memory";
-import { Project } from "../../../../src/modules/projects/domain/project.entity";
-import { AddProjectMemberCommand } from "../../../../src/modules/projects/application/commands/add-project-member.command";
-import { AddProjectMemberHandler } from "../../../../src/modules/projects/application/commands/add-project-member.handler";
-import { CreateProjectCommand } from "../../../../src/modules/projects/application/commands/create-project.command";
-import { CreateProjectHandler } from "../../../../src/modules/projects/application/commands/create-project.handler";
-import { DeleteProjectCommand } from "../../../../src/modules/projects/application/commands/delete-project.command";
-import { DeleteProjectHandler } from "../../../../src/modules/projects/application/commands/delete-project.handler";
-import { UpdateProjectCommand } from "../../../../src/modules/projects/application/commands/update-project.command";
-import { UpdateProjectHandler } from "../../../../src/modules/projects/application/commands/update-project.handler";
-import { UpdateStatusPageCommand } from "../../../../src/modules/projects/application/commands/update-status-page.command";
-import { UpdateStatusPageHandler } from "../../../../src/modules/projects/application/commands/update-status-page.handler";
+} from "@test/shared/application/in-memory";
+import { Project } from "@/modules/projects/domain/project.entity";
+import { AddProjectMemberCommand } from "@/modules/projects/application/commands/add-project-member.command";
+import { AddProjectMemberHandler } from "@/modules/projects/application/commands/add-project-member.handler";
+import { CreateProjectCommand } from "@/modules/projects/application/commands/create-project.command";
+import { CreateProjectHandler } from "@/modules/projects/application/commands/create-project.handler";
+import { DeleteProjectCommand } from "@/modules/projects/application/commands/delete-project.command";
+import { DeleteProjectHandler } from "@/modules/projects/application/commands/delete-project.handler";
+import { UpdateProjectCommand } from "@/modules/projects/application/commands/update-project.command";
+import { UpdateProjectHandler } from "@/modules/projects/application/commands/update-project.handler";
+import { UpdateStatusPageCommand } from "@/modules/projects/application/commands/update-status-page.command";
+import { UpdateStatusPageHandler } from "@/modules/projects/application/commands/update-status-page.handler";
 import {
   InMemoryProjectMemberRepository,
   InMemoryProjectRepository,

@@ -1,10 +1,10 @@
-import { createBackup } from "../domain/game-backup";
+import { createBackup } from "@/modules/game-servers/domain/game-backup";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { BackupTrigger, GameBackup } from "../domain/game-backup";
-import type { GameBackupRepository } from "../domain/game-backup.repository";
-import type { GameServer } from "../domain/game-server.entity";
-import type { GameServerJobs } from "../domain/game-server-jobs";
+import type { Actor } from "@/shared/application/actor";
+import type { BackupTrigger, GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
 
 export class BackupLauncher {
   constructor(

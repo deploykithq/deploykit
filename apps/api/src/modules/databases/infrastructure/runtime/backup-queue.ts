@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { databases } from "../../../../db/schema/index";
-import { CronSchedules } from "../../../../shared/infrastructure/queue/cron-schedules";
-import { createQueue } from "../../../../shared/infrastructure/queue/job-queue";
+import { db } from "@/db/index";
+import { databases } from "@/db/schema/index";
+import { CronSchedules } from "@/shared/infrastructure/queue/cron-schedules";
+import { createQueue } from "@/shared/infrastructure/queue/job-queue";
 
-import type { DatabaseT } from "../../../../db/schema/index";
+import type { DatabaseT } from "@/db/schema/index";
 
 /** The only queue that tries a failed job again. */
 export const backupQueue = createQueue("backup", {

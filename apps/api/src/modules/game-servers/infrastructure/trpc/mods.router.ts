@@ -9,32 +9,32 @@ import {
   updateGameModSchema,
 } from "@deploykit/shared";
 
-import { operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { AddModCommand } from "../../application/commands/add-mod.command";
-import { ApplyModsCommand } from "../../application/commands/apply-mods.command";
-import { RemoveModCommand } from "../../application/commands/remove-mod.command";
-import { SetModpackCommand } from "../../application/commands/set-modpack.command";
-import { UpdateModCommand } from "../../application/commands/update-mod.command";
-import { CheckModUpdatesQuery } from "../../application/queries/check-mod-updates.query";
-import { ListModSourcesQuery } from "../../application/queries/list-mod-sources.query";
-import { ListModVersionsQuery } from "../../application/queries/list-mod-versions.query";
-import { ListModsQuery } from "../../application/queries/list-mods.query";
-import { SearchModpacksQuery } from "../../application/queries/search-modpacks.query";
-import { SearchModsQuery } from "../../application/queries/search-mods.query";
-import { sourcesForGameDto } from "./dto/game-id.dto";
-import { byIdDto } from "./dto/game-server-id.dto";
+import { operatorProcedure, protectedProcedure, router } from "@/trpc";
+import { AddModCommand } from "@/modules/game-servers/application/commands/add-mod.command";
+import { ApplyModsCommand } from "@/modules/game-servers/application/commands/apply-mods.command";
+import { RemoveModCommand } from "@/modules/game-servers/application/commands/remove-mod.command";
+import { SetModpackCommand } from "@/modules/game-servers/application/commands/set-modpack.command";
+import { UpdateModCommand } from "@/modules/game-servers/application/commands/update-mod.command";
+import { CheckModUpdatesQuery } from "@/modules/game-servers/application/queries/check-mod-updates.query";
+import { ListModSourcesQuery } from "@/modules/game-servers/application/queries/list-mod-sources.query";
+import { ListModVersionsQuery } from "@/modules/game-servers/application/queries/list-mod-versions.query";
+import { ListModsQuery } from "@/modules/game-servers/application/queries/list-mods.query";
+import { SearchModpacksQuery } from "@/modules/game-servers/application/queries/search-modpacks.query";
+import { SearchModsQuery } from "@/modules/game-servers/application/queries/search-mods.query";
+import { sourcesForGameDto } from "@/modules/game-servers/infrastructure/trpc/dto/game-id.dto";
+import { byIdDto } from "@/modules/game-servers/infrastructure/trpc/dto/game-server-id.dto";
 
-import type { AddModHandler } from "../../application/commands/add-mod.handler";
-import type { ListModsHandler } from "../../application/queries/list-mods.handler";
-import type { ApplyModsHandler } from "../../application/commands/apply-mods.handler";
-import type { RemoveModHandler } from "../../application/commands/remove-mod.handler";
-import type { UpdateModHandler } from "../../application/commands/update-mod.handler";
-import type { SearchModsHandler } from "../../application/queries/search-mods.handler";
-import type { SetModpackHandler } from "../../application/commands/set-modpack.handler";
-import type { SearchModpacksHandler } from "../../application/queries/search-modpacks.handler";
-import type { ListModSourcesHandler } from "../../application/queries/list-mod-sources.handler";
-import type { ListModVersionsHandler } from "../../application/queries/list-mod-versions.handler";
-import type { CheckModUpdatesHandler } from "../../application/queries/check-mod-updates.handler";
+import type { AddModHandler } from "@/modules/game-servers/application/commands/add-mod.handler";
+import type { ListModsHandler } from "@/modules/game-servers/application/queries/list-mods.handler";
+import type { ApplyModsHandler } from "@/modules/game-servers/application/commands/apply-mods.handler";
+import type { RemoveModHandler } from "@/modules/game-servers/application/commands/remove-mod.handler";
+import type { UpdateModHandler } from "@/modules/game-servers/application/commands/update-mod.handler";
+import type { SearchModsHandler } from "@/modules/game-servers/application/queries/search-mods.handler";
+import type { SetModpackHandler } from "@/modules/game-servers/application/commands/set-modpack.handler";
+import type { SearchModpacksHandler } from "@/modules/game-servers/application/queries/search-modpacks.handler";
+import type { ListModSourcesHandler } from "@/modules/game-servers/application/queries/list-mod-sources.handler";
+import type { ListModVersionsHandler } from "@/modules/game-servers/application/queries/list-mod-versions.handler";
+import type { CheckModUpdatesHandler } from "@/modules/game-servers/application/queries/check-mod-updates.handler";
 
 export interface ModHandlersI {
   sources: ListModSourcesHandler;

@@ -1,7 +1,7 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { ConnectedRepository } from "../domain/application.entity";
-import type { GithubConnections } from "../domain/github-connections";
+import type { ConnectedRepository } from "@/modules/applications/domain/application.entity";
+import type { GithubConnections } from "@/modules/applications/domain/github-connections";
 
 /**
  * The repository is looked up through the installation rather than taken from

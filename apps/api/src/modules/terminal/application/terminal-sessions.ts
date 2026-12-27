@@ -1,7 +1,12 @@
-import { TerminalRefused } from "../domain/terminal-access";
+import { TerminalRefused } from "@/modules/terminal/domain/terminal-access";
 
-import type { ContainerShell, ContainerShells, EndReason, Size } from "../domain/container-shell";
-import type { TerminalAccess } from "../domain/terminal-access";
+import type {
+  ContainerShell,
+  ContainerShells,
+  EndReason,
+  Size,
+} from "@/modules/terminal/domain/container-shell";
+import type { TerminalAccess } from "@/modules/terminal/domain/terminal-access";
 import type { TerminalClient } from "./terminal-client";
 
 const UNUSED_MAX_MIN = 15;

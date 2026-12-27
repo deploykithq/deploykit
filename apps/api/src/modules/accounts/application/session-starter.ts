@@ -1,5 +1,5 @@
-import type { PublicUser, User } from "../domain/user.entity";
-import type { Sessions, SessionTokens } from "../domain/sessions";
+import type { PublicUser, User } from "@/modules/accounts/domain/user.entity";
+import type { Sessions, SessionTokens } from "@/modules/accounts/domain/sessions";
 import type { AccountsAudit } from "./accounts-audit";
 
 export type StartedSession = SessionTokens & { user: PublicUser };

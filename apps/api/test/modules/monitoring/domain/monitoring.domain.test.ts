@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { withLive } from "../../../../src/modules/monitoring/domain/metrics";
-import { overallOf, statusOf, uptimeOf } from "../../../../src/modules/monitoring/domain/status-page";
+import { withLive } from "@/modules/monitoring/domain/metrics";
+import { overallOf, statusOf, uptimeOf } from "@/modules/monitoring/domain/status-page";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 0, 10);

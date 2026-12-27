@@ -1,12 +1,12 @@
-import { isBreached, valueFor } from "../../domain/alert-rule";
-import { alertOf } from "../../domain/alerts";
+import { isBreached, valueFor } from "@/modules/monitoring/domain/alert-rule";
+import { alertOf } from "@/modules/monitoring/domain/alerts";
 
-import type { AlertRule } from "../../domain/alert-rule";
-import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
-import type { AlertNews, AlertRepository } from "../../domain/alerts";
-import type { Usage } from "../../domain/metrics";
-import type { RunningService } from "../../domain/running-service";
-import type { Turns } from "../../domain/turns";
+import type { AlertRule } from "@/modules/monitoring/domain/alert-rule";
+import type { AlertRuleRepository } from "@/modules/monitoring/domain/alert-rule.repository";
+import type { AlertNews, AlertRepository } from "@/modules/monitoring/domain/alerts";
+import type { Usage } from "@/modules/monitoring/domain/metrics";
+import type { RunningService } from "@/modules/monitoring/domain/running-service";
+import type { Turns } from "@/modules/monitoring/domain/turns";
 
 /** Raises the alerts a measure calls for, and ends those it proves over. */
 export class AlertWatcher {

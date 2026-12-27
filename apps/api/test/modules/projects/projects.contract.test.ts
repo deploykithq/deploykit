@@ -13,10 +13,10 @@ import {
   projects,
   servers,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `project.*` and `projectMember.*` promise their clients, checked
@@ -33,16 +33,16 @@ const h = vi.hoisted(() => ({
   removeGameBackupSchedule: vi.fn(),
 }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
 function on(serverId: string | null | undefined) {
@@ -51,7 +51,7 @@ function on(serverId: string | null | undefined) {
     await h.remove(what);
   };
 }
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     docker: {
@@ -60,7 +60,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
     },
   }),
 }));
-vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
+vi.mock("@/shared/infrastructure/compose/compose-for-server", () => ({
   getComposeRunnerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     runner: {
@@ -70,39 +70,31 @@ vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => (
     },
   }),
 }));
-vi.mock(
-  "../../../src/modules/game-servers/infrastructure/containers/game-server",
-  async (orig) => ({
-    ...(await orig<
-      typeof import("../../../src/modules/game-servers/infrastructure/containers/game-server")
-    >()),
-    removeGameServer: h.removeGameServer,
-  }),
-);
-vi.mock(
-  "../../../src/modules/game-servers/infrastructure/runtime/game-backup-queue",
-  async (orig) => ({
-    ...(await orig<
-      typeof import("../../../src/modules/game-servers/infrastructure/runtime/game-backup-queue")
-    >()),
-    unscheduleGameBackups: h.removeGameBackupSchedule,
-  }),
-);
+vi.mock("@/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-server")>()),
+  removeGameServer: h.removeGameServer,
+}));
+vi.mock("@/modules/game-servers/infrastructure/runtime/game-backup-queue", async (orig) => ({
+  ...(await orig<
+    typeof import("@/modules/game-servers/infrastructure/runtime/game-backup-queue")
+  >()),
+  unscheduleGameBackups: h.removeGameBackupSchedule,
+}));
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
-let permissions: typeof import("../../../src/modules/projects/projects.api") &
-  typeof import("../../../src/shared/domain/project-role");
+let appRouter: typeof import("@/routers/index").appRouter;
+let permissions: typeof import("@/modules/projects/projects.api") &
+  typeof import("@/shared/domain/project-role");
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
+  ({ appRouter } = await import("@/routers/index"));
   permissions = {
-    ...(await import("../../../src/modules/projects/projects.api")),
-    ...(await import("../../../src/shared/domain/project-role")),
+    ...(await import("@/modules/projects/projects.api")),
+    ...(await import("@/shared/domain/project-role")),
   };
 }, 60_000);
 

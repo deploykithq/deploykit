@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ServerChanges } from "../../domain/server.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { ServerChanges } from "@/modules/servers/domain/server.entity";
 
 export class UpdateServerCommand {
   constructor(

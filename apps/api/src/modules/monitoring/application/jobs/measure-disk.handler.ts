@@ -1,7 +1,7 @@
-import type { Containers } from "../../domain/containers";
-import type { RunningServices } from "../../domain/running-service";
-import type { SampleStore } from "../../domain/sample-store";
-import type { Turns } from "../../domain/turns";
+import type { Containers } from "@/modules/monitoring/domain/containers";
+import type { RunningServices } from "@/modules/monitoring/domain/running-service";
+import type { SampleStore } from "@/modules/monitoring/domain/sample-store";
+import type { Turns } from "@/modules/monitoring/domain/turns";
 
 const TURN = "metrics:disk:lock";
 /** Less than the time between two, in case one dies without giving its turn back. */

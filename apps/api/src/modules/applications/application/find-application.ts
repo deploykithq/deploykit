@@ -1,10 +1,10 @@
-import { DomainError } from "../../../shared/domain/errors";
-import { canView } from "../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { canView } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ApplicationAccess } from "../domain/application-access";
-import type { Application } from "../domain/application.entity";
-import type { ApplicationRepository } from "../domain/application.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
 
 export const applicationNotFound = () => new DomainError("NOT_FOUND", "Application not found");
 

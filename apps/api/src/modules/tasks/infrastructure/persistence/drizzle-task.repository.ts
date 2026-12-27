@@ -1,14 +1,14 @@
 import { desc, eq } from "drizzle-orm";
 
-import { scheduledTasks } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Task } from "../../domain/task.entity";
+import { scheduledTasks } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Task } from "@/modules/tasks/domain/task.entity";
 import { ownedBy } from "./owned-by";
 
-import type { DB } from "../../../../db/index";
-import type { ScheduledTaskT } from "../../../../db/schema/index";
-import type { TaskRepository } from "../../domain/task.repository";
-import type { TaskTarget } from "../../domain/task-target";
+import type { DB } from "@/db/index";
+import type { ScheduledTaskT } from "@/db/schema/index";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 export class DrizzleTaskRepository implements TaskRepository {
   /** Each task's row as last read or written, so `save` writes only changes. */

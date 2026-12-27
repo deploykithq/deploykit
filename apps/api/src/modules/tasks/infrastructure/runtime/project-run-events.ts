@@ -1,14 +1,14 @@
 import { eq } from "drizzle-orm";
 
-import { applications, composeServices, databases } from "../../../../db/schema/index";
-import { emitTaskStatus } from "../../../../shared/infrastructure/realtime/socket";
-import { fireNotification } from "../../../notifications/notifications.api";
-import { targetOf } from "../../domain/task-target";
+import { applications, composeServices, databases } from "@/db/schema/index";
+import { emitTaskStatus } from "@/shared/infrastructure/realtime/socket";
+import { fireNotification } from "@/modules/notifications/notifications.api";
+import { targetOf } from "@/modules/tasks/domain/task-target";
 
-import type { DB } from "../../../../db/index";
-import type { RunEvents } from "../../domain/run-events";
-import type { TaskRun } from "../../domain/task-run.entity";
-import type { TaskTarget } from "../../domain/task-target";
+import type { DB } from "@/db/index";
+import type { RunEvents } from "@/modules/tasks/domain/run-events";
+import type { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 const columns = { projectId: true } as const;
 

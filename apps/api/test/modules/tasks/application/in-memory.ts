@@ -1,15 +1,15 @@
-import { DomainError } from "../../../../src/shared/domain/errors";
-import { Task } from "../../../../src/modules/tasks/domain/task.entity";
-import { TaskRun } from "../../../../src/modules/tasks/domain/task-run.entity";
+import { DomainError } from "@/shared/domain/errors";
+import { Task } from "@/modules/tasks/domain/task.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
 
-import type { CommandRunner } from "../../../../src/modules/tasks/domain/command-runner";
-import type { CronCalendar } from "../../../../src/modules/tasks/domain/cron-calendar";
-import type { RunEvents } from "../../../../src/modules/tasks/domain/run-events";
-import type { RunOutputs } from "../../../../src/modules/tasks/domain/run-output";
-import type { TaskRepository } from "../../../../src/modules/tasks/domain/task.repository";
-import type { TaskState } from "../../../../src/modules/tasks/domain/task.entity";
-import type { TaskRunRepository } from "../../../../src/modules/tasks/domain/task-run.repository";
-import type { CommandResult, TaskRunState } from "../../../../src/modules/tasks/domain/task-run.entity";
+import type { CommandRunner } from "@/modules/tasks/domain/command-runner";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
+import type { RunEvents } from "@/modules/tasks/domain/run-events";
+import type { RunOutputs } from "@/modules/tasks/domain/run-output";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
+import type { TaskState } from "@/modules/tasks/domain/task.entity";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { CommandResult, TaskRunState } from "@/modules/tasks/domain/task-run.entity";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

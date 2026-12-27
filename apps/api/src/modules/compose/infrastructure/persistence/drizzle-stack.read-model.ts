@@ -1,10 +1,10 @@
 import { desc, eq, inArray } from "drizzle-orm";
 
-import { composeServices, deployments } from "../../../../db/schema/index";
+import { composeServices, deployments } from "@/db/schema/index";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { StackReadModel } from "../../application/queries/stack.read-model";
+import type { DB } from "@/db/index";
+import type { StackReadModel } from "@/modules/compose/application/queries/stack.read-model";
 
 const summariesFrom = (db: DB, where?: SQL) =>
   db.query.composeServices.findMany({

@@ -1,9 +1,13 @@
-import { collectUsedPorts, describeConflicts, resolvePortPlan } from "../containers/game-ports";
-import { LOCAL_SERVER_KEY } from "../containers/game-server";
-import { DomainError } from "../../../../shared/domain/errors";
+import {
+  collectUsedPorts,
+  describeConflicts,
+  resolvePortPlan,
+} from "@/modules/game-servers/infrastructure/containers/game-ports";
+import { LOCAL_SERVER_KEY } from "@/modules/game-servers/infrastructure/containers/game-server";
+import { DomainError } from "@/shared/domain/errors";
 
 import type { GameSpecT } from "@deploykit/shared";
-import type { HostPorts } from "../../domain/host-ports";
+import type { HostPorts } from "@/modules/game-servers/domain/host-ports";
 
 export const dockerHostPorts: HostPorts = {
   async allocate(game, chosen, serverId) {

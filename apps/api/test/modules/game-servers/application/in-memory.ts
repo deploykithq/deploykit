@@ -1,19 +1,19 @@
-import { FixedProjectAccess } from "../../../shared/application/in-memory";
-import { DomainError } from "../../../../src/shared/domain/errors";
-import { GameServer, REPLACING_WORLD } from "../../../../src/modules/game-servers/domain/game-server.entity";
+import { FixedProjectAccess } from "@test/shared/application/in-memory";
+import { DomainError } from "@/shared/domain/errors";
+import { GameServer, REPLACING_WORLD } from "@/modules/game-servers/domain/game-server.entity";
 
-import type { ProjectRole } from "../../../../src/shared/domain/project-role";
-import type { SecretBox } from "../../../../src/shared/domain/secret-box";
-import type { Game } from "../../../../src/modules/game-servers/domain/game";
-import type { GameBackup } from "../../../../src/modules/game-servers/domain/game-backup";
-import type { GameBackupRepository } from "../../../../src/modules/game-servers/domain/game-backup.repository";
-import type { GameServerState } from "../../../../src/modules/game-servers/domain/game-server.entity";
-import type { GameServerAccess } from "../../../../src/modules/game-servers/domain/game-server-access";
-import type { GameServerJobs } from "../../../../src/modules/game-servers/domain/game-server-jobs";
-import type { GameServerRepository } from "../../../../src/modules/game-servers/domain/game-server.repository";
-import type { GameServerRuntime } from "../../../../src/modules/game-servers/domain/game-server-runtime";
-import type { GameSettings } from "../../../../src/modules/game-servers/domain/game-settings";
-import type { HostPorts } from "../../../../src/modules/game-servers/domain/host-ports";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { Game } from "@/modules/game-servers/domain/game";
+import type { GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerState } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerAccess } from "@/modules/game-servers/domain/game-server-access";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameSettings } from "@/modules/game-servers/domain/game-settings";
+import type { HostPorts } from "@/modules/game-servers/domain/host-ports";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

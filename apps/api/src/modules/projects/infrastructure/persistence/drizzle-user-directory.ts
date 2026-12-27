@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 
-import { users } from "../../../../db/schema/index";
+import { users } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { DirectoryUser, UserDirectory } from "../../domain/user-directory";
+import type { DB } from "@/db/index";
+import type { DirectoryUser, UserDirectory } from "@/modules/projects/domain/user-directory";
 
 /** Never the password hash. */
 const columns = { id: true, email: true, role: true } as const;

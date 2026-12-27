@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
 
-import { applications } from "../../../../db/schema/index";
+import { applications } from "@/db/schema/index";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { Deployable } from "../../domain/deployable";
-import type { Deployables } from "../../domain/deployables";
+import type { DB } from "@/db/index";
+import type { Deployable } from "@/modules/webhooks/domain/deployable";
+import type { Deployables } from "@/modules/webhooks/domain/deployables";
 
 export class DrizzleDeployables implements Deployables {
   constructor(private readonly db: DB) {}

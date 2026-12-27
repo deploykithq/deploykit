@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, unlinkSync } from "fs";
 import { posix } from "path";
 
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 import {
   DUMP_EXTENSION,
   dumpCommand,
@@ -10,9 +10,9 @@ import {
   restoreCommand,
 } from "./engine-commands";
 
-import type { ContainerHost } from "../../../../shared/infrastructure/docker/docker-host";
-import type { BackupFile, BackupFiles } from "../../domain/backups";
-import type { Database } from "../../domain/database.entity";
+import type { ContainerHost } from "@/shared/infrastructure/docker/docker-host";
+import type { BackupFile, BackupFiles } from "@/modules/databases/domain/backups";
+import type { Database } from "@/modules/databases/domain/database.entity";
 
 /** On the server DeployKit runs on, wherever the database is. */
 const ROOT = "/var/backups/deploykit";

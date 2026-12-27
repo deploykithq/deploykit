@@ -1,12 +1,12 @@
 import { DATABASE_IMAGES } from "@deploykit/shared";
 
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 import { INITIATE_REPLICA_SET } from "./engine-commands";
 
-import type { DockerHost } from "../../../../shared/infrastructure/docker/docker-host";
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
-import type { DatabaseRuntime } from "../../domain/database-runtime";
-import type { Database, DatabaseType } from "../../domain/database.entity";
+import type { DockerHost } from "@/shared/infrastructure/docker/docker-host";
+import type { ContainerStats } from "@/shared/domain/container-stats";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { Database, DatabaseType } from "@/modules/databases/domain/database.entity";
 
 const DATA_PATH: Record<DatabaseType, string> = {
   postgresql: "/var/lib/postgresql/data",

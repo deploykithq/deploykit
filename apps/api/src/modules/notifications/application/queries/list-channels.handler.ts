@@ -1,7 +1,7 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { Channel } from "../../domain/channel";
-import type { ChannelRepository } from "../../domain/channel.repository";
-import type { ChannelGuard } from "../channel-guard";
+import type { Actor } from "@/shared/application/actor";
+import type { Channel } from "@/modules/notifications/domain/channel";
+import type { ChannelRepository } from "@/modules/notifications/domain/channel.repository";
+import type { ChannelGuard } from "@/modules/notifications/application/channel-guard";
 
 export class ListChannelsHandler {
   constructor(

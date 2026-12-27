@@ -1,8 +1,8 @@
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { Modpack } from "../../domain/mod";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { Modpack } from "@/modules/game-servers/domain/mod";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { SetModpackCommand } from "./set-modpack.command";
 
 export class SetModpackHandler {

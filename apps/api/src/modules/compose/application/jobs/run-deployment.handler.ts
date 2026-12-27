@@ -1,13 +1,16 @@
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { DeployLock } from "../../../../shared/domain/deploy-lock";
-import type { DeploymentNews } from "../../domain/deployment-news";
-import type { DeploymentReport, DeploymentReports } from "../../domain/deployment-reports";
-import type { StackDomain } from "../../domain/stack-domain";
-import type { StackDomainRepository } from "../../domain/stack-domain.repository";
-import type { DeployMode } from "../../domain/stack-deployments";
-import type { StackRuntime } from "../../domain/stack-runtime";
-import type { Stack } from "../../domain/stack.entity";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { DeployLock } from "@/shared/domain/deploy-lock";
+import type { DeploymentNews } from "@/modules/compose/domain/deployment-news";
+import type {
+  DeploymentReport,
+  DeploymentReports,
+} from "@/modules/compose/domain/deployment-reports";
+import type { StackDomain } from "@/modules/compose/domain/stack-domain";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
+import type { DeployMode } from "@/modules/compose/domain/stack-deployments";
+import type { StackRuntime } from "@/modules/compose/domain/stack-runtime";
+import type { Stack } from "@/modules/compose/domain/stack.entity";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 
 const RULE = "══════════════════════════════════════════════\n";
 

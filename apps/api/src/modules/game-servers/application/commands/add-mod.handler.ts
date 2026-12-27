@@ -1,11 +1,11 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { createMod, pickVersion } from "../../domain/mod";
+import { DomainError } from "@/shared/domain/errors";
+import { createMod, pickVersion } from "@/modules/game-servers/domain/mod";
 
-import type { Mod, ModProject, ModVersion } from "../../domain/mod";
-import type { ModCatalog, RequiredMods } from "../../domain/mod-catalog";
-import type { ModRepository } from "../../domain/mod.repository";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { Mod, ModProject, ModVersion } from "@/modules/game-servers/domain/mod";
+import type { ModCatalog, RequiredMods } from "@/modules/game-servers/domain/mod-catalog";
+import type { ModRepository } from "@/modules/game-servers/domain/mod.repository";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { AddModCommand } from "./add-mod.command";
 
 export interface AddedMod {

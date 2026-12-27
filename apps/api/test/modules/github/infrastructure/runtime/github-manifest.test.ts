@@ -14,11 +14,11 @@ const redisStub = {
   }),
 };
 
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisStub,
 }));
 
-let mod: typeof import("../../../../../src/modules/github/infrastructure/runtime/github-manifest");
+let mod: typeof import("@/modules/github/infrastructure/runtime/github-manifest");
 const ORIGINAL_WEB_URL = process.env.WEB_URL;
 
 beforeEach(async () => {
@@ -26,7 +26,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   vi.resetModules();
   process.env.WEB_URL = "https://deploy.acme.io";
-  mod = await import("../../../../../src/modules/github/infrastructure/runtime/github-manifest");
+  mod = await import("@/modules/github/infrastructure/runtime/github-manifest");
 });
 
 afterEach(() => {

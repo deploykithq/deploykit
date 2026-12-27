@@ -8,19 +8,19 @@ import {
   searchModpacks,
   searchMods,
   sourcesFor,
-} from "../catalogues/game-mods";
+} from "@/modules/game-servers/infrastructure/catalogues/game-mods";
 import {
   compatFilter,
   isDestructiveChange,
   modEnvPending,
   snapshotModEnv,
-} from "../catalogues/game-mods-env";
-import { allValues } from "../containers/game-server";
-import { toRow } from "../persistence/game-server.mapper";
+} from "@/modules/game-servers/infrastructure/catalogues/game-mods-env";
+import { allValues } from "@/modules/game-servers/infrastructure/containers/game-server";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
 import type { GameSpecT } from "@deploykit/shared";
-import type { Game } from "../../domain/game";
-import type { ModCatalog } from "../../domain/mod-catalog";
+import type { Game } from "@/modules/game-servers/domain/game";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
 
 const specOf = (game: Game) => game as GameSpecT;
 

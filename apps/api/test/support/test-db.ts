@@ -3,9 +3,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
-import * as schema from "../../src/db/schema/index";
+import * as schema from "@/db/schema/index";
 
-import type { DB } from "../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * A real PostgreSQL, in process and in memory, built by the same migrations

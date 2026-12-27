@@ -1,4 +1,4 @@
-import type { Actor } from "../../../../shared/application/actor";
+import type { Actor } from "@/shared/application/actor";
 
 export interface DeployTemplateInput {
   templateId: string;

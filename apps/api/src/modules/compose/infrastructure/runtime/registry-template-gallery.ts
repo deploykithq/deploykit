@@ -5,12 +5,12 @@ import {
   parseTemplate,
   refreshCatalog,
   registryUrl,
-} from "../catalogue/template-catalog";
-import { DomainError } from "../../../../shared/domain/errors";
+} from "@/modules/compose/infrastructure/catalogue/template-catalog";
+import { DomainError } from "@/shared/domain/errors";
 
 import type { TemplateT } from "@deploykit/shared";
-import type { CatalogListI } from "../catalogue/template-catalog";
-import type { TemplateGallery } from "../../domain/template-gallery";
+import type { CatalogListI } from "@/modules/compose/infrastructure/catalogue/template-catalog";
+import type { TemplateGallery } from "@/modules/compose/domain/template-gallery";
 
 export const registryTemplateGallery: TemplateGallery<CatalogListI, TemplateT> = {
   list: () => listTemplates(),

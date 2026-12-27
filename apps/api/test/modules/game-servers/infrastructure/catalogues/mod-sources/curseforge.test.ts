@@ -6,11 +6,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  * so they are listed but not installable.
  */
 
-vi.mock("../../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: { get: vi.fn(async () => null), set: vi.fn(async () => "OK") },
 }));
 
-const { curseforge } = await import("../../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/curseforge");
+const { curseforge } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/curseforge");
 
 const ctx = { apiKey: "KEY" };
 let calls: Array<{ url: string; headers: Record<string, string> }> = [];

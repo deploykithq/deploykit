@@ -1,11 +1,11 @@
 import { existsSync } from "fs";
 import { createConnection } from "net";
 
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 
-import type { RemoteDocker } from "../../../../shared/infrastructure/docker/remote-docker";
-import type { ContainerPort, HealthProbe } from "../../domain/health-check";
+import type { RemoteDocker } from "@/shared/infrastructure/docker/remote-docker";
+import type { ContainerPort, HealthProbe } from "@/modules/applications/domain/health-check";
 
 const NETWORK = "deploykit-network";
 

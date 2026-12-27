@@ -1,11 +1,11 @@
-import { DomainError } from "../../../shared/domain/errors";
-import { assertCanOperate, canView } from "../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate, canView } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { ProjectRole } from "../../../shared/domain/project-role";
-import type { StackAccess } from "../domain/stack-access";
-import type { Stack } from "../domain/stack.entity";
-import type { StackRepository } from "../domain/stack.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { Stack } from "@/modules/compose/domain/stack.entity";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 
 export const stackNotFound = () => new DomainError("NOT_FOUND", "Compose service not found");
 

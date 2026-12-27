@@ -1,7 +1,7 @@
-import { auditLogs } from "../../../db/schema/index";
+import { auditLogs } from "@/db/schema/index";
 
-import type { DB } from "../../../db/index";
-import type { AuditLog } from "../../application/audit.port";
+import type { DB } from "@/db/index";
+import type { AuditLog } from "@/shared/application/audit.port";
 import type { AuditActionT, ResourceTypeT } from "./audit-actions";
 
 /** It never throws: a failure to log must not stop what was being done. */

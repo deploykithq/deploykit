@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 
-import { projectMembers } from "../../../../db/schema/index";
-import { ProjectMember } from "../../domain/project-member.entity";
+import { projectMembers } from "@/db/schema/index";
+import { ProjectMember } from "@/modules/projects/domain/project-member.entity";
 
-import type { DB } from "../../../../db/index";
-import type { NewProjectMemberT, ProjectMemberT } from "../../../../db/schema/index";
-import type { ProjectRole } from "../../../../shared/domain/project-role";
-import type { ProjectMemberRepository } from "../../domain/project-member.repository";
+import type { DB } from "@/db/index";
+import type { NewProjectMemberT, ProjectMemberT } from "@/db/schema/index";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { ProjectMemberRepository } from "@/modules/projects/domain/project-member.repository";
 
 export class DrizzleProjectMemberRepository implements ProjectMemberRepository {
   /** Members that came from the database: `save` updates these, never inserts. */

@@ -1,12 +1,12 @@
-import { assertIsAdmin } from "../../../../shared/domain/project-role";
-import { applicationNotFound } from "../find-application";
+import { assertIsAdmin } from "@/shared/domain/project-role";
+import { applicationNotFound } from "@/modules/applications/application/find-application";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { Application } from "../../domain/application.entity";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { MaintenancePage } from "../../domain/maintenance-page";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { MaintenancePage } from "@/modules/applications/domain/maintenance-page";
 import type { DeleteApplicationCommand } from "./delete-application.command";
 
 export class DeleteApplicationHandler {

@@ -6,7 +6,7 @@ export {
   getInstallationToken,
   installationCanAccessRepo,
   resolveRepoFullName,
-} from "./infrastructure/runtime/github-app";
-export { installationFrom } from "./infrastructure/runtime/github-json";
+} from "@/modules/github/infrastructure/runtime/github-app";
+export { installationFrom } from "@/modules/github/infrastructure/runtime/github-json";
 
-export type { FollowInstallationsHandler } from "./application/commands/follow-installations.handler";
+export type { FollowInstallationsHandler } from "@/modules/github/application/commands/follow-installations.handler";

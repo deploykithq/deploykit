@@ -2,12 +2,12 @@ import * as path from "path";
 import { PassThrough, type Readable } from "stream";
 import tar from "tar-stream";
 
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 import { GAME_HARDENING } from "./game-isolation";
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 import type Docker from "dockerode";
-import type { GameServerT } from "../../../../db/schema/index";
+import type { GameServerT } from "@/db/schema/index";
 
 import { gameContainerName, gameVolumeName } from "./game-server";
 

@@ -1,17 +1,17 @@
-import { FixedProjectAccess } from "../../../shared/application/in-memory";
-import { DomainError } from "../../../../src/shared/domain/errors";
-import { Stack } from "../../../../src/modules/compose/domain/stack.entity";
+import { FixedProjectAccess } from "@test/shared/application/in-memory";
+import { DomainError } from "@/shared/domain/errors";
+import { Stack } from "@/modules/compose/domain/stack.entity";
 
-import type { ProjectRole } from "../../../../src/shared/domain/project-role";
-import type { SecretBox } from "../../../../src/shared/domain/secret-box";
-import type { ComposeFiles } from "../../../../src/modules/compose/domain/compose-files";
-import type { StackAccess } from "../../../../src/modules/compose/domain/stack-access";
-import type { DeployMode, StackDeployments } from "../../../../src/modules/compose/domain/stack-deployments";
-import type { StackDomain } from "../../../../src/modules/compose/domain/stack-domain";
-import type { StackDomainRepository } from "../../../../src/modules/compose/domain/stack-domain.repository";
-import type { StackLaunch, StackRuntime } from "../../../../src/modules/compose/domain/stack-runtime";
-import type { StackState } from "../../../../src/modules/compose/domain/stack.entity";
-import type { StackRepository } from "../../../../src/modules/compose/domain/stack.repository";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { DeployMode, StackDeployments } from "@/modules/compose/domain/stack-deployments";
+import type { StackDomain } from "@/modules/compose/domain/stack-domain";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
+import type { StackLaunch, StackRuntime } from "@/modules/compose/domain/stack-runtime";
+import type { StackState } from "@/modules/compose/domain/stack.entity";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

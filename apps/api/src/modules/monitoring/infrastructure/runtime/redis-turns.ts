@@ -1,5 +1,5 @@
 import type { Redis } from "ioredis";
-import type { Turns } from "../../domain/turns";
+import type { Turns } from "@/modules/monitoring/domain/turns";
 
 /** A key that goes away by itself. */
 export class RedisTurns implements Turns {

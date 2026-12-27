@@ -2,53 +2,53 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
-import { auditLogs, containerLogs } from "../../db/schema/index";
-import { redis } from "../../shared/infrastructure/redis/redis";
-import { repeat, repeatDaily } from "../../shared/infrastructure/schedule";
-import { projectAccess, serviceRole } from "../projects/projects.api";
-import { ManageAlertRulesHandler } from "./application/commands/manage-alert-rules.handler";
-import { AlertWatcher } from "./application/jobs/alert-watcher";
-import { CollectLogsHandler } from "./application/jobs/collect-logs.handler";
-import { DeleteOldRecordsHandler } from "./application/jobs/delete-old-records.handler";
-import { MeasureDiskHandler } from "./application/jobs/measure-disk.handler";
-import { RollUpMetricsHandler } from "./application/jobs/roll-up-metrics.handler";
-import { SampleServicesHandler } from "./application/jobs/sample-services.handler";
-import { GetDashboardHandler } from "./application/queries/get-dashboard.handler";
-import { GetMetricsHandler } from "./application/queries/get-metrics.handler";
-import { GetStatusPageHandler } from "./application/queries/get-status-page.handler";
-import { ListAlertsHandler } from "./application/queries/list-alerts.handler";
-import { SearchLogsHandler } from "./application/queries/search-logs.handler";
-import { DrizzleAlertRuleRepository } from "./infrastructure/persistence/drizzle-alert-rule.repository";
-import { DrizzleAlertRepository } from "./infrastructure/persistence/drizzle-alert.repository";
-import { DrizzleAlertReadModel } from "./infrastructure/persistence/drizzle-alert.read-model";
-import { DrizzleAuditReadModel } from "./infrastructure/persistence/drizzle-audit.read-model";
-import { DrizzleDashboardReadModel } from "./infrastructure/persistence/drizzle-dashboard.read-model";
-import { DrizzleLogReadModel } from "./infrastructure/persistence/drizzle-log.read-model";
-import { DrizzleMetricHistory } from "./infrastructure/persistence/drizzle-metric-history";
-import { DrizzleMetricsReadModel } from "./infrastructure/persistence/drizzle-metrics.read-model";
-import { DrizzleOldRecords } from "./infrastructure/persistence/drizzle-old-records";
-import { DrizzleRunningServices } from "./infrastructure/persistence/drizzle-running-services";
-import { DrizzleStatusPageReadModel } from "./infrastructure/persistence/drizzle-status-page.read-model";
-import { dockerContainers as containers } from "./infrastructure/runtime/docker-containers";
+import { db } from "@/db/index";
+import { auditLogs, containerLogs } from "@/db/schema/index";
+import { redis } from "@/shared/infrastructure/redis/redis";
+import { repeat, repeatDaily } from "@/shared/infrastructure/schedule";
+import { projectAccess, serviceRole } from "@/modules/projects/projects.api";
+import { ManageAlertRulesHandler } from "@/modules/monitoring/application/commands/manage-alert-rules.handler";
+import { AlertWatcher } from "@/modules/monitoring/application/jobs/alert-watcher";
+import { CollectLogsHandler } from "@/modules/monitoring/application/jobs/collect-logs.handler";
+import { DeleteOldRecordsHandler } from "@/modules/monitoring/application/jobs/delete-old-records.handler";
+import { MeasureDiskHandler } from "@/modules/monitoring/application/jobs/measure-disk.handler";
+import { RollUpMetricsHandler } from "@/modules/monitoring/application/jobs/roll-up-metrics.handler";
+import { SampleServicesHandler } from "@/modules/monitoring/application/jobs/sample-services.handler";
+import { GetDashboardHandler } from "@/modules/monitoring/application/queries/get-dashboard.handler";
+import { GetMetricsHandler } from "@/modules/monitoring/application/queries/get-metrics.handler";
+import { GetStatusPageHandler } from "@/modules/monitoring/application/queries/get-status-page.handler";
+import { ListAlertsHandler } from "@/modules/monitoring/application/queries/list-alerts.handler";
+import { SearchLogsHandler } from "@/modules/monitoring/application/queries/search-logs.handler";
+import { DrizzleAlertRuleRepository } from "@/modules/monitoring/infrastructure/persistence/drizzle-alert-rule.repository";
+import { DrizzleAlertRepository } from "@/modules/monitoring/infrastructure/persistence/drizzle-alert.repository";
+import { DrizzleAlertReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-alert.read-model";
+import { DrizzleAuditReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-audit.read-model";
+import { DrizzleDashboardReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-dashboard.read-model";
+import { DrizzleLogReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-log.read-model";
+import { DrizzleMetricHistory } from "@/modules/monitoring/infrastructure/persistence/drizzle-metric-history";
+import { DrizzleMetricsReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-metrics.read-model";
+import { DrizzleOldRecords } from "@/modules/monitoring/infrastructure/persistence/drizzle-old-records";
+import { DrizzleRunningServices } from "@/modules/monitoring/infrastructure/persistence/drizzle-running-services";
+import { DrizzleStatusPageReadModel } from "@/modules/monitoring/infrastructure/persistence/drizzle-status-page.read-model";
+import { dockerContainers as containers } from "@/modules/monitoring/infrastructure/runtime/docker-containers";
 import {
   dockerLogStreams,
   ensureLogStream,
   flushLogBuffer,
   isCollected,
   stopLogStream,
-} from "./infrastructure/runtime/docker-log-streams";
-import { notifierAlertNews } from "./infrastructure/runtime/notifier-alert-news";
-import { RedisSampleStore } from "./infrastructure/runtime/redis-sample-store";
-import { RedisTurns } from "./infrastructure/runtime/redis-turns";
-import { socketMetricsFeed } from "./infrastructure/runtime/socket-metrics-feed";
-import { createAuditRouter } from "./infrastructure/trpc/audit.router";
-import { createDashboardRouter } from "./infrastructure/trpc/dashboard.router";
-import { createLogsRouter } from "./infrastructure/trpc/logs.router";
-import { createMetricsRouter } from "./infrastructure/trpc/metrics.router";
-import { createStatusPageRouter } from "./infrastructure/trpc/status-page.router";
+} from "@/modules/monitoring/infrastructure/runtime/docker-log-streams";
+import { notifierAlertNews } from "@/modules/monitoring/infrastructure/runtime/notifier-alert-news";
+import { RedisSampleStore } from "@/modules/monitoring/infrastructure/runtime/redis-sample-store";
+import { RedisTurns } from "@/modules/monitoring/infrastructure/runtime/redis-turns";
+import { socketMetricsFeed } from "@/modules/monitoring/infrastructure/runtime/socket-metrics-feed";
+import { createAuditRouter } from "@/modules/monitoring/infrastructure/trpc/audit.router";
+import { createDashboardRouter } from "@/modules/monitoring/infrastructure/trpc/dashboard.router";
+import { createLogsRouter } from "@/modules/monitoring/infrastructure/trpc/logs.router";
+import { createMetricsRouter } from "@/modules/monitoring/infrastructure/trpc/metrics.router";
+import { createStatusPageRouter } from "@/modules/monitoring/infrastructure/trpc/status-page.router";
 
-import type { ServiceAccess } from "./domain/service-access";
+import type { ServiceAccess } from "@/modules/monitoring/domain/service-access";
 
 const access: ServiceAccess = { roleOn: serviceRole };
 const samples = new RedisSampleStore(redis);

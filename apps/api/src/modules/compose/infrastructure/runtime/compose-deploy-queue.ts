@@ -1,4 +1,4 @@
-import { createQueue } from "../../../../shared/infrastructure/queue/job-queue";
+import { createQueue } from "@/shared/infrastructure/queue/job-queue";
 
 /**
  * Its own queue: a stack is pulled and started, with no image to build, so it

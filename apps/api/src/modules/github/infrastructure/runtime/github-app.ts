@@ -1,11 +1,11 @@
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { githubInstallations } from "../../../../db/schema/index";
-import type { GithubAppT, GithubInstallationT } from "../../../../db/schema/index";
-import { encrypt, decrypt } from "../../../../shared/infrastructure/security/encryption";
-import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { db } from "@/db/index";
+import { githubInstallations } from "@/db/schema/index";
+import type { GithubAppT, GithubInstallationT } from "@/db/schema/index";
+import { encrypt, decrypt } from "@/shared/infrastructure/security/encryption";
+import { redis } from "@/shared/infrastructure/redis/redis";
 import { ghRequest, ghPaginate, GitHubApiError } from "./github-client";
 
 /** App JWTs may live 10 minutes; 9 leaves room for clock drift. */

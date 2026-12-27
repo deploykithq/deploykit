@@ -2,14 +2,9 @@ import { parse } from "yaml";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  composeDomains,
-  composeServices,
-  deployments,
-  projects,
-} from "../../../src/db/schema/index";
+import { composeDomains, composeServices, deployments, projects } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What happens to a job of the `compose-deploy` queue: the real worker on a
@@ -50,19 +45,19 @@ vi.mock("bullmq", async (orig) => ({
     on() {}
   },
 }));
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
+vi.mock("@/shared/infrastructure/deployments/deploy-lock", () => ({
   hasActiveComposeDeployment: vi.fn(),
   hasActiveDeployment: vi.fn(),
   acquireDeployLock: async (id: string, token: string, onWait: () => void) => {
@@ -71,18 +66,18 @@ vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
   },
   releaseDeployLock: async (id: string, token: string) => did("unlock", id, token),
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitDeployLog: (_id: string, text: string) => void (h.logged += text),
   emitDeployStatus: (...args: unknown[]) => did("status", ...args),
   emitServiceStatus: vi.fn(),
 }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     did("notify", event);
     throw new Error("nobody listens");
   },
 }));
-vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
+vi.mock("@/shared/infrastructure/compose/compose-for-server", () => ({
   getComposeRunnerForServer: async (serverId: string | null) => ({
     isRemote: !!serverId,
     runner: {
@@ -104,17 +99,17 @@ let projectId: string;
 let deploymentId: string;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  const { startComposeDeployWorker } = await import("../../../src/modules/compose/compose.module");
+  const { startComposeDeployWorker } = await import("@/modules/compose/compose.module");
   startComposeDeployWorker();
 }, 60_000);
 afterAll(() => close?.());
 
 beforeEach(async () => {
   await db.delete(projects);
-  const { encryptEnvVars } = await import("../../../src/shared/infrastructure/security/encryption");
+  const { encryptEnvVars } = await import("@/shared/infrastructure/security/encryption");
   projectId = (await db.insert(projects).values({ name: "p" }).returning())[0]!.id;
   stackId = (
     await db

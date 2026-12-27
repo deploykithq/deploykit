@@ -5,7 +5,7 @@ import path from "path";
 
 import { injectToken, sanitizeGitRef } from "./git-url";
 
-import type { Commit } from "../../domain/deployment.entity";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
 
 const BUILDS_DIR = path.join(tmpdir(), "deploykit-builds");
 

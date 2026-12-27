@@ -1,11 +1,11 @@
-import { createChannel } from "../../domain/channel";
-import { channelNotFound } from "../channel-guard";
+import { createChannel } from "@/modules/notifications/domain/channel";
+import { channelNotFound } from "@/modules/notifications/application/channel-guard";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { Channel, ChannelChanges, NewChannel } from "../../domain/channel";
-import type { ChannelRepository } from "../../domain/channel.repository";
-import type { ChannelGuard } from "../channel-guard";
+import type { Actor } from "@/shared/application/actor";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { Channel, ChannelChanges, NewChannel } from "@/modules/notifications/domain/channel";
+import type { ChannelRepository } from "@/modules/notifications/domain/channel.repository";
+import type { ChannelGuard } from "@/modules/notifications/application/channel-guard";
 
 export type ChannelAudit = AuditLog<
   "notification.create" | "notification.update" | "notification.delete",

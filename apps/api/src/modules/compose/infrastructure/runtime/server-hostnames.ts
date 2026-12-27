@@ -1,9 +1,9 @@
 import { randomBytes } from "crypto";
 
-import { DomainError } from "../../../../shared/domain/errors";
-import { resolveHostAddress } from "../../../../shared/infrastructure/host-address";
+import { DomainError } from "@/shared/domain/errors";
+import { resolveHostAddress } from "@/shared/infrastructure/host-address";
 
-import type { Hostnames } from "../../domain/hostnames";
+import type { Hostnames } from "@/modules/compose/domain/hostnames";
 
 /** So that two deployments of one template do not collide. */
 const suffix = (): string => randomBytes(2).toString("hex");

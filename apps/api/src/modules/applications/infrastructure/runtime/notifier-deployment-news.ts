@@ -1,8 +1,11 @@
-import { fireNotification } from "../../../notifications/notifications.api";
-import { shortHash } from "../../../../shared/domain/built-image";
+import { fireNotification } from "@/modules/notifications/notifications.api";
+import { shortHash } from "@/shared/domain/built-image";
 
-import type { Application } from "../../domain/application.entity";
-import type { DeploymentNews, FinishedDeployment } from "../../domain/deployment-news";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type {
+  DeploymentNews,
+  FinishedDeployment,
+} from "@/modules/applications/domain/deployment-news";
 
 const tell = (
   { id, name, projectId }: Application,

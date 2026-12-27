@@ -1,18 +1,18 @@
-import { ProjectMember } from "../../../../src/modules/projects/domain/project-member.entity";
-import { Project } from "../../../../src/modules/projects/domain/project.entity";
+import { ProjectMember } from "@/modules/projects/domain/project-member.entity";
+import { Project } from "@/modules/projects/domain/project.entity";
 
-import type { ProjectMemberState } from "../../../../src/modules/projects/domain/project-member.entity";
-import type { ProjectMemberRepository } from "../../../../src/modules/projects/domain/project-member.repository";
+import type { ProjectMemberState } from "@/modules/projects/domain/project-member.entity";
+import type { ProjectMemberRepository } from "@/modules/projects/domain/project-member.repository";
 import type {
   ApplicationRef,
   DatabaseRef,
   ProjectServices,
   RunningServices,
   StackRef,
-} from "../../../../src/modules/projects/domain/project-services";
-import type { ProjectState } from "../../../../src/modules/projects/domain/project.entity";
-import type { ProjectRepository } from "../../../../src/modules/projects/domain/project.repository";
-import type { DirectoryUser, UserDirectory } from "../../../../src/modules/projects/domain/user-directory";
+} from "@/modules/projects/domain/project-services";
+import type { ProjectState } from "@/modules/projects/domain/project.entity";
+import type { ProjectRepository } from "@/modules/projects/domain/project.repository";
+import type { DirectoryUser, UserDirectory } from "@/modules/projects/domain/user-directory";
 
 /** The module's ports without a database or Docker, for unit tests. */
 

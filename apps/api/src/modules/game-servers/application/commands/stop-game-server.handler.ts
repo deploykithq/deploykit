@@ -1,6 +1,6 @@
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { StopGameServerCommand } from "./stop-game-server.command";
 
 export class StopGameServerHandler {

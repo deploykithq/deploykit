@@ -1,14 +1,14 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
-import { applications, projects, scheduledTasks, taskRuns } from "../../../../../src/db/schema/index";
-import { createTestDb } from "../../../../support/test-db";
-import { Task } from "../../../../../src/modules/tasks/domain/task.entity";
-import { TaskRun } from "../../../../../src/modules/tasks/domain/task-run.entity";
-import { DrizzleTaskRepository } from "../../../../../src/modules/tasks/infrastructure/persistence/drizzle-task.repository";
-import { DrizzleTaskRunRepository } from "../../../../../src/modules/tasks/infrastructure/persistence/drizzle-task-run.repository";
+import { applications, projects, scheduledTasks, taskRuns } from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
+import { Task } from "@/modules/tasks/domain/task.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import { DrizzleTaskRepository } from "@/modules/tasks/infrastructure/persistence/drizzle-task.repository";
+import { DrizzleTaskRunRepository } from "@/modules/tasks/infrastructure/persistence/drizzle-task-run.repository";
 
-import type { DB } from "../../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /** What takes two at once, which the contract tests cannot show. */
 

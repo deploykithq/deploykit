@@ -1,5 +1,5 @@
-import { canOperate } from "../../../../shared/domain/project-role";
-import { serviceRole } from "../../../projects/projects.api";
+import { canOperate } from "@/shared/domain/project-role";
+import { serviceRole } from "@/modules/projects/projects.api";
 
 /**
  * A shell is arbitrary execution, so it takes both roles: operator on the

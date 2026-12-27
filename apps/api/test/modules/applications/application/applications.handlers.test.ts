@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { actorWithRole, InMemoryAuditLog } from "../../../shared/application/in-memory";
-import { Application } from "../../../../src/modules/applications/domain/application.entity";
-import { Deployment } from "../../../../src/modules/applications/domain/deployment.entity";
-import { createDomain } from "../../../../src/modules/applications/domain/domain";
-import { DeleteApplicationCommand } from "../../../../src/modules/applications/application/commands/delete-application.command";
-import { DeleteApplicationHandler } from "../../../../src/modules/applications/application/commands/delete-application.handler";
-import { DeployApplicationCommand } from "../../../../src/modules/applications/application/commands/deploy-application.command";
-import { DeployApplicationHandler } from "../../../../src/modules/applications/application/commands/deploy-application.handler";
-import { RemoveDomainCommand } from "../../../../src/modules/applications/application/commands/remove-domain.command";
-import { RemoveDomainHandler } from "../../../../src/modules/applications/application/commands/remove-domain.handler";
-import { RollbackApplicationCommand } from "../../../../src/modules/applications/application/commands/rollback-application.command";
-import { RollbackApplicationHandler } from "../../../../src/modules/applications/application/commands/rollback-application.handler";
-import { UpdateApplicationCommand } from "../../../../src/modules/applications/application/commands/update-application.command";
-import { UpdateApplicationHandler } from "../../../../src/modules/applications/application/commands/update-application.handler";
-import { DeploymentLauncher } from "../../../../src/modules/applications/application/deployment-launcher";
-import { GetApplicationLogsHandler } from "../../../../src/modules/applications/application/queries/get-application-logs.handler";
-import { GetApplicationLogsQuery } from "../../../../src/modules/applications/application/queries/get-application-logs.query";
+import { actorWithRole, InMemoryAuditLog } from "@test/shared/application/in-memory";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
+import { createDomain } from "@/modules/applications/domain/domain";
+import { DeleteApplicationCommand } from "@/modules/applications/application/commands/delete-application.command";
+import { DeleteApplicationHandler } from "@/modules/applications/application/commands/delete-application.handler";
+import { DeployApplicationCommand } from "@/modules/applications/application/commands/deploy-application.command";
+import { DeployApplicationHandler } from "@/modules/applications/application/commands/deploy-application.handler";
+import { RemoveDomainCommand } from "@/modules/applications/application/commands/remove-domain.command";
+import { RemoveDomainHandler } from "@/modules/applications/application/commands/remove-domain.handler";
+import { RollbackApplicationCommand } from "@/modules/applications/application/commands/rollback-application.command";
+import { RollbackApplicationHandler } from "@/modules/applications/application/commands/rollback-application.handler";
+import { UpdateApplicationCommand } from "@/modules/applications/application/commands/update-application.command";
+import { UpdateApplicationHandler } from "@/modules/applications/application/commands/update-application.handler";
+import { DeploymentLauncher } from "@/modules/applications/application/deployment-launcher";
+import { GetApplicationLogsHandler } from "@/modules/applications/application/queries/get-application-logs.handler";
+import { GetApplicationLogsQuery } from "@/modules/applications/application/queries/get-application-logs.query";
 import {
   FixedApplicationAccess,
   InMemoryApplicationRepository,
@@ -28,7 +28,7 @@ import {
   RecordingRuntime,
 } from "./in-memory";
 
-import type { GithubConnections } from "../../../../src/modules/applications/domain/github-connections";
+import type { GithubConnections } from "@/modules/applications/domain/github-connections";
 
 /** No database, no tRPC, no mocks: a handler and in-memory ports. */
 

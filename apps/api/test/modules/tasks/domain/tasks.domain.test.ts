@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { Task } from "../../../../src/modules/tasks/domain/task.entity";
-import { TaskRun } from "../../../../src/modules/tasks/domain/task-run.entity";
-import { ownerOf, targetOf } from "../../../../src/modules/tasks/domain/task-target";
+import { Task } from "@/modules/tasks/domain/task.entity";
+import { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import { ownerOf, targetOf } from "@/modules/tasks/domain/task-target";
 
-import type { TaskTarget } from "../../../../src/modules/tasks/domain/task-target";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 const target: TaskTarget = { kind: "compose", id: "s", serviceName: "web" };
 const create = () =>

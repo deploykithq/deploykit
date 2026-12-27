@@ -1,9 +1,9 @@
-import { refusalAfter } from "../../domain/safety-backup";
+import { refusalAfter } from "@/modules/game-servers/domain/safety-backup";
 
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameWorlds } from "../../domain/game-worlds";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameWorlds } from "@/modules/game-servers/domain/game-worlds";
 import type { JobReporter } from "./job-reporter";
 
 /**

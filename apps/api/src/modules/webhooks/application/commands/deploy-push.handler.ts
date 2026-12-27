@@ -1,11 +1,11 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { hasUrl, isDeployedFrom, normalizeRepoUrl } from "../../domain/deployable";
+import { DomainError } from "@/shared/domain/errors";
+import { hasUrl, isDeployedFrom, normalizeRepoUrl } from "@/modules/webhooks/domain/deployable";
 
-import type { DeliveryResult, Push } from "../../domain/delivery";
-import type { Deployable } from "../../domain/deployable";
-import type { Deployables } from "../../domain/deployables";
-import type { Deployer } from "../../domain/deployer";
-import type { WebhookTokens } from "../../domain/webhook-tokens";
+import type { DeliveryResult, Push } from "@/modules/webhooks/domain/delivery";
+import type { Deployable } from "@/modules/webhooks/domain/deployable";
+import type { Deployables } from "@/modules/webhooks/domain/deployables";
+import type { Deployer } from "@/modules/webhooks/domain/deployer";
+import type { WebhookTokens } from "@/modules/webhooks/domain/webhook-tokens";
 
 /** Deploys the applications of the branch that was pushed to. */
 export class DeployPushHandler {

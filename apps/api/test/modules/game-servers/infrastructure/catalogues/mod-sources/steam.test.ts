@@ -6,11 +6,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  * belong to the game's Workshop app.
  */
 
-vi.mock("../../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: { get: vi.fn(async () => null), set: vi.fn(async () => "OK") },
 }));
 
-const { steamWorkshop } = await import("../../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/steam");
+const { steamWorkshop } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/steam");
 
 let calls: Array<{ url: string; body?: string }> = [];
 const mockFetch = (routes: Record<string, unknown>, status = 200) =>

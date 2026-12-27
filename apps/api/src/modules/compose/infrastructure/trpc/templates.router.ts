@@ -1,8 +1,11 @@
-import { adminProcedure, operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { importTemplateDto, templateIdDto } from "./dto/template.dto";
+import { adminProcedure, operatorProcedure, protectedProcedure, router } from "@/trpc";
+import {
+  importTemplateDto,
+  templateIdDto,
+} from "@/modules/compose/infrastructure/trpc/dto/template.dto";
 
-import type { BrowseTemplatesHandler } from "../../application/queries/browse-templates.handler";
-import type { TemplateGallery } from "../../domain/template-gallery";
+import type { BrowseTemplatesHandler } from "@/modules/compose/application/queries/browse-templates.handler";
+import type { TemplateGallery } from "@/modules/compose/domain/template-gallery";
 
 /** Looking only: `compose.deployFromTemplate` deploys one, and checks the project. */
 export const createTemplatesRouter = <TList extends { source: string }, TTemplate>(

@@ -1,11 +1,14 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-import { alertEvents, alertRules } from "../../../../db/schema/index";
+import { alertEvents, alertRules } from "@/db/schema/index";
 import { isServiceOf } from "./services-of";
 
-import type { DB } from "../../../../db/index";
-import type { AlertEventT } from "../../../../db/schema/index";
-import type { AlertReadModel, AlertTotals } from "../../application/queries/alert.read-model";
+import type { DB } from "@/db/index";
+import type { AlertEventT } from "@/db/schema/index";
+import type {
+  AlertReadModel,
+  AlertTotals,
+} from "@/modules/monitoring/application/queries/alert.read-model";
 
 export class DrizzleAlertReadModel implements AlertReadModel<AlertEventT> {
   constructor(private readonly db: DB) {}

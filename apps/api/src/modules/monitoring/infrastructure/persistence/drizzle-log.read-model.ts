@@ -1,12 +1,15 @@
 import { and, desc, eq, gte, ilike, lte } from "drizzle-orm";
 
-import { containerLogs } from "../../../../db/schema/index";
+import { containerLogs } from "@/db/schema/index";
 import { paginate } from "./paginate";
 
-import type { DB } from "../../../../db/index";
-import type { ContainerLogRowT } from "../../../../db/schema/index";
-import type { Page } from "../../application/page";
-import type { LogFilter, LogReadModel } from "../../application/queries/log.read-model";
+import type { DB } from "@/db/index";
+import type { ContainerLogRowT } from "@/db/schema/index";
+import type { Page } from "@/modules/monitoring/application/page";
+import type {
+  LogFilter,
+  LogReadModel,
+} from "@/modules/monitoring/application/queries/log.read-model";
 
 const PAGE_SIZE = 100;
 

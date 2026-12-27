@@ -1,9 +1,9 @@
-import { findVisible } from "../find-application";
+import { findVisible } from "@/modules/applications/application/find-application";
 
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { ApplicationRepository } from "../../domain/application.repository";
+import type { ContainerStats } from "@/shared/domain/container-stats";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
 import type { GetApplicationStatsQuery } from "./get-application-stats.query";
 
 export class GetApplicationStatsHandler {

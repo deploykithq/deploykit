@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as schema from "../../../../src/db/schema/index";
-import { createTestDb } from "../../../support/test-db";
+import * as schema from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
 
-import type { DB } from "../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * The queues, and what each boot leaves scheduled in them. BullMQ is faked and
@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
   away: "",
 }));
 
-vi.mock("../../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
@@ -60,13 +60,11 @@ beforeAll(async () => {
   const test = await createTestDb();
   ({ close } = test);
   h.db = test.db;
-  const { restoreTaskSchedules } = await import("../../../../src/modules/tasks/tasks.module");
-  const { restoreBackupSchedules } =
-    await import("../../../../src/modules/databases/databases.module");
-  const { restoreGameBackupSchedules } =
-    await import("../../../../src/modules/game-servers/game-servers.module");
-  await import("../../../../src/modules/applications/applications.module");
-  await import("../../../../src/modules/compose/compose.module");
+  const { restoreTaskSchedules } = await import("@/modules/tasks/tasks.module");
+  const { restoreBackupSchedules } = await import("@/modules/databases/databases.module");
+  const { restoreGameBackupSchedules } = await import("@/modules/game-servers/game-servers.module");
+  await import("@/modules/applications/applications.module");
+  await import("@/modules/compose/compose.module");
   // As `index.ts` does.
   reconcile = () =>
     Promise.allSettled([

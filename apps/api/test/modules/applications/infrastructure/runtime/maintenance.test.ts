@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const createAndStart = vi.fn();
 const stopAndRemove = vi.fn();
 
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     docker: { createAndStart, stopAndRemove },
     isRemote: false,
@@ -15,7 +15,7 @@ import {
   disableMaintenance,
   syncMaintenance,
   renderMaintenancePage,
-} from "../../../../../src/modules/applications/infrastructure/runtime/maintenance";
+} from "@/modules/applications/infrastructure/runtime/maintenance";
 
 const app = {
   id: "11111111-1111-1111-1111-111111111111",

@@ -10,7 +10,7 @@ import { PassThrough } from "stream";
 const execCalls: any[] = [];
 const emitted: string[] = [];
 
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({
       inspect: async () => ({ State: { Running: true } }),
@@ -34,12 +34,12 @@ vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => (
     },
   },
 }));
-vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitContainerLog: (_id: string, line: string) => emitted.push(line),
 }));
-vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({ decryptEnvVars: () => ({}) }));
+vi.mock("@/shared/infrastructure/security/encryption", () => ({ decryptEnvVars: () => ({}) }));
 
-const { sendConsoleCommand } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-console");
+const { sendConsoleCommand } = await import("@/modules/game-servers/infrastructure/containers/game-console");
 
 describe("exec console", () => {
   it("runs the injector with the command as one argv element", async () => {

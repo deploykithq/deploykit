@@ -1,10 +1,10 @@
-import type { GameServerJobs } from "../../domain/game-server-jobs";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameWorlds } from "../../domain/game-worlds";
-import type { BackupLauncher } from "../backup-launcher";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameWorlds } from "@/modules/game-servers/domain/game-worlds";
+import type { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { RegenerateWorldCommand } from "./regenerate-world.command";
 
 /** Deletes the world so that the game generates another; mods and configs stay. */

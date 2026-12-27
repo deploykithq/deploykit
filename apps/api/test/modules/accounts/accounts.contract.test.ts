@@ -3,10 +3,10 @@ import jwt from "jsonwebtoken";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { apiTokens, auditLogs, projectMembers, projects, users } from "../../../src/db/schema/index";
+import { apiTokens, auditLogs, projectMembers, projects, users } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `auth.*`, `user.*` and `apiToken.*` promise their clients, checked
@@ -28,22 +28,22 @@ const h = vi.hoisted(() => {
   };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: async (...args: unknown[]) => {
     h.limited.push(args);
     return h.isLimited;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/modules/accounts/infrastructure/runtime/refresh-token-store", () => ({
+vi.mock("@/modules/accounts/infrastructure/runtime/refresh-token-store", () => ({
   refreshTokenStore: {
     set: async (token: string, userId: string) => void h.sessions.set(token, userId),
     get: async (token: string) => h.sessions.get(token) ?? null,
@@ -64,15 +64,15 @@ vi.mock("bcryptjs", async (orig) => {
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
-let createContext: typeof import("../../../src/trpc").createContext;
+let appRouter: typeof import("@/routers/index").appRouter;
+let createContext: typeof import("@/trpc").createContext;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
-  ({ createContext } = await import("../../../src/trpc"));
+  ({ appRouter } = await import("@/routers/index"));
+  ({ createContext } = await import("@/trpc"));
 }, 60_000);
 afterAll(() => close?.());
 

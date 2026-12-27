@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { createTestDb } from "../../../../support/test-db";
-import { Server } from "../../../../../src/modules/servers/domain/server.entity";
-import { DrizzleServerRepository } from "../../../../../src/modules/servers/infrastructure/persistence/drizzle-server.repository";
+import { createTestDb } from "@test/support/test-db";
+import { Server } from "@/modules/servers/domain/server.entity";
+import { DrizzleServerRepository } from "@/modules/servers/infrastructure/persistence/drizzle-server.repository";
 
-import type { DB } from "../../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 let db: DB;
 let close: () => Promise<void>;

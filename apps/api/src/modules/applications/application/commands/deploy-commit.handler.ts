@@ -1,6 +1,6 @@
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { Commit } from "../../domain/deployment.entity";
-import type { CommitDeployer } from "../commit-deployer";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
+import type { CommitDeployer } from "@/modules/applications/application/commit-deployer";
 
 /** For webhooks, which decide themselves who may ask for it. */
 export class DeployCommitHandler {

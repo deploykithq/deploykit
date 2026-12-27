@@ -6,70 +6,78 @@ import {
   updateGameServerSchema,
 } from "@deploykit/shared";
 
-import { adminProcedure, operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { CreateBackupCommand } from "../../application/commands/create-backup.command";
-import { CreateGameServerCommand } from "../../application/commands/create-game-server.command";
-import { DeleteBackupCommand } from "../../application/commands/delete-backup.command";
-import { DeleteGameServerCommand } from "../../application/commands/delete-game-server.command";
-import { DeletePathCommand } from "../../application/commands/delete-path.command";
-import { MakeDirectoryCommand } from "../../application/commands/make-directory.command";
-import { PlanBackupsCommand } from "../../application/commands/plan-backups.command";
-import { RegenerateWorldCommand } from "../../application/commands/regenerate-world.command";
-import { RenamePathCommand } from "../../application/commands/rename-path.command";
-import { RestartGameServerCommand } from "../../application/commands/restart-game-server.command";
-import { RestoreBackupCommand } from "../../application/commands/restore-backup.command";
-import { SendConsoleCommandCommand } from "../../application/commands/send-console-command.command";
-import { StartGameServerCommand } from "../../application/commands/start-game-server.command";
-import { StopGameServerCommand } from "../../application/commands/stop-game-server.command";
-import { UpdateGameServerCommand } from "../../application/commands/update-game-server.command";
-import { UpdateImageCommand } from "../../application/commands/update-image.command";
-import { WriteFileCommand } from "../../application/commands/write-file.command";
-import { findGame } from "../../application/find-game";
-import { CheckImageQuery } from "../../application/queries/check-image.query";
-import { GetGameServerQuery } from "../../application/queries/get-game-server.query";
-import { GetGameServerStatsQuery } from "../../application/queries/get-game-server-stats.query";
-import { GetWorldQuery } from "../../application/queries/get-world.query";
-import { ListBackupsQuery } from "../../application/queries/list-backups.query";
-import { ListFilesQuery } from "../../application/queries/list-files.query";
-import { ListGameServersQuery } from "../../application/queries/list-game-servers.query";
-import { ReadFileQuery } from "../../application/queries/read-file.query";
-import { deleteBackupDto, restoreBackupDto } from "./dto/backups.dto";
-import { deleteGameServerDto } from "./dto/delete-game-server.dto";
-import { makeDirectoryDto, pathDto, renamePathDto, writeFileDto } from "./dto/files.dto";
-import { gameDto } from "./dto/game-id.dto";
-import { byIdDto } from "./dto/game-server-id.dto";
-import { listGameServersDto } from "./dto/list-game-servers.dto";
-import { updateImageDto } from "./dto/update-image.dto";
+import { adminProcedure, operatorProcedure, protectedProcedure, router } from "@/trpc";
+import { CreateBackupCommand } from "@/modules/game-servers/application/commands/create-backup.command";
+import { CreateGameServerCommand } from "@/modules/game-servers/application/commands/create-game-server.command";
+import { DeleteBackupCommand } from "@/modules/game-servers/application/commands/delete-backup.command";
+import { DeleteGameServerCommand } from "@/modules/game-servers/application/commands/delete-game-server.command";
+import { DeletePathCommand } from "@/modules/game-servers/application/commands/delete-path.command";
+import { MakeDirectoryCommand } from "@/modules/game-servers/application/commands/make-directory.command";
+import { PlanBackupsCommand } from "@/modules/game-servers/application/commands/plan-backups.command";
+import { RegenerateWorldCommand } from "@/modules/game-servers/application/commands/regenerate-world.command";
+import { RenamePathCommand } from "@/modules/game-servers/application/commands/rename-path.command";
+import { RestartGameServerCommand } from "@/modules/game-servers/application/commands/restart-game-server.command";
+import { RestoreBackupCommand } from "@/modules/game-servers/application/commands/restore-backup.command";
+import { SendConsoleCommandCommand } from "@/modules/game-servers/application/commands/send-console-command.command";
+import { StartGameServerCommand } from "@/modules/game-servers/application/commands/start-game-server.command";
+import { StopGameServerCommand } from "@/modules/game-servers/application/commands/stop-game-server.command";
+import { UpdateGameServerCommand } from "@/modules/game-servers/application/commands/update-game-server.command";
+import { UpdateImageCommand } from "@/modules/game-servers/application/commands/update-image.command";
+import { WriteFileCommand } from "@/modules/game-servers/application/commands/write-file.command";
+import { findGame } from "@/modules/game-servers/application/find-game";
+import { CheckImageQuery } from "@/modules/game-servers/application/queries/check-image.query";
+import { GetGameServerQuery } from "@/modules/game-servers/application/queries/get-game-server.query";
+import { GetGameServerStatsQuery } from "@/modules/game-servers/application/queries/get-game-server-stats.query";
+import { GetWorldQuery } from "@/modules/game-servers/application/queries/get-world.query";
+import { ListBackupsQuery } from "@/modules/game-servers/application/queries/list-backups.query";
+import { ListFilesQuery } from "@/modules/game-servers/application/queries/list-files.query";
+import { ListGameServersQuery } from "@/modules/game-servers/application/queries/list-game-servers.query";
+import { ReadFileQuery } from "@/modules/game-servers/application/queries/read-file.query";
+import {
+  deleteBackupDto,
+  restoreBackupDto,
+} from "@/modules/game-servers/infrastructure/trpc/dto/backups.dto";
+import { deleteGameServerDto } from "@/modules/game-servers/infrastructure/trpc/dto/delete-game-server.dto";
+import {
+  makeDirectoryDto,
+  pathDto,
+  renamePathDto,
+  writeFileDto,
+} from "@/modules/game-servers/infrastructure/trpc/dto/files.dto";
+import { gameDto } from "@/modules/game-servers/infrastructure/trpc/dto/game-id.dto";
+import { byIdDto } from "@/modules/game-servers/infrastructure/trpc/dto/game-server-id.dto";
+import { listGameServersDto } from "@/modules/game-servers/infrastructure/trpc/dto/list-game-servers.dto";
+import { updateImageDto } from "@/modules/game-servers/infrastructure/trpc/dto/update-image.dto";
 import { createModsRouter } from "./mods.router";
 
-import type { CreateBackupHandler } from "../../application/commands/create-backup.handler";
-import type { CreateGameServerHandler } from "../../application/commands/create-game-server.handler";
-import type { DeleteBackupHandler } from "../../application/commands/delete-backup.handler";
-import type { DeleteGameServerHandler } from "../../application/commands/delete-game-server.handler";
-import type { DeletePathHandler } from "../../application/commands/delete-path.handler";
-import type { MakeDirectoryHandler } from "../../application/commands/make-directory.handler";
-import type { PlanBackupsHandler } from "../../application/commands/plan-backups.handler";
-import type { RegenerateWorldHandler } from "../../application/commands/regenerate-world.handler";
-import type { RenamePathHandler } from "../../application/commands/rename-path.handler";
-import type { RestartGameServerHandler } from "../../application/commands/restart-game-server.handler";
-import type { RestoreBackupHandler } from "../../application/commands/restore-backup.handler";
-import type { SendConsoleCommandHandler } from "../../application/commands/send-console-command.handler";
-import type { StartGameServerHandler } from "../../application/commands/start-game-server.handler";
-import type { StopGameServerHandler } from "../../application/commands/stop-game-server.handler";
-import type { UpdateGameServerHandler } from "../../application/commands/update-game-server.handler";
-import type { UpdateImageHandler } from "../../application/commands/update-image.handler";
-import type { WriteFileHandler } from "../../application/commands/write-file.handler";
-import type { CheckImageHandler } from "../../application/queries/check-image.handler";
-import type { GameServerDetail } from "../../application/queries/game-server.read-model";
-import type { GetGameServerHandler } from "../../application/queries/get-game-server.handler";
-import type { GetGameServerStatsHandler } from "../../application/queries/get-game-server-stats.handler";
-import type { GetWorldHandler } from "../../application/queries/get-world.handler";
-import type { ListBackupsHandler } from "../../application/queries/list-backups.handler";
-import type { ListFilesHandler } from "../../application/queries/list-files.handler";
-import type { ListGameServersHandler } from "../../application/queries/list-game-servers.handler";
-import type { ReadFileHandler } from "../../application/queries/read-file.handler";
-import type { Game } from "../../domain/game";
-import type { GameCatalog } from "../../domain/game-catalog";
+import type { CreateBackupHandler } from "@/modules/game-servers/application/commands/create-backup.handler";
+import type { CreateGameServerHandler } from "@/modules/game-servers/application/commands/create-game-server.handler";
+import type { DeleteBackupHandler } from "@/modules/game-servers/application/commands/delete-backup.handler";
+import type { DeleteGameServerHandler } from "@/modules/game-servers/application/commands/delete-game-server.handler";
+import type { DeletePathHandler } from "@/modules/game-servers/application/commands/delete-path.handler";
+import type { MakeDirectoryHandler } from "@/modules/game-servers/application/commands/make-directory.handler";
+import type { PlanBackupsHandler } from "@/modules/game-servers/application/commands/plan-backups.handler";
+import type { RegenerateWorldHandler } from "@/modules/game-servers/application/commands/regenerate-world.handler";
+import type { RenamePathHandler } from "@/modules/game-servers/application/commands/rename-path.handler";
+import type { RestartGameServerHandler } from "@/modules/game-servers/application/commands/restart-game-server.handler";
+import type { RestoreBackupHandler } from "@/modules/game-servers/application/commands/restore-backup.handler";
+import type { SendConsoleCommandHandler } from "@/modules/game-servers/application/commands/send-console-command.handler";
+import type { StartGameServerHandler } from "@/modules/game-servers/application/commands/start-game-server.handler";
+import type { StopGameServerHandler } from "@/modules/game-servers/application/commands/stop-game-server.handler";
+import type { UpdateGameServerHandler } from "@/modules/game-servers/application/commands/update-game-server.handler";
+import type { UpdateImageHandler } from "@/modules/game-servers/application/commands/update-image.handler";
+import type { WriteFileHandler } from "@/modules/game-servers/application/commands/write-file.handler";
+import type { CheckImageHandler } from "@/modules/game-servers/application/queries/check-image.handler";
+import type { GameServerDetail } from "@/modules/game-servers/application/queries/game-server.read-model";
+import type { GetGameServerHandler } from "@/modules/game-servers/application/queries/get-game-server.handler";
+import type { GetGameServerStatsHandler } from "@/modules/game-servers/application/queries/get-game-server-stats.handler";
+import type { GetWorldHandler } from "@/modules/game-servers/application/queries/get-world.handler";
+import type { ListBackupsHandler } from "@/modules/game-servers/application/queries/list-backups.handler";
+import type { ListFilesHandler } from "@/modules/game-servers/application/queries/list-files.handler";
+import type { ListGameServersHandler } from "@/modules/game-servers/application/queries/list-game-servers.handler";
+import type { ReadFileHandler } from "@/modules/game-servers/application/queries/read-file.handler";
+import type { Game } from "@/modules/game-servers/domain/game";
+import type { GameCatalog } from "@/modules/game-servers/domain/game-catalog";
 import type { ModHandlersI } from "./mods.router";
 
 interface GameServerHandlersI<

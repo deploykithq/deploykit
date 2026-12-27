@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 
-import { databases } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Database } from "../../domain/database.entity";
+import { databases } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Database } from "@/modules/databases/domain/database.entity";
 
-import type { DB } from "../../../../db/index";
-import type { DatabaseT } from "../../../../db/schema/index";
-import type { DatabaseType } from "../../domain/database.entity";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { DB } from "@/db/index";
+import type { DatabaseT } from "@/db/schema/index";
+import type { DatabaseType } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 
 export class DrizzleDatabaseRepository implements DatabaseRepository {
   /** Each database's row as last read or written, so `save` writes only changes. */

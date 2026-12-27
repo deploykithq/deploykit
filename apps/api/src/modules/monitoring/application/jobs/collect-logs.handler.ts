@@ -1,6 +1,6 @@
-import type { Containers } from "../../domain/containers";
-import type { LogStreams } from "../../domain/log-streams";
-import type { RunningService, RunningServices } from "../../domain/running-service";
+import type { Containers } from "@/modules/monitoring/domain/containers";
+import type { LogStreams } from "@/modules/monitoring/domain/log-streams";
+import type { RunningService, RunningServices } from "@/modules/monitoring/domain/running-service";
 
 /** Follows every running container, so that its logs are kept with nobody watching. */
 export class CollectLogsHandler {

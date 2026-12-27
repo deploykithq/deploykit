@@ -1,14 +1,14 @@
 import { createApiTokenSchema } from "@deploykit/shared";
 
-import { router, sessionProcedure } from "../../../../trpc";
-import { CreateApiTokenCommand } from "../../application/commands/create-api-token.command";
-import { RevokeApiTokenCommand } from "../../application/commands/revoke-api-token.command";
-import { toPublicToken } from "../../domain/api-token";
-import { byIdDto } from "./dto/id.dto";
+import { router, sessionProcedure } from "@/trpc";
+import { CreateApiTokenCommand } from "@/modules/accounts/application/commands/create-api-token.command";
+import { RevokeApiTokenCommand } from "@/modules/accounts/application/commands/revoke-api-token.command";
+import { toPublicToken } from "@/modules/accounts/domain/api-token";
+import { byIdDto } from "@/modules/accounts/infrastructure/trpc/dto/id.dto";
 
-import type { CreateApiTokenHandler } from "../../application/commands/create-api-token.handler";
-import type { RevokeApiTokenHandler } from "../../application/commands/revoke-api-token.handler";
-import type { ApiTokenRepository } from "../../domain/api-token.repository";
+import type { CreateApiTokenHandler } from "@/modules/accounts/application/commands/create-api-token.handler";
+import type { RevokeApiTokenHandler } from "@/modules/accounts/application/commands/revoke-api-token.handler";
+import type { ApiTokenRepository } from "@/modules/accounts/domain/api-token.repository";
 
 interface ApiTokenHandlersI {
   tokens: ApiTokenRepository;

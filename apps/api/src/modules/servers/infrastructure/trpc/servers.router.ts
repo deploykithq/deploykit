@@ -1,24 +1,27 @@
 import { createServerSchema } from "@deploykit/shared";
 
-import { adminProcedure, operatorProcedure, protectedProcedure, router } from "../../../../trpc";
-import { CreateLocalServerCommand } from "../../application/commands/create-local-server.command";
-import { CreateServerCommand } from "../../application/commands/create-server.command";
-import { DeleteServerCommand } from "../../application/commands/delete-server.command";
-import { UpdateServerCommand } from "../../application/commands/update-server.command";
-import { byIdDto } from "./dto/id.dto";
-import { pruneAllImagesDto, pruneImagesDto } from "./dto/prune-images.dto";
-import { updateServerDto } from "./dto/update-server.dto";
+import { adminProcedure, operatorProcedure, protectedProcedure, router } from "@/trpc";
+import { CreateLocalServerCommand } from "@/modules/servers/application/commands/create-local-server.command";
+import { CreateServerCommand } from "@/modules/servers/application/commands/create-server.command";
+import { DeleteServerCommand } from "@/modules/servers/application/commands/delete-server.command";
+import { UpdateServerCommand } from "@/modules/servers/application/commands/update-server.command";
+import { byIdDto } from "@/modules/servers/infrastructure/trpc/dto/id.dto";
+import {
+  pruneAllImagesDto,
+  pruneImagesDto,
+} from "@/modules/servers/infrastructure/trpc/dto/prune-images.dto";
+import { updateServerDto } from "@/modules/servers/infrastructure/trpc/dto/update-server.dto";
 
-import type { CheckServerHealthHandler } from "../../application/commands/check-server-health.handler";
-import type { CreateLocalServerHandler } from "../../application/commands/create-local-server.handler";
-import type { CreateServerHandler } from "../../application/commands/create-server.handler";
-import type { DeleteServerHandler } from "../../application/commands/delete-server.handler";
-import type { InstallDockerHandler } from "../../application/commands/install-docker.handler";
-import type { TestConnectionHandler } from "../../application/commands/test-connection.handler";
-import type { UpdateServerHandler } from "../../application/commands/update-server.handler";
-import type { GetServerHandler } from "../../application/queries/get-server.handler";
-import type { ListServersHandler } from "../../application/queries/list-servers.handler";
-import type { ImageCleaner } from "../../domain/image-cleaner";
+import type { CheckServerHealthHandler } from "@/modules/servers/application/commands/check-server-health.handler";
+import type { CreateLocalServerHandler } from "@/modules/servers/application/commands/create-local-server.handler";
+import type { CreateServerHandler } from "@/modules/servers/application/commands/create-server.handler";
+import type { DeleteServerHandler } from "@/modules/servers/application/commands/delete-server.handler";
+import type { InstallDockerHandler } from "@/modules/servers/application/commands/install-docker.handler";
+import type { TestConnectionHandler } from "@/modules/servers/application/commands/test-connection.handler";
+import type { UpdateServerHandler } from "@/modules/servers/application/commands/update-server.handler";
+import type { GetServerHandler } from "@/modules/servers/application/queries/get-server.handler";
+import type { ListServersHandler } from "@/modules/servers/application/queries/list-servers.handler";
+import type { ImageCleaner } from "@/modules/servers/domain/image-cleaner";
 
 interface ServerHandlersI<TSummary, TDetail, TCleanup> {
   list: ListServersHandler<TSummary>;

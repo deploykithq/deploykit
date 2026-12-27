@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { projects } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Project } from "../../domain/project.entity";
+import { projects } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Project } from "@/modules/projects/domain/project.entity";
 
-import type { DB } from "../../../../db/index";
-import type { NewProjectT, ProjectT } from "../../../../db/schema/index";
-import type { ProjectRepository } from "../../domain/project.repository";
+import type { DB } from "@/db/index";
+import type { NewProjectT, ProjectT } from "@/db/schema/index";
+import type { ProjectRepository } from "@/modules/projects/domain/project.repository";
 
 export class DrizzleProjectRepository implements ProjectRepository {
   /** Each project's row as last read or written, so `save` writes only changes. */

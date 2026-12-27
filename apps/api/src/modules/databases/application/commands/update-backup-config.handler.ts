@@ -1,10 +1,10 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
+import { assertCanOperate } from "@/shared/domain/project-role";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { BackupScheduler } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { PublicDatabase } from "../../domain/database.entity";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { BackupScheduler } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { PublicDatabase } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { UpdateBackupConfigCommand } from "./update-backup-config.command";
 
 export class UpdateBackupConfigHandler {

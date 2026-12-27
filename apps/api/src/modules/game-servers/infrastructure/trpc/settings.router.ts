@@ -1,10 +1,10 @@
 import { GAME_MOD_KEYS, setGameModKeySchema } from "@deploykit/shared";
 
-import { adminProcedure, router } from "../../../../trpc";
+import { adminProcedure, router } from "@/trpc";
 
 import type { GameModKeyT } from "@deploykit/shared";
-import type { SetModKeyHandler } from "../../application/commands/set-mod-key.handler";
-import type { ModKeys, ModKeyStatus } from "../../domain/mod-keys";
+import type { SetModKeyHandler } from "@/modules/game-servers/application/commands/set-mod-key.handler";
+import type { ModKeys, ModKeyStatus } from "@/modules/game-servers/domain/mod-keys";
 
 /** A key is never given back, not even to an admin. */
 export const createSettingsRouter = (

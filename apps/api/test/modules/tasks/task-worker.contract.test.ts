@@ -8,9 +8,9 @@ import {
   projects,
   scheduledTasks,
   taskRuns,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What happens to a job of the `task` queue: the real worker on a real
@@ -44,29 +44,29 @@ vi.mock("bullmq", async (orig) => ({
     async run() {}
   },
 }));
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: (name: string) => ({ task: { getJobs: async () => [] } })[name] ?? {},
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitTaskLog: (...args: unknown[]) => h.emitted.push(["log", ...args]),
   emitTaskStatus: (...args: unknown[]) => h.emitted.push(["status", ...args]),
 }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async (event: unknown) => {
     h.notified.push(event);
     throw new Error("nobody listens");
   },
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (id: string | null) => ({
     docker: {
       runOneOff: (spec: any, onLog: any) => {
@@ -76,7 +76,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
     },
   }),
 }));
-vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({
+vi.mock("@/shared/infrastructure/compose/compose-for-server", () => ({
   getComposeRunnerForServer: async (id: string | null) => ({
     runner: {
       runOneOff: ({ onLog, ...spec }: any) => {
@@ -94,10 +94,10 @@ let appId: string;
 let taskId: string;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  const { startTaskWorker } = await import("../../../src/modules/tasks/tasks.module");
+  const { startTaskWorker } = await import("@/modules/tasks/tasks.module");
   await startTaskWorker();
 }, 60_000);
 afterAll(() => close?.());
@@ -132,8 +132,7 @@ const fire = (data: object) => h.process({ id: "1", data });
 
 beforeEach(async () => {
   await db.delete(projects);
-  const { encrypt, encryptEnvVars } =
-    await import("../../../src/shared/infrastructure/security/encryption");
+  const { encrypt, encryptEnvVars } = await import("@/shared/infrastructure/security/encryption");
   [projectId] = (await db.insert(projects).values({ name: "p" }).returning()).map((p) => p.id) as [
     string,
   ];
@@ -285,7 +284,7 @@ it("runs one of two asked for at once", async () => {
 
 it("lets a task run again after a restart cut it short", async () => {
   const cut = await addRun({ taskId, output: "so far" });
-  const { startTaskWorker } = await import("../../../src/modules/tasks/tasks.module");
+  const { startTaskWorker } = await import("@/modules/tasks/tasks.module");
   await startTaskWorker();
   expect(await runOf(cut)).toMatchObject({
     status: "failed",

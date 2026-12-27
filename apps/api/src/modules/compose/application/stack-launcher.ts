@@ -1,7 +1,7 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { DeployMode, StackDeployments } from "../domain/stack-deployments";
-import type { Stack } from "../domain/stack.entity";
+import type { DeployMode, StackDeployments } from "@/modules/compose/domain/stack-deployments";
+import type { Stack } from "@/modules/compose/domain/stack.entity";
 
 /** Hands a deployment to the worker, unless one is already under way. */
 export class StackLauncher {

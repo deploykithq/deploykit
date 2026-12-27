@@ -1,11 +1,15 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate, isGlobalAdmin } from "../../../../shared/domain/project-role";
-import { createAlertRule } from "../../domain/alert-rule";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate, isGlobalAdmin } from "@/shared/domain/project-role";
+import { createAlertRule } from "@/modules/monitoring/domain/alert-rule";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { AlertRule, AlertRuleChanges, NewAlertRule } from "../../domain/alert-rule";
-import type { AlertRuleRepository } from "../../domain/alert-rule.repository";
-import type { ServiceAccess } from "../../domain/service-access";
+import type { Actor } from "@/shared/application/actor";
+import type {
+  AlertRule,
+  AlertRuleChanges,
+  NewAlertRule,
+} from "@/modules/monitoring/domain/alert-rule";
+import type { AlertRuleRepository } from "@/modules/monitoring/domain/alert-rule.repository";
+import type { ServiceAccess } from "@/modules/monitoring/domain/service-access";
 
 const ruleNotFound = () => new DomainError("NOT_FOUND", "Alert rule not found");
 

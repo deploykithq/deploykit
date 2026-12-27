@@ -7,10 +7,10 @@ import {
   readFile,
   renamePath,
   writeFile,
-} from "../containers/game-files";
-import { toRow } from "../persistence/game-server.mapper";
+} from "@/modules/game-servers/infrastructure/containers/game-files";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
-import type { GameFiles } from "../../domain/game-files";
+import type { GameFiles } from "@/modules/game-servers/domain/game-files";
 
 /** Works in a throwaway container that mounts the volumes, never in the API's. */
 export const helperGameFiles: GameFiles = {

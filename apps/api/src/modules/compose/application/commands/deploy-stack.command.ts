@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { DeployMode } from "../../domain/stack-deployments";
+import type { Actor } from "@/shared/application/actor";
+import type { DeployMode } from "@/modules/compose/domain/stack-deployments";
 
 export class DeployStackCommand {
   constructor(

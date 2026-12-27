@@ -1,6 +1,6 @@
-import { requireRole } from "../find-stack";
+import { requireRole } from "@/modules/compose/application/find-stack";
 
-import type { StackAccess } from "../../domain/stack-access";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
 import type { ListStackDeploymentsQuery } from "./list-stack-deployments.query";
 import type { StackDetail, StackReadModel } from "./stack.read-model";
 

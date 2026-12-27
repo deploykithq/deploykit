@@ -1,14 +1,14 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { connectionString } from "../../domain/connection-string";
-import { Database } from "../../domain/database.entity";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { connectionString } from "@/modules/databases/domain/connection-string";
+import { Database } from "@/modules/databases/domain/database.entity";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseEngines } from "../../domain/database-engines";
-import type { PublicDatabase } from "../../domain/database.entity";
-import type { DatabaseRepository } from "../../domain/database.repository";
-import type { PasswordVault } from "../../domain/password-vault";
-import type { DatabaseProvisioner } from "../database-provisioner";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseEngines } from "@/modules/databases/domain/database-engines";
+import type { PublicDatabase } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
+import type { PasswordVault } from "@/modules/databases/domain/password-vault";
+import type { DatabaseProvisioner } from "@/modules/databases/application/database-provisioner";
 import type { CreateDatabaseCommand } from "./create-database.command";
 
 /** The only time the password is shown on its own. */

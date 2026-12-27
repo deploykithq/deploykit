@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ProjectMember } from "../../../../src/modules/projects/domain/project-member.entity";
-import { Project } from "../../../../src/modules/projects/domain/project.entity";
+import { ProjectMember } from "@/modules/projects/domain/project-member.entity";
+import { Project } from "@/modules/projects/domain/project.entity";
 
 beforeEach(() => vi.useFakeTimers({ now: new Date("2026-01-01") }));
 afterEach(() => vi.useRealTimers());

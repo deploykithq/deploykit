@@ -1,4 +1,4 @@
-import { shellEscape } from "../ssh/shell-escape";
+import { shellEscape } from "@/shared/infrastructure/ssh/shell-escape";
 
 const nameOf = (variable: string): string => variable.slice(0, variable.indexOf("="));
 const valueOf = (variable: string): string => variable.slice(variable.indexOf("=") + 1);

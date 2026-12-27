@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 
-import { decrypt, encrypt } from "../../shared/infrastructure/security/encryption";
-import { parsePrivateKey } from "../../modules/servers/servers.api";
+import { decrypt, encrypt } from "@/shared/infrastructure/security/encryption";
+import { parsePrivateKey } from "@/modules/servers/servers.api";
 
 interface LegacyServerRowI {
   id: string;

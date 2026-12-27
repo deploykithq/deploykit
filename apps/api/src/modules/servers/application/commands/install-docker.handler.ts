@@ -1,7 +1,7 @@
-import { findServer } from "../find";
+import { findServer } from "@/modules/servers/application/find";
 
-import type { ServerRepository } from "../../domain/server.repository";
-import type { DockerInstallation, ServerHost } from "../../domain/server-host";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { DockerInstallation, ServerHost } from "@/modules/servers/domain/server-host";
 
 export class InstallDockerHandler {
   constructor(

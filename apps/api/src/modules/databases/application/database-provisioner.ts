@@ -1,6 +1,6 @@
-import type { DatabaseRuntime } from "../domain/database-runtime";
-import type { Database } from "../domain/database.entity";
-import type { DatabaseRepository } from "../domain/database.repository";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { Database } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 
 /** Creates the container of a database, whether new or imported without one. */
 export class DatabaseProvisioner {

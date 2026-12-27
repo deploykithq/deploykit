@@ -1,6 +1,6 @@
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 
-import { getGame } from "../catalogues/game-catalog";
+import { getGame } from "@/modules/game-servers/infrastructure/catalogues/game-catalog";
 import {
   allValues,
   loadGameServerPorts,
@@ -9,7 +9,7 @@ import {
 } from "./game-server";
 
 import type { GameSpecT } from "@deploykit/shared";
-import type { GameServerT } from "../../../../db/schema/index";
+import type { GameServerT } from "@/db/schema/index";
 
 /**
  * "Update image": move a game server to the image its game uses now.

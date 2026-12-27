@@ -1,6 +1,6 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { TemplateGallery } from "../../domain/template-gallery";
+import type { TemplateGallery } from "@/modules/compose/domain/template-gallery";
 
 /** Templates hold no secrets, only how to make them: anyone may see them. */
 export class BrowseTemplatesHandler<TList extends { source: string }, TTemplate> {

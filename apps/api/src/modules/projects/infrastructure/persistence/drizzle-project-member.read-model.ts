@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { projectMembers } from "../../../../db/schema/index";
+import { projectMembers } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
+import type { DB } from "@/db/index";
 import type {
   ProjectMemberReadModel,
   ProjectMemberView,
-} from "../../application/queries/project-member.read-model";
+} from "@/modules/projects/application/queries/project-member.read-model";
 
 export class DrizzleProjectMemberReadModel implements ProjectMemberReadModel {
   constructor(private readonly db: DB) {}

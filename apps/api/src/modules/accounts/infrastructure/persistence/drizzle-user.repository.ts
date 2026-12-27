@@ -1,13 +1,13 @@
 import { desc, eq } from "drizzle-orm";
 
-import { users } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { User } from "../../domain/user.entity";
+import { users } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { User } from "@/modules/accounts/domain/user.entity";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { UserT } from "../../../../db/schema/index";
-import type { UserRepository } from "../../domain/user.repository";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
 
 export class DrizzleUserRepository implements UserRepository {
   /** Each user's row as last read or written, so `save` writes only changes. */

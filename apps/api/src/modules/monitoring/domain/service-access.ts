@@ -1,4 +1,4 @@
-import type { ProjectRole } from "../../../shared/domain/project-role";
+import type { ProjectRole } from "@/shared/domain/project-role";
 
 /** Port: what a user may do with a service, by its project. */
 export interface ServiceAccess {

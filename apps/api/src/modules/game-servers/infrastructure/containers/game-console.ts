@@ -1,14 +1,14 @@
 import { PassThrough } from "stream";
 
-import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 import { GAME_NETWORK } from "./game-isolation";
-import { emitContainerLog } from "../../../../shared/infrastructure/realtime/socket";
-import { decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
-import { DomainError } from "../../../../shared/domain/errors";
+import { emitContainerLog } from "@/shared/infrastructure/realtime/socket";
+import { decryptEnvVars } from "@/shared/infrastructure/security/encryption";
+import { DomainError } from "@/shared/domain/errors";
 
 import { rconExec, RconError } from "./rcon";
 
-import type { GameServerT } from "../../../../db/schema/index";
+import type { GameServerT } from "@/db/schema/index";
 
 /**
  * Sending commands to a game server's console.

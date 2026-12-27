@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 
-import { gameServers } from "../../../../db/schema/index";
+import { gameServers } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { GameServerReadModel } from "../../application/queries/game-server.read-model";
+import type { DB } from "@/db/index";
+import type { GameServerReadModel } from "@/modules/game-servers/application/queries/game-server.read-model";
 
 const summariesFrom = (db: DB, projectId: string) =>
   db.query.gameServers.findMany({

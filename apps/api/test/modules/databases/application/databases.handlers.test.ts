@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { actorWithRole, InMemoryAuditLog } from "../../../shared/application/in-memory";
-import { Database } from "../../../../src/modules/databases/domain/database.entity";
-import { CreateDatabaseCommand } from "../../../../src/modules/databases/application/commands/create-database.command";
-import { CreateDatabaseHandler } from "../../../../src/modules/databases/application/commands/create-database.handler";
-import { DeleteDatabaseCommand } from "../../../../src/modules/databases/application/commands/delete-database.command";
-import { DeleteDatabaseHandler } from "../../../../src/modules/databases/application/commands/delete-database.handler";
-import { StartDatabaseCommand } from "../../../../src/modules/databases/application/commands/start-database.command";
-import { StartDatabaseHandler } from "../../../../src/modules/databases/application/commands/start-database.handler";
-import { StopDatabaseCommand } from "../../../../src/modules/databases/application/commands/stop-database.command";
-import { StopDatabaseHandler } from "../../../../src/modules/databases/application/commands/stop-database.handler";
-import { DatabaseProvisioner } from "../../../../src/modules/databases/application/database-provisioner";
-import { GetDatabaseHandler } from "../../../../src/modules/databases/application/queries/get-database.handler";
-import { GetDatabaseQuery } from "../../../../src/modules/databases/application/queries/get-database.query";
+import { actorWithRole, InMemoryAuditLog } from "@test/shared/application/in-memory";
+import { Database } from "@/modules/databases/domain/database.entity";
+import { CreateDatabaseCommand } from "@/modules/databases/application/commands/create-database.command";
+import { CreateDatabaseHandler } from "@/modules/databases/application/commands/create-database.handler";
+import { DeleteDatabaseCommand } from "@/modules/databases/application/commands/delete-database.command";
+import { DeleteDatabaseHandler } from "@/modules/databases/application/commands/delete-database.handler";
+import { StartDatabaseCommand } from "@/modules/databases/application/commands/start-database.command";
+import { StartDatabaseHandler } from "@/modules/databases/application/commands/start-database.handler";
+import { StopDatabaseCommand } from "@/modules/databases/application/commands/stop-database.command";
+import { StopDatabaseHandler } from "@/modules/databases/application/commands/stop-database.handler";
+import { DatabaseProvisioner } from "@/modules/databases/application/database-provisioner";
+import { GetDatabaseHandler } from "@/modules/databases/application/queries/get-database.handler";
+import { GetDatabaseQuery } from "@/modules/databases/application/queries/get-database.query";
 import {
   FixedDatabaseAccess,
   fixedEngines,

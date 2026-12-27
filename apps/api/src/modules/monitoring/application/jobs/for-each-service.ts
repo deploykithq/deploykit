@@ -1,4 +1,4 @@
-import type { RunningService } from "../../domain/running-service";
+import type { RunningService } from "@/modules/monitoring/domain/running-service";
 
 /** All at once. One that fails is logged, and does not stop the others. */
 export const forEachService = async (

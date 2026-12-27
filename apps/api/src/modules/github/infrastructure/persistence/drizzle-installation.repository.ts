@@ -1,10 +1,10 @@
 import { asc, eq } from "drizzle-orm";
 
-import { githubInstallations } from "../../../../db/schema/index";
+import { githubInstallations } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { Installation, InstallationFacts } from "../../domain/installation";
-import type { InstallationRepository } from "../../domain/installation.repository";
+import type { DB } from "@/db/index";
+import type { Installation, InstallationFacts } from "@/modules/github/domain/installation";
+import type { InstallationRepository } from "@/modules/github/domain/installation.repository";
 
 export class DrizzleInstallationRepository implements InstallationRepository {
   constructor(private readonly db: DB) {}

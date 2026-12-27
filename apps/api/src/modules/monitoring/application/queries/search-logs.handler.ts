@@ -1,9 +1,9 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canView } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { canView } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ServiceAccess } from "../../domain/service-access";
-import type { Page } from "../page";
+import type { Actor } from "@/shared/application/actor";
+import type { ServiceAccess } from "@/modules/monitoring/domain/service-access";
+import type { Page } from "@/modules/monitoring/application/page";
 import type { LogFilter, LogReadModel } from "./log.read-model";
 
 export class SearchLogsHandler<TEntry> {

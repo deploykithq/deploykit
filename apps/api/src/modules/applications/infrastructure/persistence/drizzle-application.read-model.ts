@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
 
-import { applications, deployments } from "../../../../db/schema/index";
-import { toPublicApplication } from "../../../../shared/infrastructure/security/public-rows";
+import { applications, deployments } from "@/db/schema/index";
+import { toPublicApplication } from "@/shared/infrastructure/security/public-rows";
 
-import type { DB } from "../../../../db/index";
-import type { DeploymentT } from "../../../../db/schema/index";
-import type { ApplicationReadModel } from "../../application/queries/application.read-model";
+import type { DB } from "@/db/index";
+import type { DeploymentT } from "@/db/schema/index";
+import type { ApplicationReadModel } from "@/modules/applications/application/queries/application.read-model";
 
 const findDetail = async (db: DB, id: string) => {
   const row = await db.query.applications.findFirst({

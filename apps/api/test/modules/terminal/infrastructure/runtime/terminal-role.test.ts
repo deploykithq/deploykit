@@ -11,7 +11,7 @@ const getProjectRole = vi.fn();
 const findApp = vi.fn(async (_args?: unknown) => undefined as unknown);
 const none = { findFirst: vi.fn(async () => undefined) };
 
-vi.mock("../../../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   db: {
     query: {
       applications: { findFirst: (args: unknown) => findApp(args) },
@@ -21,13 +21,13 @@ vi.mock("../../../../../src/db/index", () => ({
     },
   },
 }));
-vi.mock("../../../../../src/modules/projects/infrastructure/persistence/drizzle-project-access", async (orig) => ({
-  ...(await orig<typeof import("../../../../../src/modules/projects/infrastructure/persistence/drizzle-project-access")>()),
+vi.mock("@/modules/projects/infrastructure/persistence/drizzle-project-access", async (orig) => ({
+  ...(await orig<typeof import("@/modules/projects/infrastructure/persistence/drizzle-project-access")>()),
   getProjectRole: (...args: unknown[]) => getProjectRole(...args),
 }));
 
 const { terminalAccess } = await import(
-  "../../../../../src/modules/terminal/infrastructure/runtime/terminal-role"
+  "@/modules/terminal/infrastructure/runtime/terminal-role"
 );
 
 /** Whether a (circular) drizzle query object mentions `value` anywhere. */

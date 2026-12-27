@@ -11,8 +11,8 @@ const containerInspect = vi.fn();
 const imageInspect = vi.fn();
 const distribution = vi.fn();
 
-vi.mock("../../../../../src/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({ getGame: (id: string) => getGame(id) }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({ getGame: (id: string) => getGame(id) }));
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({ inspect: () => containerInspect() }),
     getImage: (ref: string) => ({
@@ -21,7 +21,7 @@ vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => (
     }),
   },
 }));
-vi.mock("../../../../../src/modules/game-servers/infrastructure/containers/game-server", () => ({
+vi.mock("@/modules/game-servers/infrastructure/containers/game-server", () => ({
   allValues: (row: any) => ({ ...row.config }),
   loadGameServerPorts: async () => [],
   substitutionValues: (_row: unknown, values: Record<string, string>) => values,
@@ -33,7 +33,7 @@ vi.mock("../../../../../src/modules/game-servers/infrastructure/containers/game-
 }));
 
 const { checkImageUpdate, catalogueImage, isNewBuild } = await import(
-  "../../../../../src/modules/game-servers/infrastructure/containers/game-image"
+  "@/modules/game-servers/infrastructure/containers/game-image"
 );
 
 const TML = "ghcr.io/deploykithq/game-tmodloader";

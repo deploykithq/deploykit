@@ -13,11 +13,11 @@ import {
   gameServers,
   metricSamples,
   projects,
-} from "../../../src/db/schema/index";
-import { captureTimers } from "../../support/capture-timers";
+} from "@/db/schema/index";
+import { captureTimers } from "@test/support/capture-timers";
 
-import type { DB } from "../../../src/db/index";
-import type { CapturedTimer } from "../../support/capture-timers";
+import type { DB } from "@/db/index";
+import type { CapturedTimer } from "@test/support/capture-timers";
 
 /**
  * What metrics, disk, logs and cleanups do each time their timer goes off, on
@@ -44,12 +44,12 @@ const h = vi.hoisted(() => ({
   notified: [] as any[],
 }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => {
+vi.mock("@/shared/infrastructure/redis/redis", () => {
   const list = (key: string): string[] => h.redis.get(key) ?? [];
   const ops: Record<string, (...args: any[]) => unknown> = {
     get: (key) => h.redis.get(key) ?? null,
@@ -79,7 +79,7 @@ vi.mock("../../../src/shared/infrastructure/redis/redis", () => {
   for (const [name, op] of Object.entries(ops)) redis[name] = async (...a: unknown[]) => op(...a);
   return { redis, isRateLimited: vi.fn() };
 });
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: (id: string) => ({
       stats: async () => {
@@ -106,14 +106,14 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
     },
   },
 }));
-vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
+vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   getIO: () => ({
     to: (room: string) => ({ emit: (...args: unknown[]) => h.sent.push([room, ...args]) }),
   }),
   emitToViewers: async (...args: unknown[]) => void h.sent.push(args),
   emitContainerLog: (...args: unknown[]) => void h.sent.push(["log", ...args]),
 }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   notify: async (...args: unknown[]) => {
     h.notified.push(args);
     throw new Error("nobody listens");
@@ -152,10 +152,10 @@ const NOW = Date.UTC(2027, 0, 10, 12);
 
 beforeAll(async () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  const monitoring = await import("../../../src/modules/monitoring/monitoring.module");
+  const monitoring = await import("@/modules/monitoring/monitoring.module");
   const start = {
     metrics: monitoring.startMetricsScheduler,
     rollup: monitoring.startMetricsRollupScheduler,
@@ -164,7 +164,7 @@ beforeAll(async () => {
     logCleanup: monitoring.startLogCleanupScheduler,
     audit: monitoring.startAuditCleanupScheduler,
   };
-  logs = await import("../../../src/modules/monitoring/infrastructure/runtime/docker-log-streams");
+  logs = await import("@/modules/monitoring/infrastructure/runtime/docker-log-streams");
   timers = Object.fromEntries(
     Object.entries(start).map(([name, fn]) => [name, captureTimers(fn)]),
   ) as typeof timers;

@@ -1,4 +1,4 @@
-import { isRateLimited } from "../redis/redis";
+import { isRateLimited } from "@/shared/infrastructure/redis/redis";
 import { clientIp } from "./client-ip";
 
 import type { FastifyInstance, FastifyRequest } from "fastify";

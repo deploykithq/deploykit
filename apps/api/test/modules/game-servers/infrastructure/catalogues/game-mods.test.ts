@@ -7,21 +7,21 @@ import { describe, it, expect, vi } from "vitest";
  * version that was picked.
  */
 
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: { get: vi.fn(async () => null), set: vi.fn() },
 }));
-vi.mock("../../../../../src/modules/game-servers/infrastructure/runtime/instance-settings", () => ({ getSetting: vi.fn(async () => null) }));
-vi.mock("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
-  ...(await orig<typeof import("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),
+vi.mock("@/modules/game-servers/infrastructure/runtime/instance-settings", () => ({ getSetting: vi.fn(async () => null) }));
+vi.mock("@/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),
   resolveVersionAlias: vi.fn(async () => "1.21.4"),
 }));
 
 const { resolveFilter, resolveRequired, modpackFromVersion, GameModError } = await import(
-  "../../../../../src/modules/game-servers/infrastructure/catalogues/game-mods"
+  "@/modules/game-servers/infrastructure/catalogues/game-mods"
 );
-const { steamWorkshop } = await import("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/steam");
-const { ModSourceError } = await import("../../../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index");
+const { steamWorkshop } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/steam");
+const { ModSourceError } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/index");
 
 const SPEC: any = {
   variables: [

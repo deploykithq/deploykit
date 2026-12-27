@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { canViewSecrets } from "../../../../shared/domain/project-role";
-import { targetOf } from "../../domain/task-target";
-import { targetNotFound } from "../task-guard";
+import { DomainError } from "@/shared/domain/errors";
+import { canViewSecrets } from "@/shared/domain/project-role";
+import { targetOf } from "@/modules/tasks/domain/task-target";
+import { targetNotFound } from "@/modules/tasks/application/task-guard";
 
-import type { TaskOwner } from "../../domain/task-target";
-import type { TaskGuard } from "../task-guard";
+import type { TaskOwner } from "@/modules/tasks/domain/task-target";
+import type { TaskGuard } from "@/modules/tasks/application/task-guard";
 import type { GetRunOutputQuery } from "./get-run-output.query";
 import type { RunOutputDetail, TaskRunReadModel } from "./task-run.read-model";
 

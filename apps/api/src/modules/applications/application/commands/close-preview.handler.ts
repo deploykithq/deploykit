@@ -1,6 +1,6 @@
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { CommitReports } from "../../domain/commit-reports";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { CommitReports } from "@/modules/applications/domain/commit-reports";
 
 /** For webhooks: removes the preview of a pull request, if it had one. */
 export class ClosePreviewHandler {

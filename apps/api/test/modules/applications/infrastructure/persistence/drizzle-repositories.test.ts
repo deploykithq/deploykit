@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { applications, deployments, domains, projects } from "../../../../../src/db/schema/index";
-import { createTestDb } from "../../../../support/test-db";
-import { Application } from "../../../../../src/modules/applications/domain/application.entity";
-import { Deployment } from "../../../../../src/modules/applications/domain/deployment.entity";
-import { createDomain } from "../../../../../src/modules/applications/domain/domain";
-import { DrizzleApplicationRepository } from "../../../../../src/modules/applications/infrastructure/persistence/drizzle-application.repository";
-import { DrizzleDeploymentRepository } from "../../../../../src/modules/applications/infrastructure/persistence/drizzle-deployment.repository";
-import { DrizzleDomainRepository } from "../../../../../src/modules/applications/infrastructure/persistence/drizzle-domain.repository";
+import { applications, deployments, domains, projects } from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
+import { createDomain } from "@/modules/applications/domain/domain";
+import { DrizzleApplicationRepository } from "@/modules/applications/infrastructure/persistence/drizzle-application.repository";
+import { DrizzleDeploymentRepository } from "@/modules/applications/infrastructure/persistence/drizzle-deployment.repository";
+import { DrizzleDomainRepository } from "@/modules/applications/infrastructure/persistence/drizzle-domain.repository";
 
-import type { DB } from "../../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 let db: DB;
 let close: () => Promise<void>;

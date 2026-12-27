@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { actorWithRole, InMemoryAuditLog } from "../../../shared/application/in-memory";
-import { GameServer } from "../../../../src/modules/game-servers/domain/game-server.entity";
-import { BackupLauncher } from "../../../../src/modules/game-servers/application/backup-launcher";
-import { ApplyModsCommand } from "../../../../src/modules/game-servers/application/commands/apply-mods.command";
-import { ApplyModsHandler } from "../../../../src/modules/game-servers/application/commands/apply-mods.handler";
-import { CreateGameServerCommand } from "../../../../src/modules/game-servers/application/commands/create-game-server.command";
-import { CreateGameServerHandler } from "../../../../src/modules/game-servers/application/commands/create-game-server.handler";
-import { RegenerateWorldCommand } from "../../../../src/modules/game-servers/application/commands/regenerate-world.command";
-import { RegenerateWorldHandler } from "../../../../src/modules/game-servers/application/commands/regenerate-world.handler";
-import { UpdateGameServerCommand } from "../../../../src/modules/game-servers/application/commands/update-game-server.command";
-import { UpdateGameServerHandler } from "../../../../src/modules/game-servers/application/commands/update-game-server.handler";
-import { GameServerAudit } from "../../../../src/modules/game-servers/application/game-server-audit";
-import { GameServerFinder, mayChangeCode } from "../../../../src/modules/game-servers/application/game-server-finder";
+import { actorWithRole, InMemoryAuditLog } from "@test/shared/application/in-memory";
+import { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import { ApplyModsCommand } from "@/modules/game-servers/application/commands/apply-mods.command";
+import { ApplyModsHandler } from "@/modules/game-servers/application/commands/apply-mods.handler";
+import { CreateGameServerCommand } from "@/modules/game-servers/application/commands/create-game-server.command";
+import { CreateGameServerHandler } from "@/modules/game-servers/application/commands/create-game-server.handler";
+import { RegenerateWorldCommand } from "@/modules/game-servers/application/commands/regenerate-world.command";
+import { RegenerateWorldHandler } from "@/modules/game-servers/application/commands/regenerate-world.handler";
+import { UpdateGameServerCommand } from "@/modules/game-servers/application/commands/update-game-server.command";
+import { UpdateGameServerHandler } from "@/modules/game-servers/application/commands/update-game-server.handler";
+import { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import { GameServerFinder, mayChangeCode } from "@/modules/game-servers/application/game-server-finder";
 import {
   anySettings,
   craft,
@@ -25,9 +25,9 @@ import {
   roomyHost,
 } from "./in-memory";
 
-import type { ProjectRole } from "../../../../src/shared/domain/project-role";
-import type { GameCatalog } from "../../../../src/modules/game-servers/domain/game-catalog";
-import type { ModCatalog } from "../../../../src/modules/game-servers/domain/mod-catalog";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { GameCatalog } from "@/modules/game-servers/domain/game-catalog";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
 
 /** No database, no tRPC, no mocks: a handler and in-memory ports. */
 

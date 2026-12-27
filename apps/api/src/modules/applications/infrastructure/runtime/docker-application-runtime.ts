@@ -1,20 +1,20 @@
 import { autoMapImageVolumes } from "./image-volumes";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
 
 import type {
   ContainerHost,
   DockerHost,
   ImageHost,
-} from "../../../../shared/infrastructure/docker/docker-host";
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
+} from "@/shared/infrastructure/docker/docker-host";
+import type { ContainerStats } from "@/shared/domain/container-stats";
 import type {
   ApplicationRef,
   ApplicationRuntime,
   ContainerInstance,
   DeploySpec,
   RunSpec,
-} from "../../domain/application-runtime";
-import type { Print } from "../../domain/print";
+} from "@/modules/applications/domain/application-runtime";
+import type { Print } from "@/modules/applications/domain/print";
 
 const dockerOn = async (serverId: string | null): Promise<DockerHost> =>
   (await getDockerForServer(serverId)).docker;

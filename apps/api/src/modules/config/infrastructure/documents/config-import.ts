@@ -14,7 +14,7 @@ import {
   WITHHELD_WEBHOOK_SECRET,
 } from "@deploykit/shared";
 
-import { db } from "../../../../db/index";
+import { db } from "@/db/index";
 import {
   applications,
   composeDomains,
@@ -26,13 +26,13 @@ import {
   scheduledTasks,
   servers,
   users,
-} from "../../../../db/schema/index";
-import { assertValidCron, InvalidCronError } from "../../../../shared/infrastructure/queue/cron";
-import { encrypt, encryptEnvVars, generatePassword } from "../../../../shared/infrastructure/security/encryption";
-import { scheduleBackups } from "../../../databases/databases.api";
-import { scheduleTask } from "../../../tasks/tasks.api";
-import { listComposeServices } from "../../../compose/compose.api";
-import { installationCanAccessRepo } from "../../../github/github.api";
+} from "@/db/schema/index";
+import { assertValidCron, InvalidCronError } from "@/shared/infrastructure/queue/cron";
+import { encrypt, encryptEnvVars, generatePassword } from "@/shared/infrastructure/security/encryption";
+import { scheduleBackups } from "@/modules/databases/databases.api";
+import { scheduleTask } from "@/modules/tasks/tasks.api";
+import { listComposeServices } from "@/modules/compose/compose.api";
+import { installationCanAccessRepo } from "@/modules/github/github.api";
 import {
   toApplicationValues,
   toDatabaseValues,
@@ -59,7 +59,7 @@ import type {
   SecretsManifestI,
   UserRole,
 } from "@deploykit/shared";
-import type { ComposeMountI, DatabaseT, ScheduledTaskT } from "../../../../db/schema/index";
+import type { ComposeMountI, DatabaseT, ScheduledTaskT } from "@/db/schema/index";
 
 /**
  * Applying a configuration manifest.

@@ -1,5 +1,5 @@
-import type { ProjectAccess } from "../../../shared/domain/project-access";
-import type { ProjectRole } from "../../../shared/domain/project-role";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
 
 /** Port: what a user may do with a game server, by its project. */
 export interface GameServerAccess extends ProjectAccess {

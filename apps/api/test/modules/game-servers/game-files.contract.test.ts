@@ -14,11 +14,11 @@ import {
   projectMembers,
   projects,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
 import type { FastifyInstance } from "fastify";
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `/api/game-servers/*` promises, through real HTTP requests on a real
@@ -32,20 +32,20 @@ const h = vi.hoisted(() => {
   return { db: undefined as any, root: "", calls: [] as unknown[][], fail: null as unknown };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-files", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-files")>()),
+vi.mock("@/modules/game-servers/infrastructure/containers/game-files", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-files")>()),
   uploadFile: async (
     row: any,
     volume: string,
@@ -65,15 +65,15 @@ vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-files"
     return { stream: Readable.from(["DATA"]), fileName: 'wörld "1".tar', size: 4, isArchive: true };
   },
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-server")>()),
+vi.mock("@/modules/game-servers/infrastructure/containers/game-server", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/containers/game-server")>()),
   gameBackupDir: (id: string) => path.join(h.root, id),
 }));
 
 let db: DB;
 let close: () => Promise<void>;
 let app: FastifyInstance;
-let GameFilesError: typeof import("../../../src/modules/game-servers/infrastructure/containers/game-files").GameFilesError;
+let GameFilesError: typeof import("@/modules/game-servers/infrastructure/containers/game-files").GameFilesError;
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
 /** Global role, then project role. */
@@ -91,11 +91,11 @@ let backupId: string;
 
 beforeAll(async () => {
   h.root = fs.mkdtempSync(path.join(tmpdir(), "dk-files-"));
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ GameFilesError } = await import("../../../src/modules/game-servers/infrastructure/containers/game-files"));
-  const { registerGameFileRoutes } = await import("../../../src/modules/game-servers/game-servers.module");
+  ({ GameFilesError } = await import("@/modules/game-servers/infrastructure/containers/game-files"));
+  const { registerGameFileRoutes } = await import("@/modules/game-servers/game-servers.module");
   app = Fastify();
   await registerGameFileRoutes(app);
   for (const [name, [role]] of Object.entries(PEOPLE)) {
@@ -203,7 +203,7 @@ describe("who may do what", () => {
   });
 
   it("no API token will do", async () => {
-    const { generateApiToken } = await import("../../../src/modules/accounts/infrastructure/runtime/api-tokens");
+    const { generateApiToken } = await import("@/modules/accounts/infrastructure/runtime/api-tokens");
     const { token, hash, prefix } = generateApiToken();
     await db.insert(apiTokens).values({
       userId: people.admin.id,

@@ -1,6 +1,9 @@
-import { getInstallationById, installationCanAccessRepo } from "../../../github/github.api";
+import { getInstallationById, installationCanAccessRepo } from "@/modules/github/github.api";
 
-import type { GithubConnections, GithubInstallation } from "../../domain/github-connections";
+import type {
+  GithubConnections,
+  GithubInstallation,
+} from "@/modules/applications/domain/github-connections";
 
 export class GithubAppConnections implements GithubConnections {
   async findInstallation(id: string): Promise<GithubInstallation | null> {

@@ -1,13 +1,13 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 import { rawBodyOf } from "./json-parser";
 import { anyPush, deletesBranch, gitlab } from "./payloads";
 import { instanceSecret } from "./webhook-secrets";
 
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { DeployPushHandler } from "../../application/commands/deploy-push.handler";
-import type { PreviewPullRequestHandler } from "../../application/commands/preview-pull-request.handler";
-import type { DeliveryResult } from "../../domain/delivery";
-import type { WebhookTokens } from "../../domain/webhook-tokens";
+import type { DeployPushHandler } from "@/modules/webhooks/application/commands/deploy-push.handler";
+import type { PreviewPullRequestHandler } from "@/modules/webhooks/application/commands/preview-pull-request.handler";
+import type { DeliveryResult } from "@/modules/webhooks/domain/delivery";
+import type { WebhookTokens } from "@/modules/webhooks/domain/webhook-tokens";
 import type { GithubDeliveries } from "./github-deliveries";
 import type { GithubSignatures } from "./webhook-secrets";
 

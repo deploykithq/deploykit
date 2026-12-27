@@ -1,11 +1,11 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { scheduledTasks } from "../../../../db/schema/index";
-import { CronSchedules } from "../../../../shared/infrastructure/queue/cron-schedules";
-import { createQueue } from "../../../../shared/infrastructure/queue/job-queue";
+import { db } from "@/db/index";
+import { scheduledTasks } from "@/db/schema/index";
+import { CronSchedules } from "@/shared/infrastructure/queue/cron-schedules";
+import { createQueue } from "@/shared/infrastructure/queue/job-queue";
 
-import type { ScheduledTaskT } from "../../../../db/schema/index";
+import type { ScheduledTaskT } from "@/db/schema/index";
 
 /**
  * Its own queue: a `migrate` must never wait behind an image build. Nothing is

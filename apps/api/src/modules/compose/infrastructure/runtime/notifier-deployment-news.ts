@@ -1,7 +1,7 @@
-import { fireNotification } from "../../../notifications/notifications.api";
+import { fireNotification } from "@/modules/notifications/notifications.api";
 
-import type { DeploymentNews } from "../../domain/deployment-news";
-import type { Stack } from "../../domain/stack.entity";
+import type { DeploymentNews } from "@/modules/compose/domain/deployment-news";
+import type { Stack } from "@/modules/compose/domain/stack.entity";
 
 const tell = (
   { id, name, projectId }: Stack,

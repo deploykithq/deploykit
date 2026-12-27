@@ -1,13 +1,13 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { findVisible } from "../find-database";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { findVisible } from "@/modules/databases/application/find-database";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRuntime } from "../../domain/database-runtime";
-import type { Database } from "../../domain/database.entity";
-import type { DatabaseRepository } from "../../domain/database.repository";
-import type { PasswordVault } from "../../domain/password-vault";
-import type { DatabaseProvisioner } from "../database-provisioner";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { Database } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
+import type { PasswordVault } from "@/modules/databases/domain/password-vault";
+import type { DatabaseProvisioner } from "@/modules/databases/application/database-provisioner";
 import type { StartDatabaseCommand } from "./start-database.command";
 
 export class StartDatabaseHandler {

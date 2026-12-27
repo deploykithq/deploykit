@@ -1,5 +1,5 @@
-import type { GameServer } from "../../domain/game-server.entity";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 

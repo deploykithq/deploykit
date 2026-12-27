@@ -1,4 +1,4 @@
-import { assertSafeUrl } from "../../../../shared/infrastructure/security/ssrf";
+import { assertSafeUrl } from "@/shared/infrastructure/security/ssrf";
 
 const TIMEOUT_MS = 10_000;
 

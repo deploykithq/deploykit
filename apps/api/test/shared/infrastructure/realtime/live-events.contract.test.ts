@@ -4,13 +4,13 @@ import jwt from "jsonwebtoken";
 import { io } from "socket.io-client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as schema from "../../../../src/db/schema/index";
-import { createTestDb } from "../../../support/test-db";
+import * as schema from "@/db/schema/index";
+import { createTestDb } from "@test/support/test-db";
 
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Socket } from "socket.io-client";
-import type { DB } from "../../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * Who hears what over Socket.IO, with a real server, real clients and a real
@@ -25,7 +25,7 @@ const h = vi.hoisted(() => ({
   crashes: [] as unknown[],
 }));
 
-vi.mock("../../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     if (h.broken) throw new Error("the database is away");
     return h.db;
@@ -44,7 +44,7 @@ const [APP_DEPLOY, STACK_DEPLOY, APP_RUN, STACK_RUN, DB_RUN] = [20, 21, 22, 23, 
   string,
 ];
 
-let live: typeof import("../../../../src/shared/infrastructure/realtime/socket");
+let live: typeof import("@/shared/infrastructure/realtime/socket");
 let server: Server;
 let close: () => Promise<void>;
 let port: number;
@@ -140,11 +140,11 @@ beforeAll(async () => {
     { ...run, id: DB_RUN, databaseId: DATABASE },
   ] as (typeof schema.taskRuns.$inferInsert)[]);
 
-  live = await import("../../../../src/shared/infrastructure/realtime/socket");
+  live = await import("@/shared/infrastructure/realtime/socket");
   server = createServer();
-  const { userOfAccessToken } = await import("../../../../src/modules/accounts/accounts.api");
+  const { userOfAccessToken } = await import("@/modules/accounts/accounts.api");
   const { canViewDeployment, canViewService, canViewTaskRun } =
-    await import("../../../../src/modules/projects/projects.api");
+    await import("@/modules/projects/projects.api");
   live.initSocket(server, {
     access: { userOf: userOfAccessToken, canViewDeployment, canViewService, canViewTaskRun },
     logViewers: {

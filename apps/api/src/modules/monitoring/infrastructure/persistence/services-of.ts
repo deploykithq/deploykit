@@ -1,10 +1,10 @@
 import { inArray, or } from "drizzle-orm";
 
-import { applications, composeServices, databases, gameServers } from "../../../../db/schema/index";
+import { applications, composeServices, databases, gameServers } from "@/db/schema/index";
 
 import type { SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
-import type { DB } from "../../../../db/index";
+import type { DB } from "@/db/index";
 
 /** Whether the column holds the id of a service of these projects. No limit if null. */
 export const isServiceOf = (

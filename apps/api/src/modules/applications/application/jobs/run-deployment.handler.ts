@@ -1,20 +1,23 @@
-import { shortHash } from "../../../../shared/domain/built-image";
+import { shortHash } from "@/shared/domain/built-image";
 
-import type { DeployLock } from "../../../../shared/domain/deploy-lock";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ApplicationRuntime, RunSpec } from "../../domain/application-runtime";
-import type { Application } from "../../domain/application.entity";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { CommitReports } from "../../domain/commit-reports";
-import type { Deployment } from "../../domain/deployment.entity";
-import type { DeploymentRepository } from "../../domain/deployment.repository";
-import type { DeploymentNews } from "../../domain/deployment-news";
-import type { Domain } from "../../domain/domain";
-import type { DomainRepository } from "../../domain/domain.repository";
-import type { ImageScanner } from "../../domain/image-scanner";
-import type { DeploymentLogs, Print } from "../../domain/print";
-import type { SourceCode } from "../../domain/source-code";
-import type { StatusEvents } from "../../domain/status-events";
+import type { DeployLock } from "@/shared/domain/deploy-lock";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type {
+  ApplicationRuntime,
+  RunSpec,
+} from "@/modules/applications/domain/application-runtime";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { CommitReports } from "@/modules/applications/domain/commit-reports";
+import type { Deployment } from "@/modules/applications/domain/deployment.entity";
+import type { DeploymentRepository } from "@/modules/applications/domain/deployment.repository";
+import type { DeploymentNews } from "@/modules/applications/domain/deployment-news";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { ImageScanner } from "@/modules/applications/domain/image-scanner";
+import type { DeploymentLogs, Print } from "@/modules/applications/domain/print";
+import type { SourceCode } from "@/modules/applications/domain/source-code";
+import type { StatusEvents } from "@/modules/applications/domain/status-events";
 import type { HealthChecker } from "./health-checker";
 
 const RULE = "══════════════════════════════════════════════\n";

@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ModKind, ModSource } from "../../domain/mod";
+import type { Actor } from "@/shared/application/actor";
+import type { ModKind, ModSource } from "@/modules/game-servers/domain/mod";
 
 export interface ListModVersionsInput {
   /** Versions that fit this server… */

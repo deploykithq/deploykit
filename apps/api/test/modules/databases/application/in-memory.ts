@@ -1,13 +1,13 @@
-import { Database } from "../../../../src/modules/databases/domain/database.entity";
+import { Database } from "@/modules/databases/domain/database.entity";
 
-import type { ProjectRole } from "../../../../src/shared/domain/project-role";
-import type { BackupScheduler } from "../../../../src/modules/databases/domain/backups";
-import type { DatabaseAccess } from "../../../../src/modules/databases/domain/database-access";
-import type { DatabaseEngines } from "../../../../src/modules/databases/domain/database-engines";
-import type { DatabaseRuntime } from "../../../../src/modules/databases/domain/database-runtime";
-import type { DatabaseState } from "../../../../src/modules/databases/domain/database.entity";
-import type { DatabaseRepository } from "../../../../src/modules/databases/domain/database.repository";
-import type { PasswordVault } from "../../../../src/modules/databases/domain/password-vault";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { BackupScheduler } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseEngines } from "@/modules/databases/domain/database-engines";
+import type { DatabaseRuntime } from "@/modules/databases/domain/database-runtime";
+import type { DatabaseState } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
+import type { PasswordVault } from "@/modules/databases/domain/password-vault";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

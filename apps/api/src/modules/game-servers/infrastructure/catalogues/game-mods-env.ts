@@ -1,7 +1,7 @@
-import { substitute } from "../../../../shared/infrastructure/registry/template-variables";
+import { substitute } from "@/shared/infrastructure/registry/template-variables";
 
 import type { GameModsSpecT, GameSpecT, ModSourceIdT } from "@deploykit/shared";
-import type { GameModpackI } from "../../../../db/schema/index";
+import type { GameModpackI } from "@/db/schema/index";
 
 /**
  * Turning a server's mod list into the env vars its image reads. Pure: no

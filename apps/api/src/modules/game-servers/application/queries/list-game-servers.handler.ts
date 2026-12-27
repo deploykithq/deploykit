@@ -1,6 +1,6 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 import type { GameServerDetail, GameServerReadModel } from "./game-server.read-model";
 import type { ListGameServersQuery } from "./list-game-servers.query";
 

@@ -6,7 +6,7 @@ import {
   resolveVariables,
   substitute,
   TemplateVariableError,
-} from "../../../../src/shared/infrastructure/registry/template-variables";
+} from "@/shared/infrastructure/registry/template-variables";
 
 import type { TemplateSpecT } from "@deploykit/shared";
 

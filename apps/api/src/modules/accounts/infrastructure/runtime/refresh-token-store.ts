@@ -1,4 +1,4 @@
-import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
 const PREFIX = "rt:";
 const REVOKED_PREFIX = "rt-revoked:";

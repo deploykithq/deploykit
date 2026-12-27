@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { auditLogs, instanceSettings, users } from "../../../src/db/schema/index";
+import { auditLogs, instanceSettings, users } from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `settings.modKeys.*` promises its clients, checked through the real
@@ -16,20 +16,20 @@ const h = vi.hoisted(() => {
   return { db: undefined as any, asked: [] as unknown[][], fail: null as unknown };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
-  ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),
+vi.mock("@/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
+  ...(await orig<typeof import("@/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),
   validateModKey: async (...args: unknown[]) => {
     h.asked.push(args);
     if (h.fail) throw h.fail;
@@ -38,18 +38,18 @@ vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
-let ModSourceError: typeof import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index").ModSourceError;
+let appRouter: typeof import("@/routers/index").appRouter;
+let ModSourceError: typeof import("@/modules/game-servers/infrastructure/catalogues/mod-sources/index").ModSourceError;
 let forget: () => void;
 let admin: UserT;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
-  ({ ModSourceError } = await import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index"));
-  ({ clearSettingsCache: forget } = await import("../../../src/modules/game-servers/infrastructure/runtime/instance-settings"));
+  ({ appRouter } = await import("@/routers/index"));
+  ({ ModSourceError } = await import("@/modules/game-servers/infrastructure/catalogues/mod-sources/index"));
+  ({ clearSettingsCache: forget } = await import("@/modules/game-servers/infrastructure/runtime/instance-settings"));
   [admin] = (await db
     .insert(users)
     .values({ email: "a@example.com", password: "x", role: "admin" })

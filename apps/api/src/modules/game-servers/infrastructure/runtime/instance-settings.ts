@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { instanceSettings } from "../../../../db/schema/index";
-import { encrypt, decrypt } from "../../../../shared/infrastructure/security/encryption";
+import { db } from "@/db/index";
+import { instanceSettings } from "@/db/schema/index";
+import { encrypt, decrypt } from "@/shared/infrastructure/security/encryption";
 
 /**
  * Instance-wide settings an admin edits at runtime — today, the CurseForge

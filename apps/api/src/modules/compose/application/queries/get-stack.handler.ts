@@ -1,11 +1,11 @@
-import { canViewSecrets } from "../../../../shared/domain/project-role";
-import { requireRole, stackNotFound } from "../find-stack";
+import { canViewSecrets } from "@/shared/domain/project-role";
+import { requireRole, stackNotFound } from "@/modules/compose/application/find-stack";
 
-import type { ProjectRole } from "../../../../shared/domain/project-role";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ComposeFiles } from "../../domain/compose-files";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackMount } from "../../domain/stack.entity";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ComposeFiles } from "@/modules/compose/domain/compose-files";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackMount } from "@/modules/compose/domain/stack.entity";
 import type { GetStackQuery } from "./get-stack.query";
 import type { StackDetail, StackReadModel } from "./stack.read-model";
 

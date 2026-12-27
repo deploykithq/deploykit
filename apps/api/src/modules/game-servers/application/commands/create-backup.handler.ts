@@ -1,7 +1,7 @@
-import type { GameBackup } from "../../domain/game-backup";
-import type { BackupLauncher } from "../backup-launcher";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameBackup } from "@/modules/game-servers/domain/game-backup";
+import type { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { CreateBackupCommand } from "./create-backup.command";
 
 export class CreateBackupHandler {

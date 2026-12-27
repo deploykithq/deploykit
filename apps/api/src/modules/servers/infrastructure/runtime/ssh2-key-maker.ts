@@ -1,7 +1,7 @@
 import { generateKeyPair, parsePrivateKey, SshKeyParseError } from "./ssh-keygen";
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { KeyMaker } from "../../domain/key-maker";
+import type { KeyMaker } from "@/modules/servers/domain/key-maker";
 
 export const ssh2KeyMaker: KeyMaker = {
   generate: (type, comment) => generateKeyPair(type, comment),

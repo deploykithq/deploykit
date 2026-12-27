@@ -5,9 +5,9 @@ import { join } from "node:path";
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { shellWords, startSshServer } from "../../../support/ssh-server";
+import { shellWords, startSshServer } from "@test/support/ssh-server";
 
-import type { FakeSshServer, SshAnswer } from "../../../support/ssh-server";
+import type { FakeSshServer, SshAnswer } from "@test/support/ssh-server";
 
 /**
  * `docker compose` for a stack, on this machine and on another. Written against
@@ -44,10 +44,9 @@ vi.mock("child_process", async (orig) => ({
 
 const root = mkdtempSync(join(tmpdir(), "dk-stacks-")).replaceAll("\\", "/");
 process.env.COMPOSE_ROOT = root;
-const { LocalComposeRunner } =
-  await import("../../../../src/shared/infrastructure/compose/local-compose-runner");
+const { LocalComposeRunner } = await import("@/shared/infrastructure/compose/local-compose-runner");
 const { RemoteComposeRunner } =
-  await import("../../../../src/shared/infrastructure/compose/remote-compose-runner");
+  await import("@/shared/infrastructure/compose/remote-compose-runner");
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const stack = { stackId: "id", stackName: "web" };

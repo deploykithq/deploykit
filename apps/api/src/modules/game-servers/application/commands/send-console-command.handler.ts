@@ -1,9 +1,9 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { GameConsole } from "../../domain/game-console";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
-import type { RateLimiter } from "../rate-limiter";
+import type { GameConsole } from "@/modules/game-servers/domain/game-console";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
 import type { SendConsoleCommandCommand } from "./send-console-command.command";
 
 export class SendConsoleCommandHandler {

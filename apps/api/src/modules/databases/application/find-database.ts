@@ -1,10 +1,10 @@
-import { DomainError } from "../../../shared/domain/errors";
-import { assertCanOperate, canView } from "../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate, canView } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../shared/application/actor";
-import type { DatabaseAccess } from "../domain/database-access";
-import type { Database } from "../domain/database.entity";
-import type { DatabaseRepository } from "../domain/database.repository";
+import type { Actor } from "@/shared/application/actor";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { Database } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 
 export const databaseNotFound = () => new DomainError("NOT_FOUND", "Database not found");
 

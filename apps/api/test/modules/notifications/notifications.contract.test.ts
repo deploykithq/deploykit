@@ -7,10 +7,10 @@ import {
   projectMembers,
   projects,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `notification.*` promises its clients, checked through the real
@@ -20,19 +20,19 @@ import type { UserT } from "../../../src/db/schema/index";
 
 const h = vi.hoisted(() => ({ db: undefined as any, sent: [] as unknown[][] }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
+vi.mock("@/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: vi.fn(),
   notify: vi.fn(),
   sendTestNotification: async (...args: unknown[]) => {
@@ -43,7 +43,7 @@ vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", ()
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
+let appRouter: typeof import("@/routers/index").appRouter;
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
 /** Global role, then project role. */
@@ -59,10 +59,10 @@ type Person = keyof typeof PEOPLE;
 const people = {} as Record<Person, UserT>;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
+  ({ appRouter } = await import("@/routers/index"));
   for (const [name, [role]] of Object.entries(PEOPLE)) {
     const [user] = await db
       .insert(users)

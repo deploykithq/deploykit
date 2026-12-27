@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
 
-import { metricSamples as stored } from "../../../../db/schema/index";
+import { metricSamples as stored } from "@/db/schema/index";
 
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import type { DB } from "../../../../db/index";
-import type { MetricHistory } from "../../domain/metric-history";
-import type { MinuteSummary } from "../../domain/metrics";
-import type { RunningService } from "../../domain/running-service";
+import type { DB } from "@/db/index";
+import type { MetricHistory } from "@/modules/monitoring/domain/metric-history";
+import type { MinuteSummary } from "@/modules/monitoring/domain/metrics";
+import type { RunningService } from "@/modules/monitoring/domain/running-service";
 
 /**
  * The row that was already there, and `excluded`, the one that was to be added.

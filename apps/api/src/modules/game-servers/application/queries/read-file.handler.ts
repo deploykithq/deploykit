@@ -1,5 +1,5 @@
-import type { GameFiles } from "../../domain/game-files";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameFiles } from "@/modules/game-servers/domain/game-files";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ReadFileQuery } from "./read-file.query";
 
 export class ReadFileHandler {

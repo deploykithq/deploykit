@@ -1,5 +1,5 @@
-import type { ServerRepository } from "../../domain/server.repository";
-import type { ServerAudit } from "../server-audit";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { ServerAudit } from "@/modules/servers/application/server-audit";
 import type { DeleteServerCommand } from "./delete-server.command";
 
 /** Deleting one that is already gone is not an error. */

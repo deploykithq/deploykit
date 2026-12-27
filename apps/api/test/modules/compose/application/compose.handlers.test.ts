@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { actorWithRole, InMemoryAuditLog } from "../../../shared/application/in-memory";
-import { Stack } from "../../../../src/modules/compose/domain/stack.entity";
-import { DeleteStackCommand } from "../../../../src/modules/compose/application/commands/delete-stack.command";
-import { DeleteStackHandler } from "../../../../src/modules/compose/application/commands/delete-stack.handler";
-import { DeployStackCommand } from "../../../../src/modules/compose/application/commands/deploy-stack.command";
-import { DeployStackHandler } from "../../../../src/modules/compose/application/commands/deploy-stack.handler";
-import { DeployTemplateCommand } from "../../../../src/modules/compose/application/commands/deploy-template.command";
-import { DeployTemplateHandler } from "../../../../src/modules/compose/application/commands/deploy-template.handler";
-import { RunStackCommand } from "../../../../src/modules/compose/application/commands/run-stack.command";
-import { RunStackHandler } from "../../../../src/modules/compose/application/commands/run-stack.handler";
-import { UpdateComposeFileCommand } from "../../../../src/modules/compose/application/commands/update-compose-file.command";
-import { UpdateComposeFileHandler } from "../../../../src/modules/compose/application/commands/update-compose-file.handler";
-import { GetContainerLogsHandler } from "../../../../src/modules/compose/application/queries/get-container-logs.handler";
-import { GetContainerLogsQuery } from "../../../../src/modules/compose/application/queries/get-container-logs.query";
-import { StackLauncher } from "../../../../src/modules/compose/application/stack-launcher";
+import { actorWithRole, InMemoryAuditLog } from "@test/shared/application/in-memory";
+import { Stack } from "@/modules/compose/domain/stack.entity";
+import { DeleteStackCommand } from "@/modules/compose/application/commands/delete-stack.command";
+import { DeleteStackHandler } from "@/modules/compose/application/commands/delete-stack.handler";
+import { DeployStackCommand } from "@/modules/compose/application/commands/deploy-stack.command";
+import { DeployStackHandler } from "@/modules/compose/application/commands/deploy-stack.handler";
+import { DeployTemplateCommand } from "@/modules/compose/application/commands/deploy-template.command";
+import { DeployTemplateHandler } from "@/modules/compose/application/commands/deploy-template.handler";
+import { RunStackCommand } from "@/modules/compose/application/commands/run-stack.command";
+import { RunStackHandler } from "@/modules/compose/application/commands/run-stack.handler";
+import { UpdateComposeFileCommand } from "@/modules/compose/application/commands/update-compose-file.command";
+import { UpdateComposeFileHandler } from "@/modules/compose/application/commands/update-compose-file.handler";
+import { GetContainerLogsHandler } from "@/modules/compose/application/queries/get-container-logs.handler";
+import { GetContainerLogsQuery } from "@/modules/compose/application/queries/get-container-logs.query";
+import { StackLauncher } from "@/modules/compose/application/stack-launcher";
 import {
   FixedStackAccess,
   InMemoryStackDeployments,
@@ -25,7 +25,7 @@ import {
   RecordingStackRuntime,
 } from "./in-memory";
 
-import type { ResolvedTemplate, Template } from "../../../../src/modules/compose/domain/template-catalog";
+import type { ResolvedTemplate, Template } from "@/modules/compose/domain/template-catalog";
 
 /** No database, no tRPC, no mocks: a handler and in-memory ports. */
 

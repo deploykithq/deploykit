@@ -1,10 +1,6 @@
-import {
-  decrypt,
-  encrypt,
-  generatePassword,
-} from "../../../../shared/infrastructure/security/encryption";
+import { decrypt, encrypt, generatePassword } from "@/shared/infrastructure/security/encryption";
 
-import type { PasswordVault } from "../../domain/password-vault";
+import type { PasswordVault } from "@/modules/databases/domain/password-vault";
 
 export const aesPasswordVault: PasswordVault = {
   generate: () => generatePassword(),

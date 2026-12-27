@@ -9,7 +9,7 @@ import {
   generateKeyPair,
   parsePrivateKey,
   SshKeyParseError,
-} from "../../../../../src/modules/servers/infrastructure/runtime/ssh-keygen";
+} from "@/modules/servers/infrastructure/runtime/ssh-keygen";
 
 /** ssh2's own parser is the oracle: if it can't read the key, no deploy can. */
 const parseWithSsh2 = (privateKey: string) => {

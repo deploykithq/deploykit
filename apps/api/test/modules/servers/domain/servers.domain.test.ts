@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { Server } from "../../../../src/modules/servers/domain/server.entity";
-import { SshKey } from "../../../../src/modules/servers/domain/ssh-key.entity";
+import { Server } from "@/modules/servers/domain/server.entity";
+import { SshKey } from "@/modules/servers/domain/ssh-key.entity";
 
 const remote = () =>
   Server.remote({ name: "n", host: "h", port: 22, username: "root", sshKeyId: "k" });

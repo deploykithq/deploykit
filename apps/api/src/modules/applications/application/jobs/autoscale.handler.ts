@@ -1,11 +1,11 @@
-import { NOTHING_SEEN, observe, replicasFor } from "../../domain/autoscaling";
+import { NOTHING_SEEN, observe, replicasFor } from "@/modules/applications/domain/autoscaling";
 
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { Application } from "../../domain/application.entity";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { Load, ScalingMemory } from "../../domain/autoscaling";
-import type { DomainRepository } from "../../domain/domain.repository";
-import type { ScalingLog } from "../../domain/scaling-log";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { Load, ScalingMemory } from "@/modules/applications/domain/autoscaling";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { ScalingLog } from "@/modules/applications/domain/scaling-log";
 
 const average = (values: number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / values.length;

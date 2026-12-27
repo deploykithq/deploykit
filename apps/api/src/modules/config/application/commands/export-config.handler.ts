@@ -1,10 +1,14 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
-import type { ConfigDocuments, ExportedConfig, ImportOutcome } from "../../domain/config-documents";
-import type { ConfigAudit } from "../config-audit";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
+import type {
+  ConfigDocuments,
+  ExportedConfig,
+  ImportOutcome,
+} from "@/modules/config/domain/config-documents";
+import type { ConfigAudit } from "@/modules/config/application/config-audit";
 
 export class ExportConfigHandler {
   constructor(

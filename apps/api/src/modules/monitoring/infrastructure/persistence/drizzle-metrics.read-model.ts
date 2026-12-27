@@ -1,10 +1,10 @@
 import { and, asc, eq, gte } from "drizzle-orm";
 
-import { metricSamples } from "../../../../db/schema/index";
+import { metricSamples } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { MetricsReadModel } from "../../application/queries/metrics.read-model";
-import type { MetricPoint, Resolution } from "../../domain/metrics";
+import type { DB } from "@/db/index";
+import type { MetricsReadModel } from "@/modules/monitoring/application/queries/metrics.read-model";
+import type { MetricPoint, Resolution } from "@/modules/monitoring/domain/metrics";
 
 export class DrizzleMetricsReadModel implements MetricsReadModel {
   constructor(private readonly db: DB) {}

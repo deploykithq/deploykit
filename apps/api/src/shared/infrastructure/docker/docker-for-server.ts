@@ -1,4 +1,4 @@
-import { remoteConnectionOf } from "../ssh/server-connection";
+import { remoteConnectionOf } from "@/shared/infrastructure/ssh/server-connection";
 import { localDocker } from "./local-docker";
 import { RemoteDocker } from "./remote-docker";
 

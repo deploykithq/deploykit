@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { requireRole } from "../find-stack";
+import { DomainError } from "@/shared/domain/errors";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { requireRole } from "@/modules/compose/application/find-stack";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackDomainRepository } from "../../domain/stack-domain.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackDomainRepository } from "@/modules/compose/domain/stack-domain.repository";
 import type { RemoveStackDomainCommand } from "./remove-stack-domain.command";
 
 export class RemoveStackDomainHandler {

@@ -1,11 +1,8 @@
 import Fastify from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  addRequestGuards,
-  DEFAULT_BODY_LIMIT,
-} from "../../../../src/shared/infrastructure/http/request-guards";
-import { addSecurityHeaders } from "../../../../src/shared/infrastructure/http/security-headers";
+import { addRequestGuards, DEFAULT_BODY_LIMIT } from "@/shared/infrastructure/http/request-guards";
+import { addSecurityHeaders } from "@/shared/infrastructure/http/security-headers";
 
 import type { FastifyInstance } from "fastify";
 
@@ -13,7 +10,7 @@ import type { FastifyInstance } from "fastify";
 
 const h = vi.hoisted(() => ({ asked: [] as unknown[][], limited: "" }));
 
-vi.mock("../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   isRateLimited: async (...args: unknown[]) => {
     h.asked.push(args);
     return !!h.limited && String(args[0]).startsWith(h.limited);

@@ -1,8 +1,8 @@
-import { Server } from "../../domain/server.entity";
+import { Server } from "@/modules/servers/domain/server.entity";
 
-import type { ServerState } from "../../domain/server.entity";
-import type { ServerRepository } from "../../domain/server.repository";
-import type { ServerAudit } from "../server-audit";
+import type { ServerState } from "@/modules/servers/domain/server.entity";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { ServerAudit } from "@/modules/servers/application/server-audit";
 import type { CreateServerCommand } from "./create-server.command";
 
 export class CreateServerHandler {

@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ApplicationSettings } from "../../domain/application.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { ApplicationSettings } from "@/modules/applications/domain/application.entity";
 
 /** Undefined leaves a value alone; null, or an empty secret, removes it. */
 export interface UpdateApplicationInput extends ApplicationSettings {

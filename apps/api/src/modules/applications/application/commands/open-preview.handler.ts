@@ -1,11 +1,11 @@
-import { Application } from "../../domain/application.entity";
-import { createDomain } from "../../domain/domain";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { createDomain } from "@/modules/applications/domain/domain";
 
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { CommitReports } from "../../domain/commit-reports";
-import type { Commit } from "../../domain/deployment.entity";
-import type { DomainRepository } from "../../domain/domain.repository";
-import type { CommitDeployer } from "../commit-deployer";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { CommitReports } from "@/modules/applications/domain/commit-reports";
+import type { Commit } from "@/modules/applications/domain/deployment.entity";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { CommitDeployer } from "@/modules/applications/application/commit-deployer";
 
 export interface PullRequest {
   number: number;

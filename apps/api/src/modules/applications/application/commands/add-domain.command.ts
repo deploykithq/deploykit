@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { Domain } from "../../domain/domain";
+import type { Actor } from "@/shared/application/actor";
+import type { Domain } from "@/modules/applications/domain/domain";
 
 export class AddDomainCommand {
   constructor(

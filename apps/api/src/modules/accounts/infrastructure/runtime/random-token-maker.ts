@@ -1,6 +1,6 @@
 import { generateApiToken } from "./api-tokens";
 
-import type { TokenMaker } from "../../domain/token-maker";
+import type { TokenMaker } from "@/modules/accounts/domain/token-maker";
 
 export const randomTokenMaker: TokenMaker = {
   make() {

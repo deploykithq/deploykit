@@ -1,22 +1,22 @@
-import { Application } from "../../../../src/modules/applications/domain/application.entity";
-import { Deployment } from "../../../../src/modules/applications/domain/deployment.entity";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
 
-import type { ProjectRole } from "../../../../src/shared/domain/project-role";
-import type { SecretBox } from "../../../../src/shared/domain/secret-box";
-import type { ApplicationAccess } from "../../../../src/modules/applications/domain/application-access";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
 import type {
   ApplicationRuntime,
   DeploySpec,
   RunSpec,
-} from "../../../../src/modules/applications/domain/application-runtime";
-import type { ApplicationState } from "../../../../src/modules/applications/domain/application.entity";
-import type { ApplicationRepository } from "../../../../src/modules/applications/domain/application.repository";
-import type { DeploymentQueue } from "../../../../src/modules/applications/domain/deployment-queue";
-import type { DeploymentState } from "../../../../src/modules/applications/domain/deployment.entity";
-import type { DeploymentRepository } from "../../../../src/modules/applications/domain/deployment.repository";
-import type { Domain } from "../../../../src/modules/applications/domain/domain";
-import type { DomainRepository } from "../../../../src/modules/applications/domain/domain.repository";
-import type { MaintenancePage } from "../../../../src/modules/applications/domain/maintenance-page";
+} from "@/modules/applications/domain/application-runtime";
+import type { ApplicationState } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { DeploymentQueue } from "@/modules/applications/domain/deployment-queue";
+import type { DeploymentState } from "@/modules/applications/domain/deployment.entity";
+import type { DeploymentRepository } from "@/modules/applications/domain/deployment.repository";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type { DomainRepository } from "@/modules/applications/domain/domain.repository";
+import type { MaintenancePage } from "@/modules/applications/domain/maintenance-page";
 
 /** The module's ports without a database, Docker or Redis, for unit tests. */
 

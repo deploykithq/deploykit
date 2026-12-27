@@ -1,4 +1,4 @@
-import { serverNotFound } from "../find";
+import { serverNotFound } from "@/modules/servers/application/find";
 
 import type { ServerReadModel } from "./server.read-model";
 

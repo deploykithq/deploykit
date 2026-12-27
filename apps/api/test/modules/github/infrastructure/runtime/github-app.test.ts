@@ -72,10 +72,10 @@ const redisStub = {
   }),
 };
 
-vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisStub,
 }));
-vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({
+vi.mock("@/shared/infrastructure/security/encryption", () => ({
   // The cache stores ciphertext; a reversible marker is enough to prove the
   // value round-trips through encrypt/decrypt rather than being stored raw.
   encrypt: (s: string) => `enc(${s})`,
@@ -86,7 +86,7 @@ vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({
         ? orgKeys.privateKey
         : s.replace(/^enc\((.*)\)$/, "$1"),
 }));
-vi.mock("../../../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   db: {
     query: {
       githubApps: { findMany: async () => [APP_ROW, ORG_APP_ROW] },
@@ -96,7 +96,7 @@ vi.mock("../../../../../src/db/index", () => ({
 }));
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let service: typeof import("../../../../../src/modules/github/infrastructure/runtime/github-app");
+let service: typeof import("@/modules/github/infrastructure/runtime/github-app");
 
 beforeEach(async () => {
   store.clear();
@@ -104,7 +104,7 @@ beforeEach(async () => {
   vi.resetModules();
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
-  service = await import("../../../../../src/modules/github/infrastructure/runtime/github-app");
+  service = await import("@/modules/github/infrastructure/runtime/github-app");
 });
 
 afterEach(() => {

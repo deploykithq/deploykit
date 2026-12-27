@@ -1,4 +1,4 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 import { askingGithub } from "./github-errors";
 import {
   assertWebhookReachable,
@@ -10,7 +10,7 @@ import {
   manifestUrls,
 } from "./github-manifest";
 
-import type { AppRegistration } from "../../domain/app-registration";
+import type { AppRegistration } from "@/modules/github/domain/app-registration";
 import type { ManifestUrlsI } from "./github-manifest";
 
 const reachableUrls = (): ManifestUrlsI => {

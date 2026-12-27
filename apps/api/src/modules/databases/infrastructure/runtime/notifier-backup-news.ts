@@ -1,7 +1,7 @@
-import { fireNotification } from "../../../notifications/notifications.api";
+import { fireNotification } from "@/modules/notifications/notifications.api";
 
-import type { BackupNews } from "../../domain/backup-news";
-import type { Database } from "../../domain/database.entity";
+import type { BackupNews } from "@/modules/databases/domain/backup-news";
+import type { Database } from "@/modules/databases/domain/database.entity";
 
 const tell = (
   { id, name, projectId }: Database,

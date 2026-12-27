@@ -1,10 +1,10 @@
 import { desc, eq, isNull } from "drizzle-orm";
 
-import { notificationChannels } from "../../../../db/schema/index";
+import { notificationChannels } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { Channel, ChannelChanges } from "../../domain/channel";
-import type { ChannelRepository } from "../../domain/channel.repository";
+import type { DB } from "@/db/index";
+import type { Channel, ChannelChanges } from "@/modules/notifications/domain/channel";
+import type { ChannelRepository } from "@/modules/notifications/domain/channel.repository";
 
 export class DrizzleChannelRepository implements ChannelRepository {
   constructor(private readonly db: DB) {}

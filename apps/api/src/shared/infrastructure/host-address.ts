@@ -2,8 +2,8 @@ import { isIPv4 } from "net";
 
 import { eq } from "drizzle-orm";
 
-import { db } from "../../db/index";
-import { servers } from "../../db/schema/index";
+import { db } from "@/db/index";
+import { servers } from "@/db/schema/index";
 
 /** Public address of the host stacks run on, when we can determine it. */
 export const resolveHostAddress = async (serverId?: string | null): Promise<string | null> => {

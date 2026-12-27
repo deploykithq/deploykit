@@ -1,10 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 
-import { deployments } from "../../../db/schema/index";
-import { redactSecrets } from "../security/redact";
-import { emitDeployLog } from "../realtime/socket";
+import { deployments } from "@/db/schema/index";
+import { redactSecrets } from "@/shared/infrastructure/security/redact";
+import { emitDeployLog } from "@/shared/infrastructure/realtime/socket";
 
-import type { DB } from "../../../db/index";
+import type { DB } from "@/db/index";
 
 /**
  * Shows what a deployment prints as it comes and keeps it, without secrets. It

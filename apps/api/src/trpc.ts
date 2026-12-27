@@ -1,17 +1,17 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 
-import { db } from "./db/index";
-import { DomainError } from "./shared/domain/errors";
+import { db } from "@/db/index";
+import { DomainError } from "@/shared/domain/errors";
 import {
   isApiToken,
   resolveApiToken,
   tokenAllowsCall,
   userOfAccessToken,
-} from "./modules/accounts/accounts.api";
-import { clientIp } from "./shared/infrastructure/http/client-ip";
+} from "@/modules/accounts/accounts.api";
+import { clientIp } from "@/shared/infrastructure/http/client-ip";
 
-import type { UserT } from "./db/schema/index";
-import type { ApiTokenContextT } from "./modules/accounts/accounts.api";
+import type { UserT } from "@/db/schema/index";
+import type { ApiTokenContextT } from "@/modules/accounts/accounts.api";
 import type { FastifyRequest } from "fastify";
 
 export interface Context {

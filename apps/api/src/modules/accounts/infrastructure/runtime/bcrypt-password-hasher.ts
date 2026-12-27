@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 
-import type { PasswordHasher } from "../../domain/password-hasher";
+import type { PasswordHasher } from "@/modules/accounts/domain/password-hasher";
 
 const COST = 13;
 

@@ -1,10 +1,10 @@
-import { canPin, newestVersion } from "../../domain/mod";
-import { limitCatalog } from "../rate-limiter";
+import { canPin, newestVersion } from "@/modules/game-servers/domain/mod";
+import { limitCatalog } from "@/modules/game-servers/application/rate-limiter";
 
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { ModRepository } from "../../domain/mod.repository";
-import type { GameServerFinder } from "../game-server-finder";
-import type { RateLimiter } from "../rate-limiter";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { ModRepository } from "@/modules/game-servers/domain/mod.repository";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
 import type { CheckModUpdatesQuery } from "./check-mod-updates.query";
 
 export interface ModUpdate {

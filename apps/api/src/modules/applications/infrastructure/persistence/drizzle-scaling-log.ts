@@ -1,7 +1,7 @@
-import { auditLogs } from "../../../../db/schema/index";
+import { auditLogs } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { ScalingLog } from "../../domain/scaling-log";
+import type { DB } from "@/db/index";
+import type { ScalingLog } from "@/modules/applications/domain/scaling-log";
 
 /** In the audit log, under a user that does not exist. */
 export class DrizzleScalingLog implements ScalingLog {

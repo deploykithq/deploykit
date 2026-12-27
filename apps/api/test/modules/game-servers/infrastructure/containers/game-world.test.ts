@@ -9,12 +9,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const getGame = vi.fn();
 const execIn = vi.fn();
 
-vi.mock("../../../../../src/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({ getGame: (id: string) => getGame(id) }));
-vi.mock("../../../../../src/modules/game-servers/infrastructure/containers/game-files", () => ({
+vi.mock("@/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({ getGame: (id: string) => getGame(id) }));
+vi.mock("@/modules/game-servers/infrastructure/containers/game-files", () => ({
   MOUNT_ROOT: "/mnt",
   execIn: (c: unknown, cmd: string[]) => execIn(c, cmd),
 }));
-vi.mock("../../../../../src/modules/game-servers/infrastructure/containers/game-server", () => {
+vi.mock("@/modules/game-servers/infrastructure/containers/game-server", () => {
   class GameServerError extends Error {
     constructor(
       public code: string,
@@ -30,7 +30,7 @@ vi.mock("../../../../../src/modules/game-servers/infrastructure/containers/game-
 });
 
 const { worldFor, worldInfo, checkWorldValues, clearWorld } = await import(
-  "../../../../../src/modules/game-servers/infrastructure/containers/game-world"
+  "@/modules/game-servers/infrastructure/containers/game-world"
 );
 
 const WORLD = { volume: "data", paths: ["tModLoader/Worlds"], variables: ["seed", "world_size"] };

@@ -1,10 +1,10 @@
-import { totalOf } from "../../domain/metrics";
+import { totalOf } from "@/modules/monitoring/domain/metrics";
 import { forEachService } from "./for-each-service";
 
-import type { Containers } from "../../domain/containers";
-import type { ContainerUsage, MetricsFeed } from "../../domain/metrics-feed";
-import type { RunningService, RunningServices } from "../../domain/running-service";
-import type { SampleStore } from "../../domain/sample-store";
+import type { Containers } from "@/modules/monitoring/domain/containers";
+import type { ContainerUsage, MetricsFeed } from "@/modules/monitoring/domain/metrics-feed";
+import type { RunningService, RunningServices } from "@/modules/monitoring/domain/running-service";
+import type { SampleStore } from "@/modules/monitoring/domain/sample-store";
 import type { AlertWatcher } from "./alert-watcher";
 
 /** Measures every running service. */

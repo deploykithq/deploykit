@@ -37,7 +37,7 @@ import type {
   NewScheduledTaskT,
   ProjectT,
   ScheduledTaskT,
-} from "../../../../db/schema/index";
+} from "@/db/schema/index";
 
 /**
  * The two halves of the configuration manifest, as pure data.

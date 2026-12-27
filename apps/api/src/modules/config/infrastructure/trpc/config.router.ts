@@ -1,9 +1,13 @@
-import { adminProcedure, protectedProcedure, router } from "../../../../trpc";
-import { exportInstanceDto, exportProjectDto, importDto } from "./dto/config.dto";
+import { adminProcedure, protectedProcedure, router } from "@/trpc";
+import {
+  exportInstanceDto,
+  exportProjectDto,
+  importDto,
+} from "@/modules/config/infrastructure/trpc/dto/config.dto";
 
-import type { ExportConfigHandler } from "../../application/commands/export-config.handler";
-import type { ImportConfigHandler } from "../../application/commands/import-config.handler";
-import type { ImportOutcome } from "../../domain/config-documents";
+import type { ExportConfigHandler } from "@/modules/config/application/commands/export-config.handler";
+import type { ImportConfigHandler } from "@/modules/config/application/commands/import-config.handler";
+import type { ImportOutcome } from "@/modules/config/domain/config-documents";
 
 interface ConfigHandlersI<TPlan extends ImportOutcome> {
   export: ExportConfigHandler;

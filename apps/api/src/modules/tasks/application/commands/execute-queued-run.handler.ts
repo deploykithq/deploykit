@@ -1,5 +1,5 @@
-import type { TaskRunRepository } from "../../domain/task-run.repository";
-import type { RunExecutor } from "../run-executor";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { RunExecutor } from "@/modules/tasks/application/run-executor";
 
 /** For the worker: a run someone asked for, stored when they did. */
 export class ExecuteQueuedRunHandler {

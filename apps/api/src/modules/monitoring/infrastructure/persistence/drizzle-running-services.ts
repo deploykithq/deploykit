@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 
-import { applications, composeServices, databases, gameServers } from "../../../../db/schema/index";
+import { applications, composeServices, databases, gameServers } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { RunningService, RunningServices } from "../../domain/running-service";
+import type { DB } from "@/db/index";
+import type { RunningService, RunningServices } from "@/modules/monitoring/domain/running-service";
 
 const columns = { id: true, name: true, containerId: true } as const;
 

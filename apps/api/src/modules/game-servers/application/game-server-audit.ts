@@ -1,6 +1,6 @@
-import type { Actor } from "../../../shared/application/actor";
-import type { AuditLog } from "../../../shared/application/audit.port";
-import type { GameServer } from "../domain/game-server.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
 
 export type GameServerAction = `game_server.${
   | "create"

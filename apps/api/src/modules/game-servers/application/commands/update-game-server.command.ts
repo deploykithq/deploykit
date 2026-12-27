@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { GameValue } from "../../domain/game";
+import type { Actor } from "@/shared/application/actor";
+import type { GameValue } from "@/modules/game-servers/domain/game";
 
 export interface GameServerChanges {
   values?: Record<string, GameValue>;

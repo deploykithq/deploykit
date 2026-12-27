@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 
-import { applications } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Application } from "../../domain/application.entity";
+import { applications } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Application } from "@/modules/applications/domain/application.entity";
 
-import type { DB } from "../../../../db/index";
-import type { ApplicationT } from "../../../../db/schema/index";
-import type { ApplicationRepository } from "../../domain/application.repository";
+import type { DB } from "@/db/index";
+import type { ApplicationT } from "@/db/schema/index";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
 
 export class DrizzleApplicationRepository implements ApplicationRepository {
   /** Each application's row as last read or written, so `save` writes only changes. */

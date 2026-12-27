@@ -1,12 +1,12 @@
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { directoryInside } from "../../domain/source-code";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import { directoryInside } from "@/modules/applications/domain/source-code";
 import { LocalWorkspace } from "./local-workspace";
 import { RemoteWorkspace } from "./remote-workspace";
 import { resolveSourceCredentials } from "./source-credentials";
 
-import type { Application } from "../../domain/application.entity";
-import type { Print } from "../../domain/print";
-import type { Checkout, SourceCode } from "../../domain/source-code";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { Print } from "@/modules/applications/domain/print";
+import type { Checkout, SourceCode } from "@/modules/applications/domain/source-code";
 import type { Workspace } from "./workspace";
 
 /** Clones and builds on the server where the application runs. */

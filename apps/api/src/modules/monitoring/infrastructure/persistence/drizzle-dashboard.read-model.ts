@@ -7,11 +7,11 @@ import {
   deployments,
   projects,
   servers,
-} from "../../../../db/schema/index";
+} from "@/db/schema/index";
 
 import type { SQL } from "drizzle-orm";
-import type { DB } from "../../../../db/index";
-import type { DashboardReadModel } from "../../application/queries/dashboard.read-model";
+import type { DB } from "@/db/index";
+import type { DashboardReadModel } from "@/modules/monitoring/application/queries/dashboard.read-model";
 
 const projectsFrom = (db: DB, where?: SQL) =>
   db.query.projects.findMany({

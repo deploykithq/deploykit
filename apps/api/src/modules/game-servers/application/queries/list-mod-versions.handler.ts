@@ -1,12 +1,12 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findGame } from "../find-game";
-import { limitCatalog } from "../rate-limiter";
+import { DomainError } from "@/shared/domain/errors";
+import { findGame } from "@/modules/game-servers/application/find-game";
+import { limitCatalog } from "@/modules/game-servers/application/rate-limiter";
 
-import type { GameCatalog } from "../../domain/game-catalog";
-import type { ModVersion } from "../../domain/mod";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { GameServerFinder } from "../game-server-finder";
-import type { RateLimiter } from "../rate-limiter";
+import type { GameCatalog } from "@/modules/game-servers/domain/game-catalog";
+import type { ModVersion } from "@/modules/game-servers/domain/mod";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
 import type { ListModVersionsQuery } from "./list-mod-versions.query";
 
 export class ListModVersionsHandler {

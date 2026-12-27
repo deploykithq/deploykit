@@ -1,16 +1,16 @@
 import { eq, inArray } from "drizzle-orm";
 
-import { gameServerPorts, gameServers } from "../../../../db/schema/index";
-import { DomainError } from "../../../../shared/domain/errors";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { REPLACING_WORLD } from "../../domain/game-server.entity";
+import { gameServerPorts, gameServers } from "@/db/schema/index";
+import { DomainError } from "@/shared/domain/errors";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { REPLACING_WORLD } from "@/modules/game-servers/domain/game-server.entity";
 import { toDomain, toPortRows, toRow } from "./game-server.mapper";
 import { isUniqueViolation } from "./unique-violation";
 
-import type { DB } from "../../../../db/index";
-import type { GameServerT } from "../../../../db/schema/index";
-import type { GamePort, GameServer } from "../../domain/game-server.entity";
-import type { GameServerRepository } from "../../domain/game-server.repository";
+import type { DB } from "@/db/index";
+import type { GameServerT } from "@/db/schema/index";
+import type { GamePort, GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
 
 export class DrizzleGameServerRepository implements GameServerRepository {
   /** Each server as last read or written, so `save` writes only changes. */

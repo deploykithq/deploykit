@@ -1,11 +1,11 @@
-import { createContext } from "../../../../trpc";
-import { DomainError } from "../../../../shared/domain/errors";
+import { createContext } from "@/trpc";
+import { DomainError } from "@/shared/domain/errors";
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Readable } from "stream";
-import type { Actor } from "../../../../shared/application/actor";
-import type { TransferFilesHandler } from "../../application/commands/transfer-files.handler";
-import type { FileDownload } from "../../domain/file-transfers";
+import type { Actor } from "@/shared/application/actor";
+import type { TransferFilesHandler } from "@/modules/game-servers/application/commands/transfer-files.handler";
+import type { FileDownload } from "@/modules/game-servers/domain/file-transfers";
 
 const MIB = 1024 * 1024;
 

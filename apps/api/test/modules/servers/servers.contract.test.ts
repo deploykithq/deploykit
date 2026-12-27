@@ -11,10 +11,10 @@ import {
   servers,
   sshKeys,
   users,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
-import type { DB } from "../../../src/db/index";
-import type { UserT } from "../../../src/db/schema/index";
+import type { DB } from "@/db/index";
+import type { UserT } from "@/db/schema/index";
 
 /**
  * What `server.*` and `sshKey.*` promise their clients, checked through the
@@ -33,20 +33,20 @@ const h = vi.hoisted(() => {
   };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", async (orig) => ({
-  ...(await orig<typeof import("../../../src/shared/infrastructure/docker/docker-daemon")>()),
+vi.mock("@/shared/infrastructure/docker/docker-daemon", async (orig) => ({
+  ...(await orig<typeof import("@/shared/infrastructure/docker/docker-daemon")>()),
   docker: {
     ping: async () => {
       if (!h.ping) throw new Error("no socket");
@@ -59,25 +59,25 @@ const answer =
     h.calls.push([what, ...args]);
     return h.answers[what];
   };
-vi.mock("../../../src/shared/infrastructure/ssh/ssh-client", () => ({
+vi.mock("@/shared/infrastructure/ssh/ssh-client", () => ({
   sshExec: answer("exec"),
   sshTestConnection: answer("test"),
 }));
-vi.mock("../../../src/modules/servers/infrastructure/runtime/remote-machine", () => ({
+vi.mock("@/modules/servers/infrastructure/runtime/remote-machine", () => ({
   sshDockerHealthCheck: answer("docker"),
   sshGetServerInfo: answer("info"),
   sshInstallDocker: answer("install"),
 }));
-vi.mock("../../../src/modules/servers/infrastructure/runtime/image-cleaner", () => ({
+vi.mock("@/modules/servers/infrastructure/runtime/image-cleaner", () => ({
   pruneServerImages: answer("prune"),
   pruneAllServers: answer("pruneAll"),
 }));
 
 let db: DB;
 let close: () => Promise<void>;
-let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
-let keygen: typeof import("../../../src/modules/servers/infrastructure/runtime/ssh-keygen");
+let appRouter: typeof import("@/routers/index").appRouter;
+let encryption: typeof import("@/shared/infrastructure/security/encryption");
+let keygen: typeof import("@/modules/servers/infrastructure/runtime/ssh-keygen");
 let pair: { privateKey: string; publicKey: string; fingerprint: string };
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
@@ -86,12 +86,12 @@ type Role = (typeof ROLES)[number];
 const people = {} as Record<Role, UserT>;
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/shared/infrastructure/security/encryption");
-  keygen = await import("../../../src/modules/servers/infrastructure/runtime/ssh-keygen");
+  ({ appRouter } = await import("@/routers/index"));
+  encryption = await import("@/shared/infrastructure/security/encryption");
+  keygen = await import("@/modules/servers/infrastructure/runtime/ssh-keygen");
   pair = keygen.generateKeyPair("ed25519", "me");
   for (const role of ROLES) {
     const [user] = await db

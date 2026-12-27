@@ -1,32 +1,42 @@
 import * as fs from "fs";
 import * as path from "path";
 
-import { assertValidCron } from "../../../../shared/infrastructure/queue/cron";
-import { isRateLimited } from "../../../../shared/infrastructure/redis/redis";
-import { sendConsoleCommand } from "../containers/game-console";
-import { catalogueImage, checkImageUpdate, resolveFor } from "../containers/game-image";
-import { ensureHelper, helperName } from "../containers/game-files";
-import { allValues, gameBackupDir } from "../containers/game-server";
+import { assertValidCron } from "@/shared/infrastructure/queue/cron";
+import { isRateLimited } from "@/shared/infrastructure/redis/redis";
+import { sendConsoleCommand } from "@/modules/game-servers/infrastructure/containers/game-console";
+import {
+  catalogueImage,
+  checkImageUpdate,
+  resolveFor,
+} from "@/modules/game-servers/infrastructure/containers/game-image";
+import {
+  ensureHelper,
+  helperName,
+} from "@/modules/game-servers/infrastructure/containers/game-files";
+import {
+  allValues,
+  gameBackupDir,
+} from "@/modules/game-servers/infrastructure/containers/game-server";
 import {
   checkWorldValues,
   clearWorld,
   NO_WORLD,
   worldFor,
   worldInfo,
-} from "../containers/game-world";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { resolveHostAddress } from "../../../../shared/infrastructure/host-address";
-import { DomainError } from "../../../../shared/domain/errors";
-import { toRow } from "../persistence/game-server.mapper";
+} from "@/modules/game-servers/infrastructure/containers/game-world";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import { resolveHostAddress } from "@/shared/infrastructure/host-address";
+import { DomainError } from "@/shared/domain/errors";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 import { scheduleGameBackups, unscheduleGameBackups } from "./game-backup-queue";
 
-import type { RateLimiter } from "../../application/rate-limiter";
-import type { BackupArchives } from "../../domain/backup-archives";
-import type { BackupSchedule } from "../../domain/backup-schedule";
-import type { GameConsole } from "../../domain/game-console";
-import type { GameImages } from "../../domain/game-images";
-import type { GameWorlds } from "../../domain/game-worlds";
-import type { HostAddress } from "../../domain/host-address";
+import type { RateLimiter } from "@/modules/game-servers/application/rate-limiter";
+import type { BackupArchives } from "@/modules/game-servers/domain/backup-archives";
+import type { BackupSchedule } from "@/modules/game-servers/domain/backup-schedule";
+import type { GameConsole } from "@/modules/game-servers/domain/game-console";
+import type { GameImages } from "@/modules/game-servers/domain/game-images";
+import type { GameWorlds } from "@/modules/game-servers/domain/game-worlds";
+import type { HostAddress } from "@/modules/game-servers/domain/host-address";
 
 /** Ports that take little more than a call. */
 

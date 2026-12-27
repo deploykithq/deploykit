@@ -4,7 +4,7 @@ import { join } from "path";
 
 import { describe, it, expect, afterEach } from "vitest";
 
-import { assertJournalIsApplicable } from "../../src/db/journal";
+import { assertJournalIsApplicable } from "@/db/journal";
 
 const MIGRATIONS_FOLDER = join(import.meta.dirname, "../../src/db/migrations");
 

@@ -1,5 +1,5 @@
-import type { CronCalendar } from "../domain/cron-calendar";
-import type { Task, TaskState } from "../domain/task.entity";
+import type { CronCalendar } from "@/modules/tasks/domain/cron-calendar";
+import type { Task, TaskState } from "@/modules/tasks/domain/task.entity";
 
 export interface TaskView extends TaskState {
   /** Null if nothing will start it. */

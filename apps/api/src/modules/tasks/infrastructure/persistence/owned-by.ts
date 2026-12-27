@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
 import type { SQL } from "drizzle-orm";
-import type { scheduledTasks, taskRuns } from "../../../../db/schema/index";
-import type { TaskTarget } from "../../domain/task-target";
+import type { scheduledTasks, taskRuns } from "@/db/schema/index";
+import type { TaskTarget } from "@/modules/tasks/domain/task-target";
 
 /** Of the whole service: a stack's include those of all its services. */
 export const ownedBy = (

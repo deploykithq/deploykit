@@ -1,7 +1,7 @@
 import { scheduleTask, taskQueue, unscheduleTask } from "./task-queue";
 
-import type { RunQueue } from "../../domain/run-queue";
-import type { TaskSchedule } from "../../domain/task-schedule";
+import type { RunQueue } from "@/modules/tasks/domain/run-queue";
+import type { TaskSchedule } from "@/modules/tasks/domain/task-schedule";
 
 export const bullmqTaskSchedule: TaskSchedule = {
   apply: (task) => scheduleTask(task.toState()),

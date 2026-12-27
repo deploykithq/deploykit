@@ -1,7 +1,7 @@
 import path from "path";
 
-import { shellEscape } from "../ssh/shell-escape";
-import { sshExec, SshTimeoutError } from "../ssh/ssh-client";
+import { shellEscape } from "@/shared/infrastructure/ssh/shell-escape";
+import { sshExec, SshTimeoutError } from "@/shared/infrastructure/ssh/ssh-client";
 import {
   assertContainedPath,
   composeProjectName,
@@ -18,8 +18,8 @@ import type {
   StackFilesI,
   UpOptsI,
 } from "./compose-runner";
-import type { OneOffResultI } from "../docker/one-off";
-import type { SSHConnectionOpts } from "../ssh/ssh-client";
+import type { OneOffResultI } from "@/shared/infrastructure/docker/one-off";
+import type { SSHConnectionOpts } from "@/shared/infrastructure/ssh/ssh-client";
 
 /** `docker compose` on another machine, over SSH. */
 export class RemoteComposeRunner implements ComposeRunnerI {

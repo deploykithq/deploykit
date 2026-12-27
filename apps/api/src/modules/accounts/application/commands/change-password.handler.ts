@@ -1,10 +1,10 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findUser } from "../find-user";
+import { DomainError } from "@/shared/domain/errors";
+import { findUser } from "@/modules/accounts/application/find-user";
 
-import type { PasswordHasher } from "../../domain/password-hasher";
-import type { Sessions, SessionTokens } from "../../domain/sessions";
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PasswordHasher } from "@/modules/accounts/domain/password-hasher";
+import type { Sessions, SessionTokens } from "@/modules/accounts/domain/sessions";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { ChangePasswordCommand } from "./change-password.command";
 
 /** It logs the user out everywhere, but for a new session where it was done. */

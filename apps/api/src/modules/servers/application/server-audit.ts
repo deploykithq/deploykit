@@ -1,4 +1,4 @@
-import type { AuditLog } from "../../../shared/application/audit.port";
+import type { AuditLog } from "@/shared/application/audit.port";
 
 export type ServerAudit = AuditLog<"server.create" | "server.update" | "server.delete", "server">;
 

@@ -1,6 +1,6 @@
-import type { ContainerStats } from "../../../../shared/domain/container-stats";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
-import type { GameServerFinder } from "../game-server-finder";
+import type { ContainerStats } from "@/shared/domain/container-stats";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { GetGameServerStatsQuery } from "./get-game-server-stats.query";
 
 export class GetGameServerStatsHandler {

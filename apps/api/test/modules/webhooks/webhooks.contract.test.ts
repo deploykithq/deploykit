@@ -10,10 +10,10 @@ import {
   githubApps,
   githubInstallations,
   projects,
-} from "../../../src/db/schema/index";
+} from "@/db/schema/index";
 
 import type { FastifyInstance } from "fastify";
-import type { DB } from "../../../src/db/index";
+import type { DB } from "@/db/index";
 
 /**
  * What `/api/webhooks/*` does with a delivery, through real HTTP requests on a
@@ -27,19 +27,19 @@ const h = vi.hoisted(() => {
   return { db: undefined as any, calls: [] as unknown[][], containerGone: false };
 });
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: { del: async (key: string) => h.calls.push(["forget", key]) },
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: (name: string) =>
     ({ deploy: { add: async (...args: unknown[]) => h.calls.push(["queue", ...args]) } })[name] ?? {},
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId: string | null) => ({
     docker: {
       stopAndRemove: async (id: string) => {
@@ -49,7 +49,7 @@ vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
     },
   }),
 }));
-vi.mock("../../../src/modules/applications/infrastructure/runtime/github-status", () => ({
+vi.mock("@/modules/applications/infrastructure/runtime/github-status", () => ({
   publishDeployStatus: async (...args: unknown[]) => void h.calls.push(["status", ...args]),
   upsertPreviewComment: async (...args: unknown[]) => void h.calls.push(["comment", ...args]),
 }));
@@ -57,14 +57,14 @@ vi.mock("../../../src/modules/applications/infrastructure/runtime/github-status"
 let db: DB;
 let close: () => Promise<void>;
 let server: FastifyInstance;
-let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
+let encryption: typeof import("@/shared/infrastructure/security/encryption");
 
 beforeAll(async () => {
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  encryption = await import("../../../src/shared/infrastructure/security/encryption");
-  const { registerJsonParser, registerWebhookRoutes } = await import("../../../src/modules/webhooks/webhooks.module");
+  encryption = await import("@/shared/infrastructure/security/encryption");
+  const { registerJsonParser, registerWebhookRoutes } = await import("@/modules/webhooks/webhooks.module");
   server = Fastify();
   registerJsonParser(server);
   registerWebhookRoutes(server);

@@ -1,32 +1,32 @@
 import { createDatabaseSchema } from "@deploykit/shared";
 
-import { protectedProcedure, router } from "../../../../trpc";
-import { CreateDatabaseCommand } from "../../application/commands/create-database.command";
-import { DeleteBackupCommand } from "../../application/commands/delete-backup.command";
-import { DeleteDatabaseCommand } from "../../application/commands/delete-database.command";
-import { RestoreBackupCommand } from "../../application/commands/restore-backup.command";
-import { StartDatabaseCommand } from "../../application/commands/start-database.command";
-import { StopDatabaseCommand } from "../../application/commands/stop-database.command";
-import { TriggerBackupCommand } from "../../application/commands/trigger-backup.command";
-import { UpdateBackupConfigCommand } from "../../application/commands/update-backup-config.command";
-import { GetDatabaseStatsQuery } from "../../application/queries/get-database-stats.query";
-import { GetDatabaseQuery } from "../../application/queries/get-database.query";
-import { ListBackupsQuery } from "../../application/queries/list-backups.query";
-import { backupFileDto } from "./dto/backup-file.dto";
-import { byIdDto } from "./dto/database-id.dto";
-import { updateBackupConfigDto } from "./dto/update-backup-config.dto";
+import { protectedProcedure, router } from "@/trpc";
+import { CreateDatabaseCommand } from "@/modules/databases/application/commands/create-database.command";
+import { DeleteBackupCommand } from "@/modules/databases/application/commands/delete-backup.command";
+import { DeleteDatabaseCommand } from "@/modules/databases/application/commands/delete-database.command";
+import { RestoreBackupCommand } from "@/modules/databases/application/commands/restore-backup.command";
+import { StartDatabaseCommand } from "@/modules/databases/application/commands/start-database.command";
+import { StopDatabaseCommand } from "@/modules/databases/application/commands/stop-database.command";
+import { TriggerBackupCommand } from "@/modules/databases/application/commands/trigger-backup.command";
+import { UpdateBackupConfigCommand } from "@/modules/databases/application/commands/update-backup-config.command";
+import { GetDatabaseStatsQuery } from "@/modules/databases/application/queries/get-database-stats.query";
+import { GetDatabaseQuery } from "@/modules/databases/application/queries/get-database.query";
+import { ListBackupsQuery } from "@/modules/databases/application/queries/list-backups.query";
+import { backupFileDto } from "@/modules/databases/infrastructure/trpc/dto/backup-file.dto";
+import { byIdDto } from "@/modules/databases/infrastructure/trpc/dto/database-id.dto";
+import { updateBackupConfigDto } from "@/modules/databases/infrastructure/trpc/dto/update-backup-config.dto";
 
-import type { CreateDatabaseHandler } from "../../application/commands/create-database.handler";
-import type { DeleteBackupHandler } from "../../application/commands/delete-backup.handler";
-import type { DeleteDatabaseHandler } from "../../application/commands/delete-database.handler";
-import type { RestoreBackupHandler } from "../../application/commands/restore-backup.handler";
-import type { StartDatabaseHandler } from "../../application/commands/start-database.handler";
-import type { StopDatabaseHandler } from "../../application/commands/stop-database.handler";
-import type { TriggerBackupHandler } from "../../application/commands/trigger-backup.handler";
-import type { UpdateBackupConfigHandler } from "../../application/commands/update-backup-config.handler";
-import type { GetDatabaseStatsHandler } from "../../application/queries/get-database-stats.handler";
-import type { GetDatabaseHandler } from "../../application/queries/get-database.handler";
-import type { ListBackupsHandler } from "../../application/queries/list-backups.handler";
+import type { CreateDatabaseHandler } from "@/modules/databases/application/commands/create-database.handler";
+import type { DeleteBackupHandler } from "@/modules/databases/application/commands/delete-backup.handler";
+import type { DeleteDatabaseHandler } from "@/modules/databases/application/commands/delete-database.handler";
+import type { RestoreBackupHandler } from "@/modules/databases/application/commands/restore-backup.handler";
+import type { StartDatabaseHandler } from "@/modules/databases/application/commands/start-database.handler";
+import type { StopDatabaseHandler } from "@/modules/databases/application/commands/stop-database.handler";
+import type { TriggerBackupHandler } from "@/modules/databases/application/commands/trigger-backup.handler";
+import type { UpdateBackupConfigHandler } from "@/modules/databases/application/commands/update-backup-config.handler";
+import type { GetDatabaseStatsHandler } from "@/modules/databases/application/queries/get-database-stats.handler";
+import type { GetDatabaseHandler } from "@/modules/databases/application/queries/get-database.handler";
+import type { ListBackupsHandler } from "@/modules/databases/application/queries/list-backups.handler";
 
 interface DatabaseHandlersI {
   get: GetDatabaseHandler;

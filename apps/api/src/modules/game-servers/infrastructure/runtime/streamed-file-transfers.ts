@@ -1,12 +1,15 @@
 import * as fs from "fs";
 import * as path from "path";
 
-import { downloadPath, uploadFile } from "../containers/game-files";
-import { gameBackupDir } from "../containers/game-server";
-import { toRow } from "../persistence/game-server.mapper";
+import {
+  downloadPath,
+  uploadFile,
+} from "@/modules/game-servers/infrastructure/containers/game-files";
+import { gameBackupDir } from "@/modules/game-servers/infrastructure/containers/game-server";
+import { toRow } from "@/modules/game-servers/infrastructure/persistence/game-server.mapper";
 
 import type { Readable } from "stream";
-import type { FileTransfers } from "../../domain/file-transfers";
+import type { FileTransfers } from "@/modules/game-servers/domain/file-transfers";
 
 export const streamedFileTransfers: FileTransfers<Readable> = {
   upload: (server, { volume, directory, name, size }, content) =>

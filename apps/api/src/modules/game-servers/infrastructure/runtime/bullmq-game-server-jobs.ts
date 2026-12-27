@@ -1,6 +1,6 @@
 import { gameBackupQueue } from "./game-backup-queue";
 
-import type { GameServerJobs } from "../../domain/game-server-jobs";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
 
 /** Consumed by `game-backup.worker.ts`, one at a time. */
 export const bullmqGameServerJobs: GameServerJobs = {

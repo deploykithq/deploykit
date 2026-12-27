@@ -1,9 +1,9 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
-import type { RunDeploymentHandler } from "../../application/jobs/run-deployment.handler";
-import type { DeployMode } from "../../domain/stack-deployments";
+import type { RunDeploymentHandler } from "@/modules/compose/application/jobs/run-deployment.handler";
+import type { DeployMode } from "@/modules/compose/domain/stack-deployments";
 
 /** What `bullmq-stack-deployments.ts` puts in the queue. */
 interface DeployJobDataI {

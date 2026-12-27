@@ -1,7 +1,7 @@
-import { fireNotification } from "../../../notifications/notifications.api";
+import { fireNotification } from "@/modules/notifications/notifications.api";
 
-import type { BackupNews } from "../../domain/backup-news";
-import type { GameServer } from "../../domain/game-server.entity";
+import type { BackupNews } from "@/modules/game-servers/domain/backup-news";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
 
 const tell = (
   { id, name, projectId }: GameServer,

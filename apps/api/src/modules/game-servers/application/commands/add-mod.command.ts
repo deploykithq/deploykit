@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { ModSource } from "../../domain/mod";
+import type { Actor } from "@/shared/application/actor";
+import type { ModSource } from "@/modules/game-servers/domain/mod";
 
 export class AddModCommand {
   constructor(

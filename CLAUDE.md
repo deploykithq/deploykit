@@ -47,6 +47,14 @@ The two inner layers import nothing but each other and their `shared/`
 counterparts — not even a type from `db/` or a package.
 `test/architecture.test.ts` fails otherwise.
 
+**Imports are written `@/…`** (`apps/api/src`), or `./x` for a file of the same
+folder; never `../`. In tests, `@test/…` is `apps/api/test`. The same test checks
+`src/`. The alias is in four places: `tsconfig.json`, `vitest.config.ts`,
+`entrypoint.sh` (`tsx --tsconfig`, as it starts from `/app`) and
+`apps/web/tsconfig.json`, which reads the type of `appRouter` from the API's
+source: a new top-level folder in `src/` has to be added there. The files of
+`db/schema/` only use `./`: `drizzle-kit` does not know the alias.
+
 - **Domain** — entities hold the rules and change only through their methods;
   `toState()` gives a plain copy. Ports are interfaces here.
 - **Commands** load an entity, call it, save it and audit. Project-level

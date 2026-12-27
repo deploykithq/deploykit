@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 
-import { buildOneOffSpec, OneOffNotDeployedError } from "../../../../../src/modules/tasks/infrastructure/runtime/one-off-spec";
+import { buildOneOffSpec, OneOffNotDeployedError } from "@/modules/tasks/infrastructure/runtime/one-off-spec";
 
-import type { ApplicationT, DatabaseT } from "../../../../../src/db/schema/index";
+import type { ApplicationT, DatabaseT } from "@/db/schema/index";
 
 const RUN_ID = "22222222-2222-4222-8222-222222222222";
 

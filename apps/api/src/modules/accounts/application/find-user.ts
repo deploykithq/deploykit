@@ -1,7 +1,7 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { User } from "../domain/user.entity";
-import type { UserRepository } from "../domain/user.repository";
+import type { User } from "@/modules/accounts/domain/user.entity";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
 
 export const findUser = async (users: UserRepository, id: string): Promise<User> => {
   const user = await users.findById(id);

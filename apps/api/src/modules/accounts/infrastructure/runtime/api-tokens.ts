@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from "crypto";
 import { and, eq, isNull, lt, or } from "drizzle-orm";
 
-import { apiTokens } from "../../../../db/schema/index";
+import { apiTokens } from "@/db/schema/index";
 
-import type { db as Db } from "../../../../db/index";
-import type { ApiTokenT, UserT } from "../../../../db/schema/index";
+import type { db as Db } from "@/db/index";
+import type { ApiTokenT, UserT } from "@/db/schema/index";
 
 /**
  * API tokens — long-lived credentials for non-browser clients.

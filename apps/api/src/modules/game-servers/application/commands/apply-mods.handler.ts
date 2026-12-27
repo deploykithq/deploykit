@@ -1,8 +1,8 @@
-import type { GameServerJobs } from "../../domain/game-server-jobs";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { BackupLauncher } from "../backup-launcher";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { BackupLauncher } from "@/modules/game-servers/application/backup-launcher";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { ApplyModsCommand } from "./apply-mods.command";
 
 export interface AppliedMods {

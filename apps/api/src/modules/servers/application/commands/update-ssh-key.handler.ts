@@ -1,8 +1,8 @@
-import { findSshKey } from "../find";
+import { findSshKey } from "@/modules/servers/application/find";
 
-import type { PublicSshKey } from "../../domain/ssh-key.entity";
-import type { SshKeyRepository } from "../../domain/ssh-key.repository";
-import type { SshKeyAudit } from "../server-audit";
+import type { PublicSshKey } from "@/modules/servers/domain/ssh-key.entity";
+import type { SshKeyRepository } from "@/modules/servers/domain/ssh-key.repository";
+import type { SshKeyAudit } from "@/modules/servers/application/server-audit";
 import type { UpdateSshKeyCommand } from "./update-ssh-key.command";
 
 export class UpdateSshKeyHandler {

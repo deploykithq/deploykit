@@ -19,7 +19,7 @@ const state = {
 
 const updateCalls: any[] = [];
 
-vi.mock("../../../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   db: {
     query: {
       deployments: { findFirst: async () => state.deployment },
@@ -45,7 +45,7 @@ const getInstallationById = vi.fn(async (id: string) =>
 );
 const resolveRepoFullName = vi.fn(async () => "acme/api");
 
-vi.mock("../../../../../src/modules/github/infrastructure/runtime/github-app", () => ({
+vi.mock("@/modules/github/infrastructure/runtime/github-app", () => ({
   asInstallation: (...args: any[]) => asInstallation(...(args as [])),
   getInstallationById: (...args: any[]) => getInstallationById(...(args as [any])),
   resolveRepoFullName: (...args: any[]) => resolveRepoFullName(...(args as [])),
@@ -65,7 +65,7 @@ const appRow = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-let mod: typeof import("../../../../../src/modules/applications/infrastructure/runtime/github-status");
+let mod: typeof import("@/modules/applications/infrastructure/runtime/github-status");
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -79,8 +79,7 @@ beforeEach(async () => {
   state.applicationQueue = [];
   state.domain = null;
   process.env.WEB_URL = "https://deploy.acme.io";
-  mod =
-    await import("../../../../../src/modules/applications/infrastructure/runtime/github-status");
+  mod = await import("@/modules/applications/infrastructure/runtime/github-status");
 });
 
 describe("truncate", () => {

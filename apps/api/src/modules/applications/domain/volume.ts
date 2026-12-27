@@ -1,4 +1,4 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 /** Host paths that must never be mounted. */
 const FORBIDDEN_PATHS = [

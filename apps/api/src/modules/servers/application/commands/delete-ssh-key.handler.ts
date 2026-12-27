@@ -1,8 +1,8 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { findSshKey } from "../find";
+import { DomainError } from "@/shared/domain/errors";
+import { findSshKey } from "@/modules/servers/application/find";
 
-import type { SshKeyRepository } from "../../domain/ssh-key.repository";
-import type { SshKeyAudit } from "../server-audit";
+import type { SshKeyRepository } from "@/modules/servers/domain/ssh-key.repository";
+import type { SshKeyAudit } from "@/modules/servers/application/server-audit";
 import type { DeleteSshKeyCommand } from "./delete-ssh-key.command";
 
 export class DeleteSshKeyHandler {

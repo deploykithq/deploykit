@@ -1,9 +1,9 @@
 import { and, eq, gt, inArray } from "drizzle-orm";
 
-import { db } from "../../../db/index";
-import { deployments } from "../../../db/schema/index";
+import { db } from "@/db/index";
+import { deployments } from "@/db/schema/index";
 
-import { redis } from "../redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
 import type { SQL } from "drizzle-orm";
 

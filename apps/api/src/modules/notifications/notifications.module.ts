@@ -2,15 +2,15 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
-import { sendTestNotification } from "./infrastructure/runtime/notifier";
-import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
-import { projectAccess } from "../projects/projects.api";
-import { ChannelGuard } from "./application/channel-guard";
-import { ManageChannelsHandler } from "./application/commands/manage-channels.handler";
-import { ListChannelsHandler } from "./application/queries/list-channels.handler";
-import { DrizzleChannelRepository } from "./infrastructure/persistence/drizzle-channel.repository";
-import { createNotificationsRouter } from "./infrastructure/trpc/notifications.router";
+import { db } from "@/db/index";
+import { sendTestNotification } from "@/modules/notifications/infrastructure/runtime/notifier";
+import { createAuditLog } from "@/shared/infrastructure/audit/audit.adapter";
+import { projectAccess } from "@/modules/projects/projects.api";
+import { ChannelGuard } from "@/modules/notifications/application/channel-guard";
+import { ManageChannelsHandler } from "@/modules/notifications/application/commands/manage-channels.handler";
+import { ListChannelsHandler } from "@/modules/notifications/application/queries/list-channels.handler";
+import { DrizzleChannelRepository } from "@/modules/notifications/infrastructure/persistence/drizzle-channel.repository";
+import { createNotificationsRouter } from "@/modules/notifications/infrastructure/trpc/notifications.router";
 
 const channels = new DrizzleChannelRepository(db);
 const guard = new ChannelGuard(projectAccess, channels);

@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from "vitest";
  * builders themselves — so no router has to remember the rule.
  */
 
-vi.mock("../src/db/index", () => ({ db: {} }));
+vi.mock("@/db/index", () => ({ db: {} }));
 
 const {
   router,
@@ -14,7 +14,7 @@ const {
   adminProcedure,
   sessionProcedure,
   adminSessionProcedure,
-} = await import("../src/trpc");
+} = await import("@/trpc");
 
 const testRouter = router({
   read: protectedProcedure.query(() => "ok"),

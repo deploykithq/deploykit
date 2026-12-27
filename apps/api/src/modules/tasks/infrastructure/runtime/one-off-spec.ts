@@ -1,8 +1,8 @@
 import { DATABASE_IMAGES } from "@deploykit/shared";
 
 import type { DatabaseType } from "@deploykit/shared";
-import type { ApplicationT, DatabaseT } from "../../../../db/schema/index";
-import type { OneOffSpecI } from "../../../../shared/infrastructure/docker/one-off";
+import type { ApplicationT, DatabaseT } from "@/db/schema/index";
+import type { OneOffSpecI } from "@/shared/infrastructure/docker/one-off";
 
 /**
  * Builds the container spec for a one-off run.

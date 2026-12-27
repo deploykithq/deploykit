@@ -1,4 +1,4 @@
-import { operatorProcedure, protectedProcedure, router } from "../../../../trpc";
+import { operatorProcedure, protectedProcedure, router } from "@/trpc";
 import {
   byIdDto,
   createChannelDto,
@@ -6,12 +6,12 @@ import {
   listChannelsDto,
   testChannelDto,
   updateChannelDto,
-} from "./dto/channel.dto";
+} from "@/modules/notifications/infrastructure/trpc/dto/channel.dto";
 
-import type { ChannelGuard } from "../../application/channel-guard";
-import type { ManageChannelsHandler } from "../../application/commands/manage-channels.handler";
-import type { ListChannelsHandler } from "../../application/queries/list-channels.handler";
-import type { ChannelTester } from "../../domain/channel-tester";
+import type { ChannelGuard } from "@/modules/notifications/application/channel-guard";
+import type { ManageChannelsHandler } from "@/modules/notifications/application/commands/manage-channels.handler";
+import type { ListChannelsHandler } from "@/modules/notifications/application/queries/list-channels.handler";
+import type { ChannelTester } from "@/modules/notifications/domain/channel-tester";
 
 interface NotificationHandlersI {
   guard: ChannelGuard;

@@ -1,8 +1,8 @@
-import type { CommandRunner } from "../../domain/command-runner";
-import type { RunQueue } from "../../domain/run-queue";
-import type { TaskRun } from "../../domain/task-run.entity";
-import type { TaskRunRepository } from "../../domain/task-run.repository";
-import type { TaskRepository } from "../../domain/task.repository";
+import type { CommandRunner } from "@/modules/tasks/domain/command-runner";
+import type { RunQueue } from "@/modules/tasks/domain/run-queue";
+import type { TaskRun } from "@/modules/tasks/domain/task-run.entity";
+import type { TaskRunRepository } from "@/modules/tasks/domain/task-run.repository";
+import type { TaskRepository } from "@/modules/tasks/domain/task.repository";
 
 /**
  * For the worker, before it takes any job: ends the runs that were going on

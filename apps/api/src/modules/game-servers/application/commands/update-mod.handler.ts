@@ -1,12 +1,12 @@
-import { canPin, pickVersion, pinTo } from "../../domain/mod";
-import { findMod } from "../find-mod";
+import { canPin, pickVersion, pinTo } from "@/modules/game-servers/domain/mod";
+import { findMod } from "@/modules/game-servers/application/find-mod";
 
-import type { GameServer } from "../../domain/game-server.entity";
-import type { Mod } from "../../domain/mod";
-import type { ModCatalog } from "../../domain/mod-catalog";
-import type { ModRepository } from "../../domain/mod.repository";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameServer } from "@/modules/game-servers/domain/game-server.entity";
+import type { Mod } from "@/modules/game-servers/domain/mod";
+import type { ModCatalog } from "@/modules/game-servers/domain/mod-catalog";
+import type { ModRepository } from "@/modules/game-servers/domain/mod.repository";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { UpdateModCommand } from "./update-mod.command";
 
 /** Enables or disables a mod, or moves it to another version. */

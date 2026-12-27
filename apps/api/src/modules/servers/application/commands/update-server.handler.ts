@@ -1,8 +1,8 @@
-import { findServer } from "../find";
+import { findServer } from "@/modules/servers/application/find";
 
-import type { ServerState } from "../../domain/server.entity";
-import type { ServerRepository } from "../../domain/server.repository";
-import type { ServerAudit } from "../server-audit";
+import type { ServerState } from "@/modules/servers/domain/server.entity";
+import type { ServerRepository } from "@/modules/servers/domain/server.repository";
+import type { ServerAudit } from "@/modules/servers/application/server-audit";
 import type { UpdateServerCommand } from "./update-server.command";
 
 export class UpdateServerHandler {

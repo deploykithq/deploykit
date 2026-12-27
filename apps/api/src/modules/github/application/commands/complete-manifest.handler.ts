@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { AppRegistration } from "../../domain/app-registration";
-import type { AppRegistrar, ConnectedApp } from "../app-registrar";
+import type { AppRegistration } from "@/modules/github/domain/app-registration";
+import type { AppRegistrar, ConnectedApp } from "@/modules/github/application/app-registrar";
 import type { CompleteManifestCommand } from "./complete-manifest.command";
 
 export class CompleteManifestHandler {

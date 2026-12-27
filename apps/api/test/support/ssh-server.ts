@@ -1,6 +1,6 @@
 import { Server, utils } from "ssh2";
 
-import { generateKeyPair } from "../../src/modules/servers/infrastructure/runtime/ssh-keygen";
+import { generateKeyPair } from "@/modules/servers/infrastructure/runtime/ssh-keygen";
 
 import type { AddressInfo } from "node:net";
 import type { Connection, ServerChannel } from "ssh2";

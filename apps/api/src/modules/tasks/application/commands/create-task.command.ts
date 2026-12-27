@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { NewTask } from "../../domain/task.entity";
+import type { Actor } from "@/shared/application/actor";
+import type { NewTask } from "@/modules/tasks/domain/task.entity";
 
 export class CreateTaskCommand {
   constructor(

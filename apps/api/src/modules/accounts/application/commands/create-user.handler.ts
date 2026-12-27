@@ -1,10 +1,10 @@
-import { User } from "../../domain/user.entity";
-import { assertEmailIsFree } from "../find-user";
+import { User } from "@/modules/accounts/domain/user.entity";
+import { assertEmailIsFree } from "@/modules/accounts/application/find-user";
 
-import type { PasswordHasher } from "../../domain/password-hasher";
-import type { PublicUser } from "../../domain/user.entity";
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PasswordHasher } from "@/modules/accounts/domain/password-hasher";
+import type { PublicUser } from "@/modules/accounts/domain/user.entity";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { CreateUserCommand } from "./create-user.command";
 
 export class CreateUserHandler {

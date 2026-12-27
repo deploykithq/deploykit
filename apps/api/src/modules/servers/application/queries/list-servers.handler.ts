@@ -1,7 +1,7 @@
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { Actor } from "@/shared/application/actor";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 import type { ServerReadModel } from "./server.read-model";
 
 /** Anyone may see the servers, but of what runs on them only their own projects'. */

@@ -1,6 +1,6 @@
-import type { GameServerJobs } from "../../domain/game-server-jobs";
-import type { GameServerRepository } from "../../domain/game-server.repository";
-import type { GameServerRuntime } from "../../domain/game-server-runtime";
+import type { GameServerJobs } from "@/modules/game-servers/domain/game-server-jobs";
+import type { GameServerRepository } from "@/modules/game-servers/domain/game-server.repository";
+import type { GameServerRuntime } from "@/modules/game-servers/domain/game-server-runtime";
 
 /**
  * A job that replaces a world reports its own failures, unless the process

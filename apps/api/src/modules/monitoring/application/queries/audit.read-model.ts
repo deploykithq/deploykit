@@ -1,4 +1,4 @@
-import type { Page } from "../page";
+import type { Page } from "@/modules/monitoring/application/page";
 
 export interface AuditFilter {
   userId?: string;

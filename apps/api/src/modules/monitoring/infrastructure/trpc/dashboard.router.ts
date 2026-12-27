@@ -1,7 +1,7 @@
-import { protectedProcedure, router } from "../../../../trpc";
+import { protectedProcedure, router } from "@/trpc";
 
-import type { DashboardProject } from "../../application/queries/dashboard.read-model";
-import type { GetDashboardHandler } from "../../application/queries/get-dashboard.handler";
+import type { DashboardProject } from "@/modules/monitoring/application/queries/dashboard.read-model";
+import type { GetDashboardHandler } from "@/modules/monitoring/application/queries/get-dashboard.handler";
 
 export const createDashboardRouter = <
   TProject extends DashboardProject,

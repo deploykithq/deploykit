@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { composeServices } from "../../../../db/schema/index";
-import { changedFields } from "../../../../shared/infrastructure/changed-fields";
-import { Stack } from "../../domain/stack.entity";
+import { composeServices } from "@/db/schema/index";
+import { changedFields } from "@/shared/infrastructure/changed-fields";
+import { Stack } from "@/modules/compose/domain/stack.entity";
 
-import type { DB } from "../../../../db/index";
-import type { ComposeServiceT } from "../../../../db/schema/index";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { DB } from "@/db/index";
+import type { ComposeServiceT } from "@/db/schema/index";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 
 export class DrizzleStackRepository implements StackRepository {
   /** Each stack's row as last read or written, so `save` writes only changes. */

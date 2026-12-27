@@ -2,9 +2,9 @@ import {
   getProjectRoleByAppId,
   getProjectRoleByComposeId,
   getProjectRoleByDbId,
-} from "../../../projects/projects.api";
+} from "@/modules/projects/projects.api";
 
-import type { TaskAccess } from "../../domain/task-access";
+import type { TaskAccess } from "@/modules/tasks/domain/task-access";
 
 const ROLE_BY = {
   application: getProjectRoleByAppId,

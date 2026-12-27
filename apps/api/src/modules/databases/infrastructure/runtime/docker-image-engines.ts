@@ -1,6 +1,6 @@
 import { DATABASE_IMAGES } from "@deploykit/shared";
 
-import type { DatabaseEngines } from "../../domain/database-engines";
+import type { DatabaseEngines } from "@/modules/databases/domain/database-engines";
 
 export const dockerImageEngines: DatabaseEngines = {
   defaultsOf: (type) => {

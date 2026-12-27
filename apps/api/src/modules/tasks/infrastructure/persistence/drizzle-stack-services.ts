@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 
-import { composeServices } from "../../../../db/schema/index";
-import { listComposeServices } from "../../../compose/compose.api";
+import { composeServices } from "@/db/schema/index";
+import { listComposeServices } from "@/modules/compose/compose.api";
 
-import type { DB } from "../../../../db/index";
-import type { StackServices } from "../../domain/stack-services";
+import type { DB } from "@/db/index";
+import type { StackServices } from "@/modules/tasks/domain/stack-services";
 
 export class DrizzleStackServices implements StackServices {
   constructor(private readonly db: DB) {}

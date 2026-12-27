@@ -2,13 +2,13 @@ import * as path from "path";
 
 import { validateWorldValues } from "@deploykit/shared";
 
-import { getGame } from "../catalogues/game-catalog";
+import { getGame } from "@/modules/game-servers/infrastructure/catalogues/game-catalog";
 import { execIn, MOUNT_ROOT } from "./game-files";
 import { allValues, GameServerError } from "./game-server";
 
 import type Docker from "dockerode";
 import type { GameSpecT, GameValueT, GameVariableT, GameWorldT } from "@deploykit/shared";
-import type { GameServerT } from "../../../../db/schema/index";
+import type { GameServerT } from "@/db/schema/index";
 
 /**
  * "Regenerate world": throw away exactly the paths a game declares as its

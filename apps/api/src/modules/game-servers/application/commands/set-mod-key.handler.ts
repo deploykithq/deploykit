@@ -1,6 +1,6 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ModKeys, ModKeyStatus } from "../../domain/mod-keys";
+import type { Actor } from "@/shared/application/actor";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ModKeys, ModKeyStatus } from "@/modules/game-servers/domain/mod-keys";
 
 export class SetModKeyHandler<TKey extends string> {
   constructor(

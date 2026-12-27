@@ -1,11 +1,15 @@
-import { DomainError } from "../../../../shared/domain/errors";
-import { mayChangeCode } from "../game-server-finder";
+import { DomainError } from "@/shared/domain/errors";
+import { mayChangeCode } from "@/modules/game-servers/application/game-server-finder";
 
-import type { Actor } from "../../../../shared/application/actor";
-import type { FileDownload, FileTransfers, FileUpload } from "../../domain/file-transfers";
-import type { GameBackupRepository } from "../../domain/game-backup.repository";
-import type { GameServerAudit } from "../game-server-audit";
-import type { GameServerFinder } from "../game-server-finder";
+import type { Actor } from "@/shared/application/actor";
+import type {
+  FileDownload,
+  FileTransfers,
+  FileUpload,
+} from "@/modules/game-servers/domain/file-transfers";
+import type { GameBackupRepository } from "@/modules/game-servers/domain/game-backup.repository";
+import type { GameServerAudit } from "@/modules/game-servers/application/game-server-audit";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 
 /** Files that go through HTTP as they are, unlike those the file manager edits. */
 export class TransferFilesHandler<TStream> {

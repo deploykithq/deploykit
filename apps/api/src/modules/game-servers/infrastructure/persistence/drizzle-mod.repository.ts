@@ -1,12 +1,12 @@
 import { and, asc, eq } from "drizzle-orm";
 
-import { gameServerMods } from "../../../../db/schema/index";
-import { DomainError } from "../../../../shared/domain/errors";
+import { gameServerMods } from "@/db/schema/index";
+import { DomainError } from "@/shared/domain/errors";
 import { isUniqueViolation } from "./unique-violation";
 
-import type { DB } from "../../../../db/index";
-import type { Mod } from "../../domain/mod";
-import type { ModChanges, ModRepository } from "../../domain/mod.repository";
+import type { DB } from "@/db/index";
+import type { Mod } from "@/modules/game-servers/domain/mod";
+import type { ModChanges, ModRepository } from "@/modules/game-servers/domain/mod.repository";
 
 export class DrizzleModRepository implements ModRepository {
   constructor(private readonly db: DB) {}

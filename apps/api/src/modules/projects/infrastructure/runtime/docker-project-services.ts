@@ -1,19 +1,19 @@
 import { eq } from "drizzle-orm";
 
-import { applications, composeServices, databases, gameServers } from "../../../../db/schema/index";
-import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
-import { removeGameServer, unscheduleGameBackups } from "../../../game-servers/game-servers.api";
-import { disableMaintenance } from "../../../applications/applications.api";
+import { applications, composeServices, databases, gameServers } from "@/db/schema/index";
+import { getDockerForServer } from "@/shared/infrastructure/docker/docker-for-server";
+import { getComposeRunnerForServer } from "@/shared/infrastructure/compose/compose-for-server";
+import { removeGameServer, unscheduleGameBackups } from "@/modules/game-servers/game-servers.api";
+import { disableMaintenance } from "@/modules/applications/applications.api";
 
-import type { DB } from "../../../../db/index";
+import type { DB } from "@/db/index";
 import type {
   ApplicationRef,
   DatabaseRef,
   ProjectServices,
   RunningServices,
   StackRef,
-} from "../../domain/project-services";
+} from "@/modules/projects/domain/project-services";
 
 export class DockerProjectServices implements ProjectServices {
   constructor(private readonly db: DB) {}

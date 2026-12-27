@@ -2,37 +2,37 @@
  * Composition root: the only file that knows every layer. Each port gets its
  * adapter here, and each handler the ports it asks for.
  */
-import { db } from "../../db/index";
-import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
-import { CreateTaskHandler } from "./application/commands/create-task.handler";
-import { DeleteTaskHandler } from "./application/commands/delete-task.handler";
-import { ExecuteQueuedRunHandler } from "./application/commands/execute-queued-run.handler";
-import { ExecuteScheduledTaskHandler } from "./application/commands/execute-scheduled-task.handler";
-import { RecoverInterruptedRunsHandler } from "./application/commands/recover-interrupted-runs.handler";
-import { RunAdHocHandler } from "./application/commands/run-ad-hoc.handler";
-import { RunTaskHandler } from "./application/commands/run-task.handler";
-import { UpdateTaskHandler } from "./application/commands/update-task.handler";
-import { GetRunOutputHandler } from "./application/queries/get-run-output.handler";
-import { ListRunsHandler } from "./application/queries/list-runs.handler";
-import { ListTasksHandler } from "./application/queries/list-tasks.handler";
-import { PreviewCronHandler } from "./application/queries/preview-cron.handler";
-import { RunExecutor } from "./application/run-executor";
-import { TaskGuard } from "./application/task-guard";
-import { DrizzleStackServices } from "./infrastructure/persistence/drizzle-stack-services";
-import { DrizzleTaskRunReadModel } from "./infrastructure/persistence/drizzle-task-run.read-model";
-import { DrizzleTaskRunRepository } from "./infrastructure/persistence/drizzle-task-run.repository";
-import { DrizzleTaskRepository } from "./infrastructure/persistence/drizzle-task.repository";
+import { db } from "@/db/index";
+import { createAuditLog } from "@/shared/infrastructure/audit/audit.adapter";
+import { CreateTaskHandler } from "@/modules/tasks/application/commands/create-task.handler";
+import { DeleteTaskHandler } from "@/modules/tasks/application/commands/delete-task.handler";
+import { ExecuteQueuedRunHandler } from "@/modules/tasks/application/commands/execute-queued-run.handler";
+import { ExecuteScheduledTaskHandler } from "@/modules/tasks/application/commands/execute-scheduled-task.handler";
+import { RecoverInterruptedRunsHandler } from "@/modules/tasks/application/commands/recover-interrupted-runs.handler";
+import { RunAdHocHandler } from "@/modules/tasks/application/commands/run-ad-hoc.handler";
+import { RunTaskHandler } from "@/modules/tasks/application/commands/run-task.handler";
+import { UpdateTaskHandler } from "@/modules/tasks/application/commands/update-task.handler";
+import { GetRunOutputHandler } from "@/modules/tasks/application/queries/get-run-output.handler";
+import { ListRunsHandler } from "@/modules/tasks/application/queries/list-runs.handler";
+import { ListTasksHandler } from "@/modules/tasks/application/queries/list-tasks.handler";
+import { PreviewCronHandler } from "@/modules/tasks/application/queries/preview-cron.handler";
+import { RunExecutor } from "@/modules/tasks/application/run-executor";
+import { TaskGuard } from "@/modules/tasks/application/task-guard";
+import { DrizzleStackServices } from "@/modules/tasks/infrastructure/persistence/drizzle-stack-services";
+import { DrizzleTaskRunReadModel } from "@/modules/tasks/infrastructure/persistence/drizzle-task-run.read-model";
+import { DrizzleTaskRunRepository } from "@/modules/tasks/infrastructure/persistence/drizzle-task-run.repository";
+import { DrizzleTaskRepository } from "@/modules/tasks/infrastructure/persistence/drizzle-task.repository";
 import {
   bullmqRunQueue as queue,
   bullmqTaskSchedule as schedule,
-} from "./infrastructure/runtime/bullmq-tasks";
-import { ContainerCommandRunner } from "./infrastructure/runtime/container-command-runner";
-import { LiveRunOutputs } from "./infrastructure/runtime/live-run-outputs";
-import { parserCronCalendar as calendar } from "./infrastructure/runtime/parser-cron-calendar";
-import { ProjectRunEvents } from "./infrastructure/runtime/project-run-events";
-import { projectTaskAccess } from "./infrastructure/runtime/project-task-access";
-import { startWorker } from "./infrastructure/runtime/task.worker";
-import { createTasksRouter } from "./infrastructure/trpc/tasks.router";
+} from "@/modules/tasks/infrastructure/runtime/bullmq-tasks";
+import { ContainerCommandRunner } from "@/modules/tasks/infrastructure/runtime/container-command-runner";
+import { LiveRunOutputs } from "@/modules/tasks/infrastructure/runtime/live-run-outputs";
+import { parserCronCalendar as calendar } from "@/modules/tasks/infrastructure/runtime/parser-cron-calendar";
+import { ProjectRunEvents } from "@/modules/tasks/infrastructure/runtime/project-run-events";
+import { projectTaskAccess } from "@/modules/tasks/infrastructure/runtime/project-task-access";
+import { startWorker } from "@/modules/tasks/infrastructure/runtime/task.worker";
+import { createTasksRouter } from "@/modules/tasks/infrastructure/trpc/tasks.router";
 
 const audit = createAuditLog(db);
 const tasks = new DrizzleTaskRepository(db);
@@ -68,4 +68,4 @@ export const startTaskWorker = (): Promise<void> => {
   );
 };
 
-export { restoreTaskSchedules } from "./infrastructure/runtime/task-queue";
+export { restoreTaskSchedules } from "@/modules/tasks/infrastructure/runtime/task-queue";

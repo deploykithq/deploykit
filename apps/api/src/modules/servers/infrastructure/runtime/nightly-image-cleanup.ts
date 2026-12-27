@@ -1,4 +1,4 @@
-import type { ImageCleaner } from "../../domain/image-cleaner";
+import type { ImageCleaner } from "@/modules/servers/domain/image-cleaner";
 import type { CleanupResultI } from "./image-cleaner";
 
 /** The last ones of each application stay, to go back to. */

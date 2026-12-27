@@ -1,9 +1,13 @@
-import { healthTargetOf } from "../../domain/health-check";
+import { healthTargetOf } from "@/modules/applications/domain/health-check";
 
-import type { Application } from "../../domain/application.entity";
-import type { Domain } from "../../domain/domain";
-import type { ContainerPort, HealthProbe, HealthTarget } from "../../domain/health-check";
-import type { Print } from "../../domain/print";
+import type { Application } from "@/modules/applications/domain/application.entity";
+import type { Domain } from "@/modules/applications/domain/domain";
+import type {
+  ContainerPort,
+  HealthProbe,
+  HealthTarget,
+} from "@/modules/applications/domain/health-check";
+import type { Print } from "@/modules/applications/domain/print";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

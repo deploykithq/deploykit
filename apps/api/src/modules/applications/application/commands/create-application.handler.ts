@@ -1,13 +1,13 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { Application } from "../../domain/application.entity";
-import { findRepository } from "../find-repository";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { Application } from "@/modules/applications/domain/application.entity";
+import { findRepository } from "@/modules/applications/application/find-repository";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { SecretBox } from "../../../../shared/domain/secret-box";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { PublicApplication } from "../../domain/application.entity";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { GithubConnections } from "../../domain/github-connections";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { SecretBox } from "@/shared/domain/secret-box";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { PublicApplication } from "@/modules/applications/domain/application.entity";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { GithubConnections } from "@/modules/applications/domain/github-connections";
 import type { CreateApplicationCommand } from "./create-application.command";
 
 export class CreateApplicationHandler {

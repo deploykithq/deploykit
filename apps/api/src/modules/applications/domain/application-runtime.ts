@@ -1,4 +1,4 @@
-import type { ContainerStats } from "../../../shared/domain/container-stats";
+import type { ContainerStats } from "@/shared/domain/container-stats";
 import type { Application } from "./application.entity";
 import type { Domain } from "./domain";
 import type { Print } from "./print";

@@ -1,8 +1,8 @@
-import { findVisible } from "../find-application";
+import { findVisible } from "@/modules/applications/application/find-application";
 
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRuntime } from "../../domain/application-runtime";
-import type { ApplicationRepository } from "../../domain/application.repository";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRuntime } from "@/modules/applications/domain/application-runtime";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
 import type { GetApplicationLogsQuery } from "./get-application-logs.query";
 
 export class GetApplicationLogsHandler {

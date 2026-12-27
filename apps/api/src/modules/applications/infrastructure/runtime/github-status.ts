@@ -1,14 +1,14 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../../../../db/index";
-import { applications, deployments } from "../../../../db/schema/index";
-import type { ApplicationT } from "../../../../db/schema/index";
-import { shortHash } from "../../../../shared/domain/built-image";
+import { db } from "@/db/index";
+import { applications, deployments } from "@/db/schema/index";
+import type { ApplicationT } from "@/db/schema/index";
+import { shortHash } from "@/shared/domain/built-image";
 import {
   asInstallation,
   getInstallationById,
   resolveRepoFullName,
-} from "../../../github/github.api";
+} from "@/modules/github/github.api";
 
 /**
  * What DeployKit tells GitHub about a deploy.

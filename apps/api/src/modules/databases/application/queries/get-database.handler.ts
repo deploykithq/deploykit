@@ -1,12 +1,12 @@
-import { canView, canViewSecrets } from "../../../../shared/domain/project-role";
-import { connectionString } from "../../domain/connection-string";
-import { databaseNotFound } from "../find-database";
+import { canView, canViewSecrets } from "@/shared/domain/project-role";
+import { connectionString } from "@/modules/databases/domain/connection-string";
+import { databaseNotFound } from "@/modules/databases/application/find-database";
 
-import type { ProjectRole } from "../../../../shared/domain/project-role";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { Database, DatabaseState } from "../../domain/database.entity";
-import type { DatabaseRepository } from "../../domain/database.repository";
-import type { PasswordVault } from "../../domain/password-vault";
+import type { ProjectRole } from "@/shared/domain/project-role";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { Database, DatabaseState } from "@/modules/databases/domain/database.entity";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
+import type { PasswordVault } from "@/modules/databases/domain/password-vault";
 import type { GetDatabaseQuery } from "./get-database.query";
 
 const HIDDEN = "••••••••";

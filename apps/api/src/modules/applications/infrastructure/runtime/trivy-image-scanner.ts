@@ -1,6 +1,6 @@
 import { scanConfig, scanImage } from "./trivy-scanner";
 
-import type { ImageScanner } from "../../domain/image-scanner";
+import type { ImageScanner } from "@/modules/applications/domain/image-scanner";
 
 export const trivyImageScanner: ImageScanner = {
   isOnByDefault: scanConfig.enabledByDefault,

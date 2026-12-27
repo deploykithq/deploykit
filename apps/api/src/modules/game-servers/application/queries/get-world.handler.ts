@@ -1,7 +1,7 @@
-import { mayChangeCode } from "../game-server-finder";
+import { mayChangeCode } from "@/modules/game-servers/application/game-server-finder";
 
-import type { GameWorlds } from "../../domain/game-worlds";
-import type { GameServerFinder } from "../game-server-finder";
+import type { GameWorlds } from "@/modules/game-servers/domain/game-worlds";
+import type { GameServerFinder } from "@/modules/game-servers/application/game-server-finder";
 import type { GetWorldQuery } from "./get-world.query";
 
 export class GetWorldHandler<TInfo extends object> {

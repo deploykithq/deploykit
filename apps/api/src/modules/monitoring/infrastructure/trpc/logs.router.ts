@@ -1,8 +1,8 @@
-import { protectedProcedure, router } from "../../../../trpc";
+import { protectedProcedure, router } from "@/trpc";
 import { toDate } from "./to-date";
-import { searchLogsDto } from "./dto/logs.dto";
+import { searchLogsDto } from "@/modules/monitoring/infrastructure/trpc/dto/logs.dto";
 
-import type { SearchLogsHandler } from "../../application/queries/search-logs.handler";
+import type { SearchLogsHandler } from "@/modules/monitoring/application/queries/search-logs.handler";
 
 export const createLogsRouter = <TEntry>(search: SearchLogsHandler<TEntry>) =>
   router({

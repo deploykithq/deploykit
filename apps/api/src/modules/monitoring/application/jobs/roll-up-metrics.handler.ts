@@ -1,10 +1,10 @@
-import { summarizeByMinute } from "../../domain/metrics";
+import { summarizeByMinute } from "@/modules/monitoring/domain/metrics";
 import { forEachService } from "./for-each-service";
 
-import type { MetricHistory } from "../../domain/metric-history";
-import type { RunningServices } from "../../domain/running-service";
-import type { SampleStore } from "../../domain/sample-store";
-import type { Turns } from "../../domain/turns";
+import type { MetricHistory } from "@/modules/monitoring/domain/metric-history";
+import type { RunningServices } from "@/modules/monitoring/domain/running-service";
+import type { SampleStore } from "@/modules/monitoring/domain/sample-store";
+import type { Turns } from "@/modules/monitoring/domain/turns";
 
 const HOUR_SEC = 3600;
 

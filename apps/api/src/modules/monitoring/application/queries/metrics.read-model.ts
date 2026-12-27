@@ -1,4 +1,4 @@
-import type { MetricPoint, Resolution } from "../../domain/metrics";
+import type { MetricPoint, Resolution } from "@/modules/monitoring/domain/metrics";
 
 /** Port: the averages that are kept. */
 export interface MetricsReadModel {

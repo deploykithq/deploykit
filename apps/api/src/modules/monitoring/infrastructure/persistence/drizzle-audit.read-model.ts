@@ -1,16 +1,16 @@
 import { and, desc, eq, gte, like, lte, or } from "drizzle-orm";
 
-import { auditLogs } from "../../../../db/schema/index";
+import { auditLogs } from "@/db/schema/index";
 import { paginate } from "./paginate";
 
-import type { DB } from "../../../../db/index";
-import type { AuditLogT } from "../../../../db/schema/index";
-import type { Page } from "../../application/page";
+import type { DB } from "@/db/index";
+import type { AuditLogT } from "@/db/schema/index";
+import type { Page } from "@/modules/monitoring/application/page";
 import type {
   AuditFilter,
   AuditReadModel,
   AuditTotals,
-} from "../../application/queries/audit.read-model";
+} from "@/modules/monitoring/application/queries/audit.read-model";
 
 const PAGE_SIZE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;

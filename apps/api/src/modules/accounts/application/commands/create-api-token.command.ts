@@ -1,5 +1,5 @@
-import type { Actor } from "../../../../shared/application/actor";
-import type { TokenScope } from "../../domain/api-token";
+import type { Actor } from "@/shared/application/actor";
+import type { TokenScope } from "@/modules/accounts/domain/api-token";
 
 export class CreateApiTokenCommand {
   constructor(

@@ -1,8 +1,8 @@
-import { assertEmailIsFree, findUser } from "../find-user";
+import { assertEmailIsFree, findUser } from "@/modules/accounts/application/find-user";
 
-import type { PublicUser } from "../../domain/user.entity";
-import type { UserRepository } from "../../domain/user.repository";
-import type { AccountsAudit } from "../accounts-audit";
+import type { PublicUser } from "@/modules/accounts/domain/user.entity";
+import type { UserRepository } from "@/modules/accounts/domain/user.repository";
+import type { AccountsAudit } from "@/modules/accounts/application/accounts-audit";
 import type { UpdateProfileCommand } from "./update-profile.command";
 
 export class UpdateProfileHandler {

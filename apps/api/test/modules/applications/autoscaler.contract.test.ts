@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { applications, auditLogs, domains, projects } from "../../../src/db/schema/index";
-import { captureTimers } from "../../support/capture-timers";
+import { applications, auditLogs, domains, projects } from "@/db/schema/index";
+import { captureTimers } from "@test/support/capture-timers";
 
-import type { DB } from "../../../src/db/index";
-import type { CapturedTimer } from "../../support/capture-timers";
+import type { DB } from "@/db/index";
+import type { CapturedTimer } from "@test/support/capture-timers";
 
 /**
  * When the autoscaler adds and takes replicas, on a real database with Docker
@@ -24,19 +24,19 @@ const h = vi.hoisted(() => ({
   fail: undefined as Error | undefined,
 }));
 
-vi.mock("../../../src/db/index", () => ({
+vi.mock("@/db/index", () => ({
   get db() {
     return h.db;
   },
 }));
-vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+vi.mock("@/shared/infrastructure/queue/job-queue", () => ({
   createQueue: () => ({}),
 }));
-vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
+vi.mock("@/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     isRemote: h.remote,
     docker: {
@@ -64,11 +64,10 @@ let now = Date.UTC(2027, 0, 1);
 
 beforeAll(async () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
-  const { createTestDb } = await import("../../support/test-db");
+  const { createTestDb } = await import("@test/support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  const { startAutoscaleScheduler } =
-    await import("../../../src/modules/applications/applications.module");
+  const { startAutoscaleScheduler } = await import("@/modules/applications/applications.module");
   timers = captureTimers(startAutoscaleScheduler);
 }, 60_000);
 afterAll(() => close?.());

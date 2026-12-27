@@ -1,4 +1,4 @@
-import type { TaskOwner, TaskTarget } from "../../domain/task-target";
+import type { TaskOwner, TaskTarget } from "@/modules/tasks/domain/task-target";
 
 /** What `GetRunOutputHandler` has to know of a run. */
 export interface RunOutputDetail extends TaskOwner {

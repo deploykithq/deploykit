@@ -1,10 +1,10 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
-import type { ExecuteQueuedRunHandler } from "../../application/commands/execute-queued-run.handler";
-import type { ExecuteScheduledTaskHandler } from "../../application/commands/execute-scheduled-task.handler";
-import type { RecoverInterruptedRunsHandler } from "../../application/commands/recover-interrupted-runs.handler";
+import type { ExecuteQueuedRunHandler } from "@/modules/tasks/application/commands/execute-queued-run.handler";
+import type { ExecuteScheduledTaskHandler } from "@/modules/tasks/application/commands/execute-scheduled-task.handler";
+import type { RecoverInterruptedRunsHandler } from "@/modules/tasks/application/commands/recover-interrupted-runs.handler";
 
 /** Two kinds of job: `taskId` from a schedule, `runId` from a user. */
 interface TaskJobDataI {

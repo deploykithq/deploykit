@@ -1,4 +1,4 @@
-import type { EndReason } from "../domain/container-shell";
+import type { EndReason } from "@/modules/terminal/domain/container-shell";
 
 /** Port: whoever sits at the other end. */
 export interface TerminalClient {

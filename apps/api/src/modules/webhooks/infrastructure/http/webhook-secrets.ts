@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { eq } from "drizzle-orm";
 
-import { githubApps } from "../../../../db/schema/index";
-import { decrypt } from "../../../../shared/infrastructure/security/encryption";
+import { githubApps } from "@/db/schema/index";
+import { decrypt } from "@/shared/infrastructure/security/encryption";
 
-import type { DB } from "../../../../db/index";
-import type { WebhookTokens } from "../../domain/webhook-tokens";
+import type { DB } from "@/db/index";
+import type { WebhookTokens } from "@/modules/webhooks/domain/webhook-tokens";
 
 /** The instance's own, for webhooks set up by hand. */
 export const instanceSecret = (): string => process.env.WEBHOOK_SECRET || "";

@@ -1,8 +1,8 @@
-import { findStack, requireRole } from "../find-stack";
+import { findStack, requireRole } from "@/modules/compose/application/find-stack";
 
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackContainer, StackRuntime } from "../../domain/stack-runtime";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackContainer, StackRuntime } from "@/modules/compose/domain/stack-runtime";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { ListStackContainersQuery } from "./list-stack-containers.query";
 
 export class ListStackContainersHandler {

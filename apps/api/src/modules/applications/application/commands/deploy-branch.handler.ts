@@ -1,12 +1,12 @@
-import { assertCanOperate } from "../../../../shared/domain/project-role";
-import { Deployment } from "../../domain/deployment.entity";
-import { applicationNotFound } from "../find-application";
+import { assertCanOperate } from "@/shared/domain/project-role";
+import { Deployment } from "@/modules/applications/domain/deployment.entity";
+import { applicationNotFound } from "@/modules/applications/application/find-application";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { ApplicationAccess } from "../../domain/application-access";
-import type { ApplicationRepository } from "../../domain/application.repository";
-import type { DeploymentState } from "../../domain/deployment.entity";
-import type { DeploymentLauncher } from "../deployment-launcher";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { ApplicationAccess } from "@/modules/applications/domain/application-access";
+import type { ApplicationRepository } from "@/modules/applications/domain/application.repository";
+import type { DeploymentState } from "@/modules/applications/domain/deployment.entity";
+import type { DeploymentLauncher } from "@/modules/applications/application/deployment-launcher";
 import type { DeployBranchCommand } from "./deploy-branch.command";
 
 export class DeployBranchHandler {

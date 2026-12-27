@@ -1,7 +1,7 @@
 import type { Socket } from "socket.io";
-import type { TerminalClient } from "../../application/terminal-client";
-import type { TerminalSessions } from "../../application/terminal-sessions";
-import type { Size } from "../../domain/container-shell";
+import type { TerminalClient } from "@/modules/terminal/application/terminal-client";
+import type { TerminalSessions } from "@/modules/terminal/application/terminal-sessions";
+import type { Size } from "@/modules/terminal/domain/container-shell";
 
 /**
  * What a client sends can be anything, and nobody catches what a listener of

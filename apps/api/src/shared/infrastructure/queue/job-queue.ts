@@ -1,6 +1,6 @@
 import { Queue } from "bullmq";
 
-import { redis } from "../redis/redis";
+import { redis } from "@/shared/infrastructure/redis/redis";
 
 interface QueueSettings {
   /** How many jobs to remember once they end. */

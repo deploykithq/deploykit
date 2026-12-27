@@ -1,9 +1,9 @@
-import { deployments } from "../../../../db/schema/index";
-import { hasActiveComposeDeployment } from "../../../../shared/infrastructure/deployments/deploy-lock";
+import { deployments } from "@/db/schema/index";
+import { hasActiveComposeDeployment } from "@/shared/infrastructure/deployments/deploy-lock";
 import { composeDeployQueue } from "./compose-deploy-queue";
 
-import type { DB } from "../../../../db/index";
-import type { DeployMode, StackDeployments } from "../../domain/stack-deployments";
+import type { DB } from "@/db/index";
+import type { DeployMode, StackDeployments } from "@/modules/compose/domain/stack-deployments";
 
 export class BullmqStackDeployments implements StackDeployments {
   constructor(private readonly db: DB) {}

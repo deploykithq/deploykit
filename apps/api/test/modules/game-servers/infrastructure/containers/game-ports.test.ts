@@ -8,10 +8,10 @@ import { gamePortSchema } from "@deploykit/shared";
  * port that would work instead.
  */
 
-vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
+vi.mock("@/db/index", () => ({ db: {} }));
+vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
 
-const { resolvePortPlan, describeConflicts, portKey } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-ports");
+const { resolvePortPlan, describeConflicts, portKey } = await import("@/modules/game-servers/infrastructure/containers/game-ports");
 
 const port = (p: Record<string, unknown>) => gamePortSchema.parse(p);
 const RANGE = { from: 30000, to: 30010 };

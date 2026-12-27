@@ -1,4 +1,4 @@
-import { DomainError } from "../../../shared/domain/errors";
+import { DomainError } from "@/shared/domain/errors";
 
 export type DatabaseType = "postgresql" | "mongodb" | "redis" | "mysql" | "mariadb";
 

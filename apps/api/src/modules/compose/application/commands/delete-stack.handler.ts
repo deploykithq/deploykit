@@ -1,10 +1,10 @@
-import { assertIsAdmin } from "../../../../shared/domain/project-role";
-import { findStack, requireRole } from "../find-stack";
+import { assertIsAdmin } from "@/shared/domain/project-role";
+import { findStack, requireRole } from "@/modules/compose/application/find-stack";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { StackAccess } from "../../domain/stack-access";
-import type { StackRuntime } from "../../domain/stack-runtime";
-import type { StackRepository } from "../../domain/stack.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { StackAccess } from "@/modules/compose/domain/stack-access";
+import type { StackRuntime } from "@/modules/compose/domain/stack-runtime";
+import type { StackRepository } from "@/modules/compose/domain/stack.repository";
 import type { DeleteStackCommand } from "./delete-stack.command";
 
 /** Cannot be undone: the volumes go too. */

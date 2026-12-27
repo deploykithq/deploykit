@@ -7,7 +7,7 @@ import {
   isExpired,
   resolveApiToken,
   tokenAllowsCall,
-} from "../../../../../src/modules/accounts/infrastructure/runtime/api-tokens";
+} from "@/modules/accounts/infrastructure/runtime/api-tokens";
 
 const user = { id: "u1", email: "agent@example.com", role: "viewer" };
 

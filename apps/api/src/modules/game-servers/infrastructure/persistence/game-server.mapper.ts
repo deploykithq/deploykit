@@ -1,7 +1,7 @@
-import { GameServer } from "../../domain/game-server.entity";
+import { GameServer } from "@/modules/game-servers/domain/game-server.entity";
 
-import type { GameServerPortT, GameServerT } from "../../../../db/schema/index";
-import type { GamePort } from "../../domain/game-server.entity";
+import type { GameServerPortT, GameServerT } from "@/db/schema/index";
+import type { GamePort } from "@/modules/game-servers/domain/game-server.entity";
 
 export const toDomain = (row: GameServerT & { ports: GameServerPortT[] }): GameServer =>
   new GameServer({

@@ -1,6 +1,6 @@
-import { isGlobalAdmin } from "../../../../shared/domain/project-role";
+import { isGlobalAdmin } from "@/shared/domain/project-role";
 
-import type { ProjectAccess } from "../../../../shared/domain/project-access";
+import type { ProjectAccess } from "@/shared/domain/project-access";
 import type { ListProjectsQuery } from "./list-projects.query";
 import type { ProjectReadModel } from "./project.read-model";
 

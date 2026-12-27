@@ -4,7 +4,7 @@ import {
   ghRequest,
   ghPaginate,
   GitHubApiError,
-} from "../../../../../src/modules/github/infrastructure/runtime/github-client";
+} from "@/modules/github/infrastructure/runtime/github-client";
 
 const jsonResponse = (
   body: unknown,

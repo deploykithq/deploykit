@@ -1,6 +1,6 @@
-import type { InstallationFacts } from "../../domain/installation";
-import type { InstallationRepository } from "../../domain/installation.repository";
-import type { RepositoryCache } from "../../domain/repository-cache";
+import type { InstallationFacts } from "@/modules/github/domain/installation";
+import type { InstallationRepository } from "@/modules/github/domain/installation.repository";
+import type { RepositoryCache } from "@/modules/github/domain/repository-cache";
 
 /**
  * For the webhook: keeps installations as GitHub says they are. The caller has

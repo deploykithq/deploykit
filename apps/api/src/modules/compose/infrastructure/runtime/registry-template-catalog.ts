@@ -1,8 +1,8 @@
-import { getTemplate } from "../catalogue/template-catalog";
-import { resolveTemplateSpec } from "../../../../shared/infrastructure/registry/template-variables";
-import { DomainError } from "../../../../shared/domain/errors";
+import { getTemplate } from "@/modules/compose/infrastructure/catalogue/template-catalog";
+import { resolveTemplateSpec } from "@/shared/infrastructure/registry/template-variables";
+import { DomainError } from "@/shared/domain/errors";
 
-import type { Template, TemplateCatalog } from "../../domain/template-catalog";
+import type { Template, TemplateCatalog } from "@/modules/compose/domain/template-catalog";
 
 export const registryTemplateCatalog: TemplateCatalog = {
   async find(templateId): Promise<Template | null> {

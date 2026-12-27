@@ -1,9 +1,9 @@
 import { desc, eq, inArray } from "drizzle-orm";
 
-import { applications, databases, servers, sshKeys } from "../../../../db/schema/index";
+import { applications, databases, servers, sshKeys } from "@/db/schema/index";
 
-import type { DB } from "../../../../db/index";
-import type { ServerReadModel } from "../../application/queries/server.read-model";
+import type { DB } from "@/db/index";
+import type { ServerReadModel } from "@/modules/servers/application/queries/server.read-model";
 
 const sshKey = { columns: { id: true, name: true, type: true, fingerprint: true } } as const;
 

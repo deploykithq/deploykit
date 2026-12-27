@@ -1,9 +1,9 @@
-import { findOperable } from "../find-database";
+import { findOperable } from "@/modules/databases/application/find-database";
 
-import type { AuditLog } from "../../../../shared/application/audit.port";
-import type { BackupScheduler } from "../../domain/backups";
-import type { DatabaseAccess } from "../../domain/database-access";
-import type { DatabaseRepository } from "../../domain/database.repository";
+import type { AuditLog } from "@/shared/application/audit.port";
+import type { BackupScheduler } from "@/modules/databases/domain/backups";
+import type { DatabaseAccess } from "@/modules/databases/domain/database-access";
+import type { DatabaseRepository } from "@/modules/databases/domain/database.repository";
 import type { TriggerBackupCommand } from "./trigger-backup.command";
 
 export class TriggerBackupHandler {
