@@ -233,8 +233,10 @@ in `shared/infrastructure/realtime/socket.ts`, never `io.emit`, which reaches ev
 - **A kind of notification channel is one file** in
   `modules/notifications/infrastructure/channels/` and a line in its `index.ts`.
   An address a user wrote goes through `postJsonToUser`.
-- **Never call `assertSafeUrl` and then `fetch`**: a public address may redirect
-  to one of ours. `safeFetch` (`security/safe-fetch.ts`) checks every redirect.
+- **Never check an address and then `fetch` it**: a public one may redirect to
+  one of ours, and a name may mean something else a moment later (DNS
+  rebinding). `safeFetch` (`security/safe-fetch.ts`) checks every redirect, and
+  the connection itself checks the IP it is about to use (`lookupPublic`).
 - **Never trust the data of a Socket.IO event**: nobody catches what a listener
   throws, and it stops the whole API. `terminal.gateway.ts` reads every field
   through a check, and `listen` in `realtime/socket.ts` catches what fails; do

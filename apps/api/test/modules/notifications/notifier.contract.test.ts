@@ -27,9 +27,10 @@ vi.mock("@/db/index", () => ({
 vi.mock("@/shared/infrastructure/realtime/socket", () => ({
   emitToViewers: async (...args: unknown[]) => void h.viewers.push(args),
 }));
-vi.mock("@/shared/infrastructure/security/ssrf", () => ({
-  assertSafeUrl: async () => {
+vi.mock("@/shared/infrastructure/security/safe-fetch", () => ({
+  safeFetch: async (url: string, request: RequestInit) => {
     if (h.unsafe) throw new Error("not a public address");
+    return fetch(url, request);
   },
 }));
 

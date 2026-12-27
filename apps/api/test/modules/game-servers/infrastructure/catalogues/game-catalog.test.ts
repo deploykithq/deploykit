@@ -11,7 +11,9 @@ const redisMock = { get: vi.fn(), set: vi.fn(), del: vi.fn(), keys: vi.fn() };
 vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisMock,
 }));
-vi.mock("@/shared/infrastructure/security/ssrf", () => ({ assertSafeUrl: async () => {} }));
+vi.mock("@/shared/infrastructure/security/safe-fetch", () => ({
+  safeFetch: (url: string, request: RequestInit) => fetch(url, request),
+}));
 
 const { listGames, getGame, refreshGameCatalog } = await import("@/modules/game-servers/infrastructure/catalogues/game-catalog");
 

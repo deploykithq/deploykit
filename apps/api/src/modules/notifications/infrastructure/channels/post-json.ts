@@ -19,6 +19,8 @@ const postWith =
       body: typeof body === "string" ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
     });
+    // What it says is of no use then, and unread it would keep the connection.
+    if (res.ok || options.hidesAnswer) await res.body?.cancel();
     if (res.ok) return;
     const answer = options.hidesAnswer ? "" : `: ${await res.text()}`;
     throw new Error(`${service} HTTP ${res.status}${answer}`);

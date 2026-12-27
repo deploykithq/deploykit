@@ -26,8 +26,11 @@ const assertSafeUrl = vi.fn(async (_url: string): Promise<void> => {});
 vi.mock("@/shared/infrastructure/redis/redis", () => ({
   redis: redisMock,
 }));
-vi.mock("@/shared/infrastructure/security/ssrf", () => ({
-  assertSafeUrl: (url: string) => assertSafeUrl(url),
+vi.mock("@/shared/infrastructure/security/safe-fetch", () => ({
+  safeFetch: async (url: string, request: RequestInit) => {
+    await assertSafeUrl(url);
+    return fetch(url, request);
+  },
 }));
 
 const {
