@@ -1,5 +1,5 @@
 import { redis } from "@/shared/infrastructure/redis/redis";
-import { assertSafeUrl } from "@/shared/infrastructure/security/ssrf";
+import { safeFetch } from "@/shared/infrastructure/security/safe-fetch";
 
 /**
  * Reading from the public registry (`deploykithq/deploykit-templates`), shared
@@ -49,12 +49,9 @@ interface CachedI<T> {
  * private network the API sits in.
  */
 const fetchText = async (url: string): Promise<string> => {
-  await assertSafeUrl(url);
-
-  const response = await fetch(url, {
+  const response = await safeFetch(url, {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: { accept: "text/plain, application/json" },
-    redirect: "follow",
   });
 
   if (!response.ok) {
