@@ -17,7 +17,7 @@ import { emitServiceStatus } from "../../../../lib/socket";
 import { DomainError } from "../../../../shared/domain/errors";
 import { decryptEnvVars } from "../../../../lib/encryption";
 
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { forgetConsole, isRunning, sendConsoleCommand } from "./game-console";
 import { loadModEnv } from "../catalogues/game-mods";
 import { modEnvForProvision, snapshotModEnv } from "../catalogues/game-mods-env";

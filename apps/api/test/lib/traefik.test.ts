@@ -3,8 +3,8 @@ import { describe, it, expect } from "vitest";
 import { buildTraefikLabels } from "../../src/lib/traefik";
 
 /**
- * These labels were previously duplicated inside DockerService.deployApp and
- * RemoteDockerService.deployApp. The expectations below are that original
+ * These labels were previously duplicated inside the local `deployApp` and
+ * the remote one. The expectations below are that original
  * output, so extracting it here cannot silently change how existing
  * applications are routed.
  */

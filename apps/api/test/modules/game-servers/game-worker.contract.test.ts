@@ -71,7 +71,7 @@ vi.mock("../../../src/lib/socket", () => ({ emitServiceStatus: vi.fn(), emitCont
 vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async ({ event, title }: any) => did("notify", event, title),
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     docker: { pullImage: async (image: string) => did("pull", image) },
   }),

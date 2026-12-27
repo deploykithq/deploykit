@@ -3,8 +3,8 @@ import { docker } from "../../../../lib/docker";
 import { db } from "../../../../db/index";
 import { applications, deployments, servers } from "../../../../db/schema/index";
 import { builtImage } from "../../../../shared/domain/built-image";
-import { getDockerForServer } from "../../../../services/docker-factory";
-import type { RemoteDockerService } from "../../../../services/remote-docker";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
+import type { RemoteShell } from "../../../../shared/infrastructure/ssh/remote-shell";
 
 // How many successful deployment images to keep per application (plus the live one)
 const DEFAULT_KEEP = 3;
@@ -170,28 +170,28 @@ const pruneRemote = async (
   result: CleanupResultI,
   dryRun: boolean,
 ): Promise<void> => {
-  let remote: RemoteDockerService;
+  let remote: RemoteShell;
   try {
     const { docker: d, isRemote } = await getDockerForServer(serverId);
     if (!isRemote) {
       await pruneLocal(safeImages, result, dryRun);
       return;
     }
-    remote = d as RemoteDockerService;
+    remote = d.shell;
   } catch (err: any) {
     result.errors.push(`SSH connection failed: ${err.message}`);
     return;
   }
 
   // List deploykit images on remote
-  const { exec } = remote as any;
   let rawLines: string;
   try {
-    const listResult = await (remote as any).exec(
-      `docker images --format "{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}" | grep "^deploykit/" || true`,
+    const listResult = await remote.docker(
+      `images --filter "reference=deploykit/*" --format "{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}"`,
       30_000,
     );
-    rawLines = listResult.stdout ?? "";
+    if (listResult.code !== 0) throw new Error(listResult.stderr || listResult.stdout);
+    rawLines = listResult.stdout;
   } catch (err: any) {
     result.errors.push(`List images failed on remote: ${err.message}`);
     return;
@@ -214,7 +214,7 @@ const pruneRemote = async (
     }
 
     try {
-      const rmResult = await (remote as any).exec(`docker rmi ${id} 2>&1 || true`, 30_000);
+      const rmResult = await remote.docker(`rmi ${id} 2>&1 || true`, 30_000);
       if (!rmResult.stdout.includes("Error") && !rmResult.stderr?.includes("image is being used")) {
         result.imagesRemoved++;
       }
@@ -226,7 +226,7 @@ const pruneRemote = async (
   // Prune dangling remote
   if (!dryRun) {
     try {
-      await (remote as any).exec(`docker image prune -f 2>&1 || true`, 30_000);
+      await remote.docker(`image prune -f 2>&1 || true`, 30_000);
     } catch {
       // Non-fatal
     }

@@ -63,7 +63,7 @@ vi.mock("../../../src/lib/redis", () => ({
   taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     docker: new Proxy(
@@ -181,7 +181,7 @@ beforeEach(async () => {
     defaultBranch: "trunk",
   });
   h.answers = {
-    imageExistsLocally: () => true,
+    hasImage: () => true,
     getImageVolumes: () => ["/var/data"],
     createAndStart: () => "new-container",
     deployApp: () => "new-container",
@@ -994,7 +994,7 @@ describe("rollback", () => {
     expect(h.lock.held).toBeNull();
 
     expect(h.docker).toEqual([
-      ["local", "imageExistsLocally", "dk-api:old"],
+      ["local", "hasImage", "dk-api:old"],
       ["local", "removeServiceContainers", appId],
       ["local", "getImageVolumes", "dk-api:old"],
       [
@@ -1101,7 +1101,7 @@ describe("rollback", () => {
 
   it("refuses without an image to go back to", async () => {
     const gone = "BAD_REQUEST: Target deployment has no image — it may have been cleaned up";
-    h.answers.imageExistsLocally = () => false;
+    h.answers.hasImage = () => false;
     expect(await outcome(rollback())).toBe(
       'BAD_REQUEST: Image "dk-api:old" no longer exists on this server. ' +
         "It may have been cleaned up. Re-deploy from source to restore.",
@@ -1132,14 +1132,23 @@ describe("rollback", () => {
     expect(await deploymentsOf(appId)).toHaveLength(1);
   });
 
-  it("does not look for the image on a remote server", async () => {
+  it("looks for the image on a remote server too", async () => {
     const [server] = await db
       .insert(servers)
       .values({ name: "remote", host: "192.0.2.1" } as any)
       .returning();
     await setApp({ serverId: server!.id });
+    h.answers.hasImage = () => false;
+    expect(await outcome(rollback())).toMatch(/^BAD_REQUEST: .* no longer exists on this server/);
+    h.docker.length = 0;
+    h.answers.hasImage = () => true;
     await rollback();
-    expect(dockerCalls()).toEqual(["removeServiceContainers", "getImageVolumes", "deployApp"]);
+    expect(dockerCalls()).toEqual([
+      "hasImage",
+      "removeServiceContainers",
+      "getImageVolumes",
+      "deployApp",
+    ]);
     expect(h.docker.every(([where]) => where === "remote")).toBe(true);
   });
 

@@ -34,7 +34,8 @@ const ensureNetwork = async (name: string): Promise<void> => {
     filters: { name: [name] },
   });
 
-  if (networks.length === 0) {
+  // Docker answers with every one that has the name within its own.
+  if (!networks.some(({ Name }) => Name === name)) {
     await docker.createNetwork({
       Name: name,
       Driver: "bridge",

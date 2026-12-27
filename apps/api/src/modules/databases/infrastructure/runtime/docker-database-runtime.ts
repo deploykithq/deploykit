@@ -1,9 +1,9 @@
 import { DATABASE_IMAGES } from "@deploykit/shared";
 
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { INITIATE_REPLICA_SET } from "./engine-commands";
 
-import type { DockerServiceI } from "../../../../services/docker-factory";
+import type { DockerHost } from "../../../../shared/infrastructure/docker/docker-host";
 import type { ContainerStats } from "../../../../shared/domain/container-stats";
 import type { DatabaseRuntime } from "../../domain/database-runtime";
 import type { Database, DatabaseType } from "../../domain/database.entity";
@@ -51,7 +51,7 @@ const REPLICA_SET_COMMAND = [
     "exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /data/db/replica.key --bind_ip_all",
 ];
 
-const dockerOn = async (serverId: string | null): Promise<DockerServiceI> =>
+const dockerOn = async (serverId: string | null): Promise<DockerHost> =>
   (await getDockerForServer(serverId)).docker;
 
 export class DockerDatabaseRuntime implements DatabaseRuntime {

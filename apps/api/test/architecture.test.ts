@@ -56,15 +56,13 @@ const sourceFiles = readdirSync(SRC, { recursive: true, encoding: "utf8" })
 
 /**
  * A module is used through its `<name>.api.ts`, or `<name>.module.ts` by those
- * who put things together: never through its insides. `shared/` uses none,
- * nor `services/`.
+ * who put things together: never through its insides. `shared/` uses none.
  */
 const trespasses = (file: string, source: string): string[] => {
   const moduleOf = (path: string) => /^modules\/([^/]+)\//.exec(path)?.[1];
   const isRoot = !file.startsWith("modules/") || file.endsWith(".module.ts");
   return importsOf(file, source)
     .filter((target) => {
-      if (file.startsWith("shared/") && target.startsWith("services/")) return true;
       const owner = moduleOf(target);
       if (!owner || owner === moduleOf(file)) return false;
       if (file.startsWith("shared/")) return true;
@@ -82,6 +80,11 @@ describe("the dependency rule", () => {
     ).toEqual([]);
   });
 
+  it("has a place for everything: a module or `shared/`", () => {
+    // What does not say whose it is ends up belonging to nobody.
+    expect(sourceFiles.filter((file) => file.startsWith("services/"))).toEqual([]);
+  });
+
   it("lets nobody into the insides of a module", () => {
     expect(
       sourceFiles.flatMap((file) => trespasses(file, readFileSync(join(SRC, file), "utf8"))),
@@ -94,7 +97,6 @@ describe("the dependency rule", () => {
     expect(bad(adapter, "../../../y/y.module")).toBe(true);
     expect(bad("lib/a.ts", "../modules/y/domain/y")).toBe(true);
     expect(bad("shared/infrastructure/a.ts", "../../modules/y/y.api")).toBe(true);
-    expect(bad("shared/infrastructure/a.ts", "../../services/docker")).toBe(true);
 
     expect(bad(adapter, "../../../y/y.api")).toBe(false);
     expect(bad(adapter, "./b")).toBe(false);
@@ -109,7 +111,7 @@ describe("the dependency rule", () => {
     expect(bad(`import {\n  TRPCError,\n} from "@trpc/server";`)).toBe(true);
     expect(bad(`import type { UserT } from "../../../../db/schema/index";`)).toBe(true);
     expect(bad(`import { r } from "../../infrastructure/x.repository";`)).toBe(true);
-    expect(bad(`const d = await import("../../../../services/docker");`)).toBe(true);
+    expect(bad(`const d = await import("../../../../lib/docker");`)).toBe(true);
     expect(bad(`import "../../../../lib/redis";`)).toBe(true);
     expect(bad(`import { Y } from "../../../y/domain/y.entity";`)).toBe(true);
     expect(bad(`import type { Q } from "../application/q";`, "modules/x/domain/x.ts")).toBe(true);

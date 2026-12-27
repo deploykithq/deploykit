@@ -64,7 +64,7 @@ vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", ()
     throw new Error("nobody listens");
   },
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (id: string | null) => ({
     docker: {
       runOneOff: (spec: any, onLog: any) => {

@@ -1,4 +1,4 @@
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import {
   assertLocal,
   assertNameIsOurs,

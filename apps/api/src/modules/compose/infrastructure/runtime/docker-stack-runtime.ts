@@ -1,5 +1,5 @@
 import { transformCompose } from "./compose-file";
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
 
 import type { StackContainer, StackLaunch, StackRuntime } from "../../domain/stack-runtime";

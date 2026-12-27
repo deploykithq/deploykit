@@ -36,7 +36,7 @@ vi.mock("../../../src/lib/redis", () => ({
   redis: { del: async (key: string) => h.calls.push(["forget", key]) },
   deployQueue: { add: async (...args: unknown[]) => h.calls.push(["queue", ...args]) },
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId: string | null) => ({
     docker: {
       stopAndRemove: async (id: string) => {

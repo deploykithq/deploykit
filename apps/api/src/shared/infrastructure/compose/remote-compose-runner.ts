@@ -18,7 +18,7 @@ import type {
   StackFilesI,
   UpOptsI,
 } from "./compose-runner";
-import type { OneOffResultI } from "../one-off-result";
+import type { OneOffResultI } from "../docker/one-off";
 import type { SSHConnectionOpts } from "../ssh/ssh-client";
 
 /** `docker compose` on another machine, over SSH. */

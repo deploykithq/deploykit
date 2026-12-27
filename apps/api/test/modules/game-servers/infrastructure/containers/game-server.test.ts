@@ -13,7 +13,7 @@ vi.mock("../../../../../src/db/index", () => ({ db: {} }));
 vi.mock("../../../../../src/lib/docker", () => ({ docker: {} }));
 vi.mock("../../../../../src/lib/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
 vi.mock("../../../../../src/lib/redis", () => ({ redis: {} }));
-vi.mock("../../../../../src/services/docker-factory", () => ({ getDockerForServer: vi.fn() }));
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
 
 const { buildContainerSpec, gameContainerName, gameVolumeName } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-server");
 const { GAME_NETWORK } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-isolation");

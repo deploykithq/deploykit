@@ -30,7 +30,7 @@ vi.mock("../../../src/db/index", () => ({
   },
 }));
 vi.mock("../../../src/lib/redis", () => ({ redis: {}, deployQueue: {}, isRateLimited: vi.fn() }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     isRemote: h.remote,
     docker: {

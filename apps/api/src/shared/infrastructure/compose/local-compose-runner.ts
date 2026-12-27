@@ -18,7 +18,7 @@ import type {
   StackFilesI,
   UpOptsI,
 } from "./compose-runner";
-import type { OneOffResultI } from "../one-off-result";
+import type { OneOffResultI } from "../docker/one-off";
 
 /** Run a command, streaming both streams to `onLog`. Never uses a shell. */
 const run = (

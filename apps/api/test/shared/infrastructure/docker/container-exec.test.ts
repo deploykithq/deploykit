@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { execInLocalContainer } from "../../src/services/container-exec";
+import { execInLocalContainer } from "../../../../src/shared/infrastructure/docker/container-exec";
 
 /** `docker` stands for a real process that runs `script`. */
 const h = vi.hoisted(() => ({ script: "", args: [] as string[] }));

@@ -159,7 +159,7 @@ vi.mock("../../../src/lib/docker", () => ({
     },
   },
 }));
-vi.mock("../../../src/services/docker-factory", () => {
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => {
   let started: any;
   const start = (what: string) => async (options: any) => {
     started = options;
@@ -169,7 +169,7 @@ vi.mock("../../../src/services/docker-factory", () => {
   const docker = {
     pullImage: async (image: string) => did("pull", image),
     removeServiceContainers: async (id: string) => did("remove", id),
-    imageExistsLocally: async () => !h.gone,
+    hasImage: async () => !h.gone,
     getImageVolumes: async () => {
       if (h.fail.volumes) throw h.fail.volumes;
       return h.declared;
@@ -182,18 +182,29 @@ vi.mock("../../../src/services/docker-factory", () => {
       }),
     deployApp: start("deployApp"),
     createAndStart: start("createAndStart"),
-    // Only on a remote server.
-    gitClone: async ({ onLog, ...options }: any) => did("remote clone", options),
-    gitGetCommitInfo: async () => ({ hash: "b".repeat(40), message: "far" }),
-    writeEnvFile: async (path: string, env: unknown) => did("remote env", path, env),
-    buildImage: async (path: string, tag: string, file: string, onLog: any, args: unknown) => {
-      onLog("remote step\n");
-      did("remote build", path, tag, file, args);
-    },
-    cleanup: async (path: string) => did("remote cleanup", path),
   };
   return { getDockerForServer: async () => ({ docker, isRemote: h.remote }) };
 });
+vi.mock("../../../src/modules/applications/infrastructure/source/remote-builder", () => ({
+  RemoteBuilder: class {
+    async gitClone({ onLog, ...options }: any) {
+      did("remote clone", options);
+    }
+    async gitGetCommitInfo() {
+      return { hash: "b".repeat(40), message: "far" };
+    }
+    async writeEnvFile(path: string, env: unknown) {
+      did("remote env", path, env);
+    }
+    async buildImage(path: string, tag: string, file: string, onLog: any, args: unknown) {
+      onLog("remote step\n");
+      did("remote build", path, tag, file, args);
+    }
+    async cleanup(path: string) {
+      did("remote cleanup", path);
+    }
+  },
+}));
 
 let db: DB;
 let close: () => Promise<void>;

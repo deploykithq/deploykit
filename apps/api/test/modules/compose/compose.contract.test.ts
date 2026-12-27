@@ -64,7 +64,7 @@ function recorder(serverId?: string | null): any {
     },
   );
 }
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (id?: string | null) => ({ docker: recorder(id) }),
 }));
 vi.mock("../../../src/shared/infrastructure/compose/compose-for-server", () => ({

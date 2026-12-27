@@ -1,4 +1,4 @@
-import type { OneOffResultI } from "../one-off-result";
+import type { OneOffResultI } from "../docker/one-off";
 
 export interface StackFilesI {
   stackId: string;

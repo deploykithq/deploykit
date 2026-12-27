@@ -9,7 +9,7 @@ import { LocalBackupFiles } from "../../../../../src/modules/databases/infrastru
 import type { DatabaseType } from "../../../../../src/modules/databases/domain/database.entity";
 
 const h = vi.hoisted(() => ({ root: "", exec: vi.fn() }));
-vi.mock("../../../../../src/services/docker-factory", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({ docker: { execInContainer: h.exec } }),
 }));
 vi.mock("fs", async (orig) => {

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const createAndStart = vi.fn();
 const stopAndRemove = vi.fn();
 
-vi.mock("../../../../../src/services/docker-factory", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({
     docker: { createAndStart, stopAndRemove },
     isRemote: false,

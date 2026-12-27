@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   commands: [] as string[],
   remoteImages: "",
   unreachable: false,
+  noDocker: false,
 }));
 
 vi.mock("../../../src/db/index", () => ({
@@ -43,16 +44,21 @@ vi.mock("../../../src/lib/docker", () => ({
     pruneImages: async () => (h.pruned++, { SpaceReclaimed: 1000 }),
   },
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => {
     if (h.unreachable) throw new Error("timeout");
     return {
       isRemote: true,
       docker: {
-        exec: async (command: string) => {
-          h.commands.push(command);
-          if (command.startsWith("docker images")) return { stdout: h.remoteImages };
-          return { stdout: command.includes("bad") ? "Error response" : "" };
+        shell: {
+          // With `sudo` when it takes it, which only the shell knows.
+          docker: async (command: string) => {
+            h.commands.push(command);
+            const isList = command.startsWith("images");
+            if (isList && h.noDocker) return { stdout: "", stderr: "no permission", code: 1 };
+            if (isList) return { stdout: h.remoteImages, stderr: "", code: 0 };
+            return { stdout: command.includes("bad") ? "Error response" : "", stderr: "", code: 0 };
+          },
         },
       },
     };
@@ -87,7 +93,7 @@ beforeEach(async () => {
   await db.delete(servers);
   projectId = (await db.insert(projects).values({ name: "p" }).returning())[0]!.id;
   Object.assign(h, { images: [], removed: [], fail: {}, pruned: 0, commands: [] });
-  Object.assign(h, { remoteImages: "", unreachable: false });
+  Object.assign(h, { remoteImages: "", unreachable: false, noDocker: false });
 });
 
 const image = (tag: string | null, Id = tag ?? "dangling") => ({
@@ -220,10 +226,18 @@ describe("on a remote server", () => {
       errors: [],
     });
     expect(h.commands.slice(1)).toEqual([
-      "docker rmi i3 2>&1 || true",
-      "docker rmi bad 2>&1 || true",
-      "docker image prune -f 2>&1 || true",
+      "rmi i3 2>&1 || true",
+      "rmi bad 2>&1 || true",
+      "image prune -f 2>&1 || true",
     ]);
+  });
+
+  it("tells that it could not look", async () => {
+    h.noDocker = true;
+    expect(await cleaner.pruneServerImages({ serverId })).toMatchObject({
+      imagesRemoved: 0,
+      errors: ["List images failed on remote: no permission"],
+    });
   });
 
   it("one out of reach does not stop the others", async () => {

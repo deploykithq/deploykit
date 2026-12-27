@@ -1,8 +1,11 @@
 import { autoMapImageVolumes } from "../../../../lib/volumes";
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 
-import type { DockerService } from "../../../../services/docker";
-import type { DockerServiceI } from "../../../../services/docker-factory";
+import type {
+  ContainerHost,
+  DockerHost,
+  ImageHost,
+} from "../../../../shared/infrastructure/docker/docker-host";
 import type { ContainerStats } from "../../../../shared/domain/container-stats";
 import type {
   ApplicationRef,
@@ -13,7 +16,7 @@ import type {
 } from "../../domain/application-runtime";
 import type { Print } from "../../domain/print";
 
-const dockerOn = async (serverId: string | null): Promise<DockerServiceI> =>
+const dockerOn = async (serverId: string | null): Promise<DockerHost> =>
   (await getDockerForServer(serverId)).docker;
 
 export class DockerApplicationRuntime implements ApplicationRuntime {
@@ -34,9 +37,7 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
   }
 
   async isImageGone(serverId: string | null, image: string): Promise<boolean> {
-    const { docker, isRemote } = await getDockerForServer(serverId);
-    // Over SSH there is no such check: running the image fails clearly instead.
-    return !isRemote && !(await (docker as DockerService).imageExistsLocally(image));
+    return !(await (await dockerOn(serverId)).hasImage(image));
   }
 
   async pull(serverId: string | null, image: string): Promise<void> {
@@ -71,7 +72,7 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
   }
 
   private launch(
-    docker: DockerServiceI,
+    docker: ContainerHost,
     { application, image, deploymentId, domains, environment }: RunSpec,
     volumes: string[],
     labels: Record<string, string>,
@@ -113,7 +114,7 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
 
   /** By what the container has, not by what it was asked to have. */
   private async verifyVolumes(
-    docker: DockerServiceI,
+    docker: ContainerHost,
     containerId: string,
     volumes: string[],
     print: Print,
@@ -139,7 +140,9 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
   }
 
   async scale({ id, serverId }: ApplicationRef, replicas: number): Promise<void> {
-    await (await dockerOn(serverId)).scaleService(id, replicas);
+    const { docker, isRemote } = await getDockerForServer(serverId);
+    if (isRemote) throw new Error("Only applications on this server can be scaled while running");
+    await docker.scaleService(id, replicas);
   }
 
   async logs(serverId: string | null, containerId: string, tail: number): Promise<string> {
@@ -159,7 +162,7 @@ export class DockerApplicationRuntime implements ApplicationRuntime {
    * Docker would give those a new, empty volume every time.
    */
   private async volumesFor(
-    docker: DockerServiceI,
+    docker: ImageHost,
     appName: string,
     image: string,
     configured: string[],

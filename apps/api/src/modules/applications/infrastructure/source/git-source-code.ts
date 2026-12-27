@@ -1,10 +1,9 @@
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { directoryInside } from "../../domain/source-code";
 import { LocalWorkspace } from "./local-workspace";
 import { RemoteWorkspace } from "./remote-workspace";
 import { resolveSourceCredentials } from "./source-credentials";
 
-import type { RemoteDockerService } from "../../../../services/remote-docker";
 import type { Application } from "../../domain/application.entity";
 import type { Print } from "../../domain/print";
 import type { Checkout, SourceCode } from "../../domain/source-code";
@@ -23,7 +22,7 @@ export class GitSourceCode implements SourceCode {
 
     const { docker, isRemote } = await getDockerForServer(app.serverId);
     const workspace: Workspace = isRemote
-      ? new RemoteWorkspace(docker as RemoteDockerService, deploymentId, print)
+      ? new RemoteWorkspace(docker.shell, deploymentId, print)
       : new LocalWorkspace(deploymentId, print);
     try {
       const commit = await workspace.clone({ url: app.repositoryUrl!, branch, token });

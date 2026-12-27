@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, unlinkSync } from "fs";
 import { posix } from "path";
 
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import {
   DUMP_EXTENSION,
   dumpCommand,
@@ -10,7 +10,7 @@ import {
   restoreCommand,
 } from "./engine-commands";
 
-import type { DockerServiceI } from "../../../../services/docker-factory";
+import type { ContainerHost } from "../../../../shared/infrastructure/docker/docker-host";
 import type { BackupFile, BackupFiles } from "../../domain/backups";
 import type { Database } from "../../domain/database.entity";
 
@@ -44,7 +44,7 @@ const targetOf = (database: Database) => {
 
 const containerOf = async (
   database: Database,
-): Promise<{ docker: DockerServiceI; containerId: string }> => {
+): Promise<{ docker: ContainerHost; containerId: string }> => {
   if (!database.containerId) throw new Error("Database has no running container");
   const { docker } = await getDockerForServer(database.serverId);
   return { docker, containerId: database.containerId };
@@ -122,7 +122,7 @@ export class LocalBackupFiles implements BackupFiles {
 
   /** Docker does it on its own, unless the container was told not to. */
   private async untilRestarted(
-    docker: DockerServiceI,
+    docker: ContainerHost,
     containerId: string,
     startedAt: string | null,
   ): Promise<void> {

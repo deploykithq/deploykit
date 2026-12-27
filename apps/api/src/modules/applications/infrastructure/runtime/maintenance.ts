@@ -13,7 +13,7 @@
  * It publishes no ports and keeps `unless-stopped` so a host reboot does not
  * silently reopen an app that is meant to be closed.
  */
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { buildTraefikLabels } from "../../../../lib/traefik";
 
 const MAINTENANCE_IMAGE = "nginx:alpine";

@@ -21,7 +21,7 @@ vi.mock("../../../../../src/lib/docker", () => ({
     getContainer: () => ({ inspect: async () => ({ NetworkSettings: { Networks: h.networks } }) }),
   },
 }));
-vi.mock("../../../../../src/services/docker-factory", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async () => ({ docker: h.remote, isRemote: Boolean(h.remote) }),
 }));
 

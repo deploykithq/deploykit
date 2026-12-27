@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";
 
-import { injectToken, sanitizeGitRef } from "../../../../services/git";
+import { injectToken, sanitizeGitRef } from "./git-url";
 
 import type { Commit } from "../../domain/deployment.entity";
 

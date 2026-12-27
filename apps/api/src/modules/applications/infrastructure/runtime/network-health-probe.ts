@@ -2,17 +2,17 @@ import { existsSync } from "fs";
 import { createConnection } from "net";
 
 import { docker } from "../../../../lib/docker";
-import { getDockerForServer } from "../../../../services/docker-factory";
+import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 
-import type { RemoteDockerService } from "../../../../services/remote-docker";
+import type { RemoteDocker } from "../../../../shared/infrastructure/docker/remote-docker";
 import type { ContainerPort, HealthProbe } from "../../domain/health-check";
 
 const NETWORK = "deploykit-network";
 
 /** On the server it is on, or null if that is this one. */
-const remoteOf = async (serverId: string | null): Promise<RemoteDockerService | null> => {
+const remoteOf = async (serverId: string | null): Promise<RemoteDocker | null> => {
   const { docker: service, isRemote } = await getDockerForServer(serverId);
-  return isRemote ? (service as RemoteDockerService) : null;
+  return isRemote ? service : null;
 };
 
 /**

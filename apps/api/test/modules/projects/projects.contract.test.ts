@@ -54,7 +54,7 @@ function on(serverId: string | null | undefined) {
     await h.remove(what);
   };
 }
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId?: string | null) => ({
     isRemote: !!serverId,
     docker: {

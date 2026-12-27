@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
-import { joinOwnContainer } from "../../src/lib/docker";
+import { docker, ensureNetwork, joinOwnContainer } from "../../src/lib/docker";
 
 /**
  * Game servers live on their own network, so the API has to join it to reach
@@ -45,5 +45,22 @@ describe("joinOwnContainer", () => {
     }));
     expect(await joinOwnContainer("deploykit-games", client, "abc123")).toBe(true);
     expect(connect).not.toHaveBeenCalled();
+  });
+});
+
+describe("ensureNetwork", () => {
+  it("does not take a longer name for the one it looks for", async () => {
+    const names = ["app_deploykit-network"];
+    vi.spyOn(docker, "listNetworks").mockImplementation(
+      async () => names.map((Name) => ({ Name })) as any,
+    );
+    const create = vi.spyOn(docker, "createNetwork").mockResolvedValue({} as any);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    await ensureNetwork("deploykit-network");
+    expect(create).toHaveBeenCalledTimes(1);
+    names.push("deploykit-network");
+    await ensureNetwork("deploykit-network");
+    expect(create).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
   });
 });

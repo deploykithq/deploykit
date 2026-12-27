@@ -19,10 +19,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
 - **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`), `terminal` (the web shell, over Socket.IO) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
-- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`; and in `infrastructure/`, SSH (`ssh/`), `docker compose` (`compose/`) and the template registry (`registry/`)
+- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`; and in `infrastructure/`, Docker (`docker/`), SSH (`ssh/`), `docker compose` (`compose/`) and the template registry (`registry/`)
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`services/`** — Docker, on this machine and over SSH, until it moves to `shared/infrastructure/`. Nothing else goes here
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -62,7 +61,8 @@ counterparts — not even a type from `db/`, `lib/` or a package.
 - **Routers** pick the procedure builder, validate the DTO and run one handler.
 - **`<name>.api.ts`** is the only door of a module: others import it, never its
   insides. Only a `.module.ts`, or a file outside the modules, may also import
-  another `.module.ts`. `shared/` imports no module, nor `services/`. The same test checks it.
+  another `.module.ts`. `shared/` imports no module, and there is no `services/` folder: what
+  a file does belongs to a module or to `shared/`. The same test checks it.
 - **`<name>.module.ts`** is the composition root, the only file that knows every
   layer. It replaces Nest's DI container: handlers are plain classes, called
   directly rather than through a command bus, which would lose tRPC's types.
@@ -123,6 +123,27 @@ reviewing a router procedure, the checklist is: (1) correct procedure builder, (
 resolved and rejected on `null`, (3) right level (`canOperate`/`isAdmin`/`canViewSecrets`),
 (4) secrets never returned to non-`canViewSecrets` callers, (5) the same applies to queries,
 not just mutations.
+
+### Docker, here and over SSH
+
+`shared/infrastructure/docker/`. `getDockerForServer(serverId)` gives a
+`LocalDocker` (dockerode) or a `RemoteDocker` (the command line over SSH). Both
+are a `DockerHost` (`docker-host.ts`), made of `ContainerHost`, `ImageHost` and
+`OneOffRunner`: ask for the smallest one that is enough. Checking `isRemote`
+narrows the type, so nothing has to be cast; `RemoteDocker.shell` runs whatever
+is not about containers.
+
+- **Both have to do the same**, and only their tests say so: what is changed in
+  one is changed in the other. `remote-docker.contract.test.ts` runs against a
+  real SSH server (`test/support/ssh-server.ts`), which records the commands.
+- **Nothing is removed until its replacement can start**: `prepareImage` goes
+  before any removal, and with `skipPull` it rejects a missing image instead of
+  looking for it on Docker Hub, where anybody could have taken its name.
+- **A container is told to stop before it is removed**, never just `rm -f`.
+- **Whatever goes into a remote command is escaped** (`shellEscape`), and Docker
+  is called through `shell.docker`, which adds `sudo` for users other than root.
+- **`umask 077` is only for the file it protects**, in a subshell: files cloned
+  under it would be unreadable for the user of the image.
 
 ### Deploying an application
 
@@ -231,7 +252,7 @@ engine is dumped and restored, `local-backup-files.ts` the files, and
 `backup.worker.ts` only runs `RunBackupHandler`. Rules that are easy to break:
 
 - **Commands run inside the database's own container**, through
-  `docker.execInContainer` (`services/container-exec.ts`), locally or over SSH.
+  `docker.execInContainer` (`shared/infrastructure/docker/container-exec.ts`), locally or over SSH.
   The password is read from the container's environment, so it never travels.
 - **A failed dump must not look like a backup.** Never pipe a dump to `gzip`
   without `pipefail`; the file is written as `*.partial` and renamed at the end.
@@ -456,7 +477,8 @@ scraped; (b) never publishes ports, which would collide with the app's own host
 port; (c) always sets `RestartPolicy: no`, since `createAndStart` defaults to
 `unless-stopped` and a finished command must not be restarted. Secrets never
 travel as `-e KEY=VALUE`: locally env goes through the dockerode API, remotely
-through a 0600 temp file passed with `--env-file` and deleted afterwards.
+through 0600 temp files, deleted afterwards (`remote-env.ts`): `--env-file`, and
+for values of several lines, which it would cut, a script that exports them.
 
 **All cron in DeployKit is BullMQ job schedulers** (`lib/task-scheduler.ts`),
 database backups included — there is no polling scheduler left.

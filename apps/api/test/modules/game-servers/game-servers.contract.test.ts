@@ -103,7 +103,7 @@ vi.mock("../../../src/lib/docker", async (orig) => ({
     getVolume: (name: string) => ({ remove: async () => did("remove volume", name) }),
   },
 }));
-vi.mock("../../../src/services/docker-factory", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (id?: string | null) => ({
     isRemote: !!id,
     docker: {
