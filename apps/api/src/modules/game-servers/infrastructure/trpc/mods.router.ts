@@ -25,16 +25,16 @@ import { sourcesForGameDto } from "./dto/game-id.dto";
 import { byIdDto } from "./dto/game-server-id.dto";
 
 import type { AddModHandler } from "../../application/commands/add-mod.handler";
+import type { ListModsHandler } from "../../application/queries/list-mods.handler";
 import type { ApplyModsHandler } from "../../application/commands/apply-mods.handler";
 import type { RemoveModHandler } from "../../application/commands/remove-mod.handler";
-import type { SetModpackHandler } from "../../application/commands/set-modpack.handler";
 import type { UpdateModHandler } from "../../application/commands/update-mod.handler";
-import type { CheckModUpdatesHandler } from "../../application/queries/check-mod-updates.handler";
+import type { SearchModsHandler } from "../../application/queries/search-mods.handler";
+import type { SetModpackHandler } from "../../application/commands/set-modpack.handler";
+import type { SearchModpacksHandler } from "../../application/queries/search-modpacks.handler";
 import type { ListModSourcesHandler } from "../../application/queries/list-mod-sources.handler";
 import type { ListModVersionsHandler } from "../../application/queries/list-mod-versions.handler";
-import type { ListModsHandler } from "../../application/queries/list-mods.handler";
-import type { SearchModpacksHandler } from "../../application/queries/search-modpacks.handler";
-import type { SearchModsHandler } from "../../application/queries/search-mods.handler";
+import type { CheckModUpdatesHandler } from "../../application/queries/check-mod-updates.handler";
 
 export interface ModHandlersI {
   sources: ListModSourcesHandler;

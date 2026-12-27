@@ -28,6 +28,7 @@ export class UpdateGameServerHandler {
     changes,
   }: UpdateGameServerCommand): Promise<{ restarted: boolean }> {
     const server = await this.finder.findOperable(actor, serverId);
+    server.assertWorldInPlace();
     const before = server.copy();
 
     server.configure({

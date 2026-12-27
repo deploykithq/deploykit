@@ -75,6 +75,9 @@ export interface BackupPlan {
 /** A queued job is already changing a server in one of these. */
 const BUSY = ["provisioning", "restoring", "regenerating"];
 
+/** The queued job is replacing the world's files. */
+const REPLACING_WORLD = ["restoring", "regenerating"];
+
 /** One container built from a game's definition. Its ports belong to it. */
 export class GameServer {
   constructor(private state: GameServerState) {}
@@ -170,9 +173,16 @@ export class GameServer {
   }
 
   assertNotBusy(): void {
-    if (BUSY.includes(this.status)) {
-      throw new DomainError("CONFLICT", `The server is ${this.status}; try again when it is done`);
-    }
+    if (BUSY.includes(this.status)) throw this.busy();
+  }
+
+  /**
+   * A game started on half-replaced files could ruin the world, and a server
+   * deleted meanwhile would be built again by the job. `provisioning` is let
+   * through: starting again is the way out of one that was cut short.
+   */
+  assertWorldInPlace(): void {
+    if (REPLACING_WORLD.includes(this.status)) throw this.busy();
   }
 
   assertCanRestore(): void {
@@ -196,6 +206,10 @@ export class GameServer {
 
   toState(): GameServerState {
     return { ...this.state };
+  }
+
+  private busy(): DomainError {
+    return new DomainError("CONFLICT", `The server is ${this.status}; try again when it is done`);
   }
 
   private change(changes: Partial<GameServerState>): void {

@@ -21,7 +21,7 @@ import { startComposeDeployWorker } from "./workers/compose-deploy.worker";
 import { startBackupWorker } from "./workers/backup.worker";
 import { startGameBackupWorker } from "./workers/game-backup.worker";
 import { registerGameFileRoutes } from "./routes/game-files";
-import { startTaskWorker } from "./workers/task.worker";
+import { startTaskWorker } from "./modules/tasks/tasks.module";
 import { reconcileSchedules } from "./lib/task-scheduler";
 import { startMetricsScheduler } from "./workers/metrics.scheduler";
 import { startMetricsRollupScheduler } from "./workers/metrics-rollup.scheduler";

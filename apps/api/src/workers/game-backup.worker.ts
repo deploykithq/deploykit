@@ -1,5 +1,5 @@
 import { Worker, type Job } from "bullmq";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, inArray, lt } from "drizzle-orm";
 import * as fs from "fs";
 import * as path from "path";
 import { PassThrough } from "stream";
@@ -7,7 +7,7 @@ import { PassThrough } from "stream";
 import { db } from "../db/index";
 import { gameServers, gameServerBackups } from "../db/schema/index";
 import { docker } from "../lib/docker";
-import { redis } from "../lib/redis";
+import { gameBackupQueue, redis } from "../lib/redis";
 import { fireNotification } from "../services/notifier";
 import { ensureHelper, execIn, helperName, MOUNT_ROOT } from "../services/game-files";
 import { isRunning, sendConsoleCommand } from "../services/game-console";
@@ -511,6 +511,41 @@ const runUpdateImage = async (data: UpdateImageJobI): Promise<void> => {
   }
 };
 
+/** Jobs during which a server refuses to start, stop, change or be deleted. */
+const REPLACES_WORLD = ["restore", "regenerate-world"];
+
+/**
+ * Such a job reports its own failures, unless the process died in it or Redis
+ * lost it. Its server would then refuse everything forever, so it is left in
+ * `error`, from which it can be started or restored again.
+ */
+const releaseAbandoned = async (): Promise<void> => {
+  const blocked = await db.query.gameServers.findMany({
+    where: inArray(gameServers.status, ["restoring", "regenerating"]),
+    columns: { id: true, status: true },
+  });
+  if (blocked.length === 0) return;
+
+  const jobs = await gameBackupQueue.getJobs(["active", "waiting", "delayed", "paused"]);
+  const pending = new Set(
+    jobs
+      .filter((job) => job && REPLACES_WORLD.includes(job.name))
+      .map((job) => job.data.gameServerId as string),
+  );
+  for (const { id, status } of blocked) {
+    if (pending.has(id)) continue;
+    const what = status === "restoring" ? "Restoring the backup" : "Regenerating the world";
+    await setGameServerStatus(id, "error", {
+      statusMessage: `${what} was interrupted; the world may be incomplete`,
+    });
+  }
+};
+
+const releaseInBackground = () =>
+  void releaseAbandoned().catch((err) =>
+    console.error(`[game-backup] Could not check for interrupted jobs: ${err?.message ?? err}`),
+  );
+
 const startGameBackupWorker = () => {
   fs.mkdirSync(GAME_BACKUP_ROOT, { recursive: true });
 
@@ -530,9 +565,11 @@ const startGameBackupWorker = () => {
 
   worker.on("failed", (job, err) => {
     console.error(`[game-backup] ${job?.name} ${job?.id} failed: ${err.message}`);
+    releaseInBackground();
   });
+  releaseInBackground();
 
   return worker;
 };
 
-export { startGameBackupWorker, includePaths };
+export { startGameBackupWorker, includePaths, releaseAbandoned };

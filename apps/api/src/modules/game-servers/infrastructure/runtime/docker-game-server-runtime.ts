@@ -63,7 +63,10 @@ export class DockerGameServerRuntime implements GameServerRuntime {
     }
   }
 
-  setStatus(server: GameServer, status: "provisioning" | "regenerating"): Promise<void> {
+  setStatus(
+    server: GameServer,
+    status: "provisioning" | "restoring" | "regenerating",
+  ): Promise<void> {
     return setGameServerStatus(server.id, status);
   }
 }

@@ -2,6 +2,7 @@ import { assertRestorable } from "../../domain/game-backup";
 
 import type { GameBackupRepository } from "../../domain/game-backup.repository";
 import type { GameServerJobs } from "../../domain/game-server-jobs";
+import type { GameServerRuntime } from "../../domain/game-server-runtime";
 import type { BackupLauncher } from "../backup-launcher";
 import type { GameServerAudit } from "../game-server-audit";
 import type { GameServerFinder } from "../game-server-finder";
@@ -11,6 +12,7 @@ export class RestoreBackupHandler {
   constructor(
     private readonly finder: GameServerFinder,
     private readonly backups: GameBackupRepository,
+    private readonly runtime: GameServerRuntime,
     private readonly launcher: BackupLauncher,
     private readonly jobs: GameServerJobs,
     private readonly audit: GameServerAudit,
@@ -24,6 +26,8 @@ export class RestoreBackupHandler {
     server.assertCanRestore();
 
     if (safetyBackup) await this.launcher.launch(actor, server, "pre-restore");
+    // Now, not when the job starts: another restore must not join the queue.
+    await this.runtime.setStatus(server, "restoring");
     await this.jobs.restore(backup);
     await this.audit.record(actor, server, "game_server.restore", { backupId, safetyBackup });
   }

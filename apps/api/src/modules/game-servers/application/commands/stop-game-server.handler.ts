@@ -12,6 +12,7 @@ export class StopGameServerHandler {
 
   async execute({ actor, serverId }: StopGameServerCommand): Promise<void> {
     const server = await this.finder.findOperable(actor, serverId);
+    server.assertWorldInPlace();
     await this.runtime.stop(server);
     await this.audit.record(actor, server, "game_server.stop");
   }

@@ -12,6 +12,7 @@ export class StartGameServerHandler {
 
   async execute({ actor, serverId }: StartGameServerCommand): Promise<{ provisioned: boolean }> {
     const server = await this.finder.findOperable(actor, serverId);
+    server.assertWorldInPlace();
     const result = await this.runtime.start(server);
     await this.audit.record(actor, server, "game_server.start");
     return result;

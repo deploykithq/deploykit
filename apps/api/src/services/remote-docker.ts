@@ -7,8 +7,7 @@ import { execInRemoteContainer } from "./container-exec";
 import { explainStartFailure } from "./docker";
 
 import type { ContainerExecOptsI } from "./container-exec";
-import type { OneOffSpecI } from "./task-runner";
-import type { OneOffResultI } from "./docker";
+import type { OneOffResultI, OneOffSpecI } from "./docker";
 
 /**
  * Executes Docker commands on a remote server via SSH.

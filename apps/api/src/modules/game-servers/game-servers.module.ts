@@ -122,7 +122,7 @@ export const gameServerRouter = createGameServersRouter({
   ),
   listBackups: new ListBackupsHandler(finder, backups),
   createBackup: new CreateBackupHandler(finder, launcher, audit),
-  restoreBackup: new RestoreBackupHandler(finder, backups, launcher, jobs, audit),
+  restoreBackup: new RestoreBackupHandler(finder, backups, runtime, launcher, jobs, audit),
   deleteBackup: new DeleteBackupHandler(finder, backups, backupArchives, audit),
   planBackups: new PlanBackupsHandler(finder, servers, backupSchedule, audit),
   mods: {

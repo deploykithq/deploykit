@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 
-import { buildOneOffSpec, OneOffNotDeployedError } from "./task-runner";
+import { buildOneOffSpec, OneOffNotDeployedError } from "./one-off-spec";
 
-import type { ApplicationT, DatabaseT } from "../db/schema/index";
+import type { ApplicationT, DatabaseT } from "../../../../db/schema/index";
 
 const RUN_ID = "22222222-2222-4222-8222-222222222222";
 
@@ -40,11 +40,7 @@ describe("buildOneOffSpec — application", () => {
   });
 
   it("wraps the command in a shell so && and pipes work", () => {
-    expect(spec.cmd).toEqual([
-      "/bin/sh",
-      "-lc",
-      "php artisan migrate --force && echo done",
-    ]);
+    expect(spec.cmd).toEqual(["/bin/sh", "-lc", "php artisan migrate --force && echo done"]);
   });
 
   it("passes env as KEY=VALUE entries for the Docker API, not the CLI", () => {

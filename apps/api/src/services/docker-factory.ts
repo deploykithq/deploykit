@@ -10,9 +10,8 @@ import {
   type ComposeRunnerI,
 } from "./compose-runner";
 
-import type { OneOffSpecI } from "./task-runner";
 import type { ContainerExecOptsI } from "./container-exec";
-import type { OneOffResultI } from "./docker";
+import type { OneOffResultI, OneOffSpecI } from "./docker";
 
 // Shared local instance
 const localDocker = new DockerService();

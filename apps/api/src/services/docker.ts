@@ -6,7 +6,6 @@ import { buildTraefikLabels } from "../lib/traefik";
 import { execInLocalContainer } from "./container-exec";
 
 import type { ContainerExecOptsI } from "./container-exec";
-import type { OneOffSpecI } from "./task-runner";
 
 interface CreateContainerOptsI {
   name: string;
@@ -38,6 +37,20 @@ export interface ServiceContainerI {
   id: string;
   name: string;
   state: string; // running | exited | created | ...
+}
+
+/** A container that runs one command and is gone. */
+export interface OneOffSpecI {
+  image: string;
+  name: string;
+  cmd: string[];
+  env: string[];
+  labels: Record<string, string>;
+  volumes?: string[];
+  networkName: string;
+  cpuMillicores?: number;
+  memoryMb?: number;
+  timeoutMs: number;
 }
 
 export interface OneOffResultI {

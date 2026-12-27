@@ -1343,9 +1343,38 @@ describe("backups", () => {
       action: "game_server.restore",
       metadata: { backupId, safetyBackup: true },
     });
+    expect((await row()).status).toBe("restoring");
+    await set({ status: "running" });
     h.calls.length = 0;
     await operator().backups.restore({ id, backupId, safetyBackup: false });
     expect(queued()).toEqual([["restore", { gameServerId: id, backupId }]]);
+  });
+
+  it("lets nothing touch a server whose world is being replaced", async () => {
+    const o = operator();
+    const attempts = {
+      start: () => o.start({ id }),
+      stop: () => o.stop({ id }),
+      restart: () => o.restart({ id }),
+      update: () => o.update({ id, memoryMb: 4096 }),
+      delete: () => as("viewerAsAdmin").delete({ id }),
+    };
+    for (const status of ["restoring", "regenerating"]) {
+      await set({ status });
+      const before = await row();
+      h.calls.length = 0;
+      for (const [name, attempt] of Object.entries(attempts)) {
+        expect([name, await outcome(attempt())]).toEqual([
+          name,
+          `CONFLICT: The server is ${status}; try again when it is done`,
+        ]);
+      }
+      expect(h.calls).toEqual([]);
+      expect(await row()).toEqual(before);
+    }
+    // One that was cut short while being built can still be started.
+    await set({ status: "provisioning" });
+    expect(await outcome(o.start({ id }))).not.toContain("CONFLICT");
   });
 
   it("restores only a good backup of its own, one at a time", async () => {

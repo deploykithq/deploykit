@@ -1,7 +1,7 @@
 import { router } from "../trpc";
 import { authRouter } from "./auth";
 import { userRouter } from "./user";
-import { taskRouter } from "./task";
+import { taskRouter } from "../modules/tasks/tasks.module";
 import { logsRouter } from "./logs";
 import { configRouter } from "./config";
 import { auditRouter } from "./audit";

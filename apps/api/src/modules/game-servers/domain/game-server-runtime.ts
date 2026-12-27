@@ -27,5 +27,8 @@ export interface GameServerRuntime {
   remove(server: GameServer, deleteData: boolean): Promise<void>;
   /** Null if there is nothing to measure. */
   statsOf(server: GameServer): Promise<ContainerStats | null>;
-  setStatus(server: GameServer, status: "provisioning" | "regenerating"): Promise<void>;
+  setStatus(
+    server: GameServer,
+    status: "provisioning" | "restoring" | "regenerating",
+  ): Promise<void>;
 }

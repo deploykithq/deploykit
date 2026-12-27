@@ -12,6 +12,7 @@ export class RestartGameServerHandler {
 
   async execute({ actor, serverId }: RestartGameServerCommand): Promise<void> {
     const server = await this.finder.findOperable(actor, serverId);
+    server.assertWorldInPlace();
     await this.runtime.restart(server);
     await this.audit.record(actor, server, "game_server.restart");
   }

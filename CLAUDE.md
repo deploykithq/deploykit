@@ -18,12 +18,12 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`) and `game-servers` (`gameServer.*`)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`) and `tasks` (`task.*` and its worker)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
 - **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, database, compose, template, server, user, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, webhook processing, log streaming, metrics collection, notifications
-- **`workers/`** — BullMQ workers: deploy, compose-deploy, backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
+- **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)
 - **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
@@ -285,6 +285,11 @@ running server. v1 runs on the **local daemon only**.
   (`isDestructiveChange`). Mutating mods is `operatorProcedure` **and**
   project `canOperate`. `apply` is a reserved tRPC name, hence
   `mods.applyChanges`.
+- **Nothing touches a server whose world is being replaced.** While it is
+  `restoring` or `regenerating`, start, stop, restart, update and delete refuse
+  (`assertWorldInPlace`); a restore sets the status when it is asked for, not
+  when its job starts. `releaseAbandoned` in the worker frees a server whose
+  job died, or it would refuse everything forever.
 - **Regenerate world.** A game's optional `world` block names the paths that
   are its world (never `.`: a volume also holds mods and configs) and the
   creation variables (seed, size) that may be set again then, though they are
@@ -324,8 +329,11 @@ other kind may.
 run (which has no task) is still attributable to a service, and history
 survives the deletion of the task that produced it (`task_id` is SET NULL,
 `task_name` and `command` are snapshots). So is `timeout_seconds`: editing a
-task must not retime a run already in flight. `services/task-runner.ts` keeps
+task must not retime a run already in flight. `RunExecutor` keeps
 the 50 newest runs per task, or per service for ad-hoc runs.
+
+The use cases, the worker and the runner are in `modules/tasks`;
+`infrastructure/runtime/one-off-spec.ts` builds the container.
 
 **Every run is a new container from the service's image** — never a `docker
 exec` into the live one — so a command works with the app stopped, keeps a long

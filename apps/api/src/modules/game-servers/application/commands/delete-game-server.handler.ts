@@ -16,6 +16,7 @@ export class DeleteGameServerHandler {
 
   async execute({ actor, serverId, deleteData }: DeleteGameServerCommand): Promise<void> {
     const { server } = await this.finder.find(actor, serverId, "admin");
+    server.assertWorldInPlace();
     await this.schedule.remove(server.id);
     await this.runtime.remove(server, deleteData);
     await this.servers.delete(server.id);

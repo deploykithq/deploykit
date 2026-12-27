@@ -1,0 +1,107 @@
+import { DomainError } from "../../../../shared/domain/errors";
+import { Task } from "../../domain/task.entity";
+import { TaskRun } from "../../domain/task-run.entity";
+
+import type { CommandRunner } from "../../domain/command-runner";
+import type { CronCalendar } from "../../domain/cron-calendar";
+import type { RunEvents } from "../../domain/run-events";
+import type { RunOutputs } from "../../domain/run-output";
+import type { TaskRepository } from "../../domain/task.repository";
+import type { TaskState } from "../../domain/task.entity";
+import type { TaskRunRepository } from "../../domain/task-run.repository";
+import type { CommandResult, TaskRunState } from "../../domain/task-run.entity";
+
+/** The module's ports without a database, Docker or Redis, for unit tests. */
+
+export class InMemoryTaskRepository implements TaskRepository {
+  readonly rows = new Map<string, TaskState>();
+
+  async findById(id: string) {
+    const row = this.rows.get(id);
+    return row ? new Task(row) : null;
+  }
+
+  async listOf() {
+    return [...this.rows.values()].map((row) => new Task(row));
+  }
+
+  async save(task: Task) {
+    this.rows.set(task.id, task.toState());
+  }
+
+  async delete(id: string) {
+    this.rows.delete(id);
+  }
+
+  async recordOutcome(taskId: string, lastStatus: string) {
+    this.rows.set(taskId, { ...this.rows.get(taskId)!, lastStatus });
+  }
+}
+
+export class InMemoryTaskRunRepository implements TaskRunRepository {
+  readonly rows = new Map<string, TaskRunState>();
+
+  async findById(id: string) {
+    const row = this.rows.get(id);
+    return row ? new TaskRun(row) : null;
+  }
+
+  async save(run: TaskRun) {
+    this.rows.set(run.id, run.toState());
+  }
+
+  async isRunning(taskId: string, exceptId?: string) {
+    return [...this.rows.values()].some(
+      (row) => row.taskId === taskId && row.status === "running" && row.id !== exceptId,
+    );
+  }
+
+  async prune() {}
+}
+
+/** Prints `prints`, then gives `result` or fails with it. */
+export class ScriptedRunner implements CommandRunner {
+  readonly ran: string[] = [];
+  prints: string[] = [];
+  result: CommandResult | Error = { exitCode: 0, containerId: "c", timedOut: false };
+
+  async run(run: TaskRun, print: (text: string) => void) {
+    this.ran.push(run.toState().command);
+    this.prints.forEach(print);
+    if (this.result instanceof Error) throw this.result;
+    return this.result;
+  }
+}
+
+export const plainOutputs: RunOutputs = {
+  open() {
+    let output = "";
+    return {
+      print: (text) => void (output += text),
+      close: () => ({ output, outputTruncated: false }),
+    };
+  },
+};
+
+export class RecordingEvents implements RunEvents {
+  readonly told: string[] = [];
+
+  finished(run: TaskRun) {
+    this.told.push(`finished ${run.status}`);
+  }
+
+  async failed(run: TaskRun) {
+    this.told.push(`failed ${run.status}`);
+  }
+}
+
+/** Only knows "daily". */
+export const simpleCalendar: CronCalendar = {
+  assertValid(cron) {
+    if (cron !== "daily") throw new DomainError("BAD_REQUEST", `Bad cron ${cron}`);
+  },
+  next(cron) {
+    this.assertValid(cron, "UTC");
+    return [new Date(0)];
+  },
+};
