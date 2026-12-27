@@ -740,7 +740,8 @@ describe("logs", () => {
     expect(h.logOptions["c-app"]).toMatchObject({
       since: Date.UTC(2027, 0, 10, 12, 0, 1, 123) / 1000,
     });
-    expect(h.logOptions["c-db"]).toMatchObject({ tail: 50 });
+    // Of one with nothing stored, how it started counts too.
+    expect(h.logOptions["c-db"]).toMatchObject({ tail: 1000 });
     expect(h.logOptions["c-db"].since).toBeUndefined();
     h.streams["c-app"].emit("data", Buffer.concat([line(1), line(2)]));
     expect(h.sent.filter(([what]) => what === "log")).toHaveLength(1);
@@ -754,6 +755,60 @@ describe("logs", () => {
     expect((await kept()).map(({ message }) => message)).toEqual(["1", "2", "3"]);
   });
 
+  it("are whole, however Docker cuts them", async () => {
+    await tick("logs");
+    const all = Buffer.concat([
+      frame("2027-01-10T12:00:01Z año\n"),
+      frame("2027-01-10T12:00:02Z second\n", 2),
+      frame("2027-01-10T12:00:03Z third\n"),
+    ]);
+    for (const byte of all) h.streams["c-app"].emit("data", Buffer.from([byte]));
+    await flush();
+    await vi.waitFor(async () => expect(await kept()).toHaveLength(3));
+    expect((await kept()).map(({ message, stream }) => [message, stream])).toEqual([
+      ["año", "stdout"],
+      ["second", "stderr"],
+      ["third", "stdout"],
+    ]);
+  });
+
+  it("of a container with a TTY, which have no frames, are kept by line", async () => {
+    await tick("logs");
+    h.streams["c-app"].emit("data", Buffer.from("2027-01-10T12:00:01Z one\r\n2027-01-10T12:"));
+    h.streams["c-app"].emit("data", Buffer.from("00:02Z two\r\n2027-01-10T12:00:03Z last"));
+    h.streams["c-app"].emit("end");
+    await tick("logs"); // Followed again, for the next test to close it.
+    await flush();
+    await vi.waitFor(async () => expect(await kept()).toHaveLength(3));
+    expect((await kept()).map(({ message }) => message)).toEqual(["one", "two", "last"]);
+  });
+
+  it("are kept even if one has a character PostgreSQL refuses", async () => {
+    await tick("logs");
+    h.streams["c-app"].emit("data", frame("2027-01-10T12:00:01Z a\0b\n"));
+    h.streams["c-db"].emit("data", frame("2027-01-10T12:00:02Z quiet\n"));
+    await flush();
+    await vi.waitFor(async () => expect(await kept()).toHaveLength(2));
+    expect((await kept()).map(({ message }) => message)).toEqual(["ab", "quiet"]);
+  });
+
+  it("of a quiet service are not lost because another prints too much", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await tick("logs");
+    h.streams["c-app"].emit("data", frame("2027-01-10T12:00:00Z quiet\n"));
+    for (let i = 0; i < 5010; i++) {
+      h.streams["c-game"].emit("data", frame(`2027-01-10T12:00:01Z ${i}\n`));
+    }
+    await flush();
+    await vi.waitFor(async () => expect(await kept()).toHaveLength(5000));
+    const lines = await kept();
+    expect(lines[0]).toMatchObject({ serviceId: id.app, message: "quiet" });
+    // The newest ones of the noisy one.
+    expect(lines.some(({ message }) => message === "5009")).toBe(true);
+    expect(lines.some(({ message }) => message === "0")).toBe(false);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Dropped 11 log line(s)"));
+  });
+
   it("are followed once, even if asked for twice at the same time", async () => {
     await Promise.all([logs.ensureLogStream("c-old"), logs.ensureLogStream("c-old")]);
     expect(opened()).toEqual(["c-old"]);
@@ -764,6 +819,7 @@ describe("logs", () => {
     await logs.ensureLogStream("c-old");
     h.streams["c-old"].emit("data", frame("2027-01-10T12:00:00Z hi"));
     expect(h.sent).toContainEqual(["log", "c-old", "2027-01-10T12:00:00Z hi"]);
+    expect(h.logOptions["c-old"]).toMatchObject({ tail: 50 });
     expect(logs.isCollected("c-old")).toBe(false);
     await flush();
     expect(await kept()).toEqual([]);

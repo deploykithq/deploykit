@@ -109,9 +109,15 @@ export interface ImageHost {
   getImageVolumes(image: string): Promise<string[]>;
 }
 
-/** Runs a command in a container of its own, which is gone afterwards. */
+/**
+ * Runs a command in a container of its own, which is gone afterwards along with
+ * the anonymous volumes its image declares. Only these: those of any other
+ * container may hold somebody's data.
+ */
 export interface OneOffRunner {
   runOneOff(spec: OneOffSpecI, onLog: (chunk: string) => void): Promise<OneOffResultI>;
+  /** For one that was left running. */
+  removeOneOff(name: string): Promise<void>;
 }
 
 /** Docker on a machine, this one or another: both do all of it alike. */

@@ -207,7 +207,7 @@ export class LocalComposeRunner implements ComposeRunnerI {
       // Killing the Compose client does not stop the command. At once, as the
       // client may not be gone until its container is.
       onTimeout: () => {
-        removal = run("docker", ["rm", "-f", name], { timeoutMs: 60_000 }).catch(() => {});
+        removal = run("docker", ["rm", "-f", "-v", name], { timeoutMs: 60_000 }).catch(() => {});
       },
     });
     await removal;

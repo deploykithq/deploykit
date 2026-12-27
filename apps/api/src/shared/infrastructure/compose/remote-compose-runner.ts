@@ -137,7 +137,7 @@ export class RemoteComposeRunner implements ComposeRunnerI {
     } catch (err) {
       if (err instanceof SshTimeoutError) {
         // Hanging up stops nothing there: the command goes on by itself.
-        await this.exec(`${this.sudo}docker rm -f ${name}`, 60_000).catch(() => {});
+        await this.exec(`${this.sudo}docker rm -f -v ${name}`, 60_000).catch(() => {});
         return { exitCode: -1, containerId: null, timedOut: true };
       }
       throw err;

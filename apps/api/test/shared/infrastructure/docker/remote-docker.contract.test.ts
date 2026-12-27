@@ -208,6 +208,14 @@ describe("one container", () => {
     expect(await docker.getStats("c")).toBeNull();
   });
 
+  it("takes its anonymous volumes with it only if it ran a one-off command", async () => {
+    const docker = await connect();
+    await docker.removeOneOff("dk-oneoff-1");
+    expect(server.commands.at(-1)).toMatch(/docker stop .*docker rm -f -v 'dk-oneoff-1'/);
+    await docker.stopAndRemove("c");
+    expect(server.commands.at(-1)).not.toContain("-v");
+  });
+
   it("tells about itself", async () => {
     const mounts = [{ Name: "v", Source: "/s", Destination: "/d", RW: false }];
     answers = {

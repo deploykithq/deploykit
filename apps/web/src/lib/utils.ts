@@ -12,6 +12,10 @@ const formatBytes = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 };
 
+/** Whether a deployment has not ended yet. */
+const isDeploying = ({ status }: { status: string }): boolean =>
+  status === "queued" || status === "building" || status === "deploying";
+
 const timeAgo = (date: string | Date): string => {
   const now = new Date();
   const d = new Date(date);
@@ -42,4 +46,4 @@ const downloadTextFile = (
   setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
-export { cn, formatBytes, timeAgo, downloadTextFile };
+export { cn, formatBytes, isDeploying, timeAgo, downloadTextFile };

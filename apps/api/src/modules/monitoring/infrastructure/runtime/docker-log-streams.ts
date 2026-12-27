@@ -3,8 +3,10 @@ import { and, desc, eq } from "drizzle-orm";
 import { docker } from "@/shared/infrastructure/docker/docker-daemon";
 import { emitContainerLog } from "@/shared/infrastructure/realtime/socket";
 import { db } from "@/db/index";
-import { containerLogs, type NewContainerLogRowT } from "@/db/schema/index";
+import { containerLogs } from "@/db/schema/index";
 import { redactSecrets } from "@/shared/infrastructure/security/redact";
+import { LogBuffer } from "./log-buffer";
+import { LogSplitter, type LogPiece } from "./log-splitter";
 
 import type { LogStreams } from "@/modules/monitoring/domain/log-streams";
 import type { ServiceType } from "@/modules/monitoring/domain/running-service";
@@ -50,11 +52,12 @@ const lastKept = new Map<string, Date>();
 
 // Lines recovered at most of what was printed while nobody was following.
 const MISSED_MAX = 1000;
+// Lines shown at first of a container that is only watched.
+const WATCHED_TAIL = 50;
 const LINE_MAX = 8000; // cap a single persisted line at 8 KB
 const LOG_BUFFER_MAX = Number(process.env.LOG_BUFFER_MAX) || 5000;
 
-let logBuffer: NewContainerLogRowT[] = [];
-let droppedSinceWarn = 0;
+const buffer = new LogBuffer(LOG_BUFFER_MAX);
 
 // Ensure a follow-stream exists for a container. If `meta` is provided, lines are
 // persisted; calling again with meta upgrades a previously live-only stream.
@@ -92,39 +95,42 @@ const openStream = async (containerId: string, meta?: StreamMeta): Promise<void>
       stdout: true,
       stderr: true,
       timestamps: true,
-      ...(since ? { since: since.getTime() / 1000, tail: MISSED_MAX } : { tail: 50 }),
+      // One that is new has already printed how it started.
+      tail: meta ? MISSED_MAX : WATCHED_TAIL,
+      ...(since && { since: since.getTime() / 1000 }),
     });
 
     activeStreams.set(containerId, stream);
 
-    stream.on("data", (chunk: Buffer) => {
-      const frames = demuxChunk(chunk);
-      for (const frame of frames) {
-        if (!frame.text.trim()) continue;
-        const { ts, text } = parseDockerLine(frame.text);
-        // Docker counts from `since`, that line included.
-        if (since && ts <= since) continue;
-        // Live tail: emit the raw line (with timestamp prefix) — unchanged.
-        emitContainerLog(containerId, frame.text);
+    const keep = (piece: LogPiece): void => {
+      if (!piece.text.trim()) return;
+      const { ts, text } = parseDockerLine(piece.text);
+      // Docker counts from `since`, that line included.
+      if (since && ts <= since) return;
+      // Live tail: emit the raw line (with timestamp prefix) — unchanged.
+      emitContainerLog(containerId, piece.text);
 
-        // Persist (only if this container has persistence metadata).
-        const m = streamMeta.get(containerId);
-        if (m) {
-          lastKept.set(containerId, ts);
-          bufferLog({
-            serviceId: m.serviceId,
-            serviceType: m.serviceType,
-            containerId,
-            stream: frame.stream,
-            level: parseLogLevel(text),
-            message: redactSecrets(text).slice(0, LINE_MAX),
-            timestamp: ts,
-          });
-        }
-      }
-    });
+      // Persist (only if this container has persistence metadata).
+      const m = streamMeta.get(containerId);
+      if (!m) return;
+      lastKept.set(containerId, ts);
+      buffer.add({
+        serviceId: m.serviceId,
+        serviceType: m.serviceType,
+        containerId,
+        stream: piece.stream,
+        level: parseLogLevel(text),
+        // PostgreSQL refuses a NUL, and every line stored along with it.
+        message: redactSecrets(text.replaceAll("\0", "")).slice(0, LINE_MAX),
+        timestamp: ts,
+      });
+    };
+
+    const splitter = new LogSplitter();
+    stream.on("data", (chunk: Buffer) => splitter.push(chunk).forEach(keep));
 
     stream.on("end", () => {
+      splitter.end().forEach(keep);
       activeStreams.delete(containerId);
     });
 
@@ -151,28 +157,15 @@ const stopLogStream = (containerId: string): void => {
 // metadata). Used so a UI unsubscribe doesn't tear down a collected stream.
 const isCollected = (containerId: string): boolean => streamMeta.has(containerId);
 
-const bufferLog = (row: NewContainerLogRowT): void => {
-  if (logBuffer.length >= LOG_BUFFER_MAX) {
-    // Backpressure: drop the oldest lines so a noisy container can't OOM us.
-    logBuffer.shift();
-    droppedSinceWarn++;
-  }
-  logBuffer.push(row);
-};
-
 // Flush buffered lines to the DB in chunks. Safe to call concurrently-ish:
-// we swap the buffer out first so new lines accumulate while we insert.
+// taking them empties the buffer, so new lines accumulate while we insert.
 const flushLogBuffer = async (): Promise<void> => {
-  if (droppedSinceWarn > 0) {
+  const { lines: pending, dropped } = buffer.take();
+  if (dropped > 0) {
     console.warn(
-      `[logs] Dropped ${droppedSinceWarn} log line(s) due to buffer overflow (LOG_BUFFER_MAX=${LOG_BUFFER_MAX})`,
+      `[logs] Dropped ${dropped} log line(s) due to buffer overflow (LOG_BUFFER_MAX=${LOG_BUFFER_MAX})`,
     );
-    droppedSinceWarn = 0;
   }
-  if (logBuffer.length === 0) return;
-
-  const pending = logBuffer;
-  logBuffer = [];
 
   const CHUNK = 1000;
   try {
@@ -184,51 +177,6 @@ const flushLogBuffer = async (): Promise<void> => {
     // Drop on failure rather than re-queue — avoids unbounded growth if the
     // DB is unhealthy; the live tail is unaffected.
   }
-};
-
-interface Frame {
-  text: string;
-  stream: "stdout" | "stderr";
-}
-
-// Demux a Docker multiplexed stream chunk into frames. The 8-byte header's first
-// byte is the stream type (1=stdout, 2=stderr); bytes 4-7 are the payload size.
-const demuxChunk = (chunk: Buffer): Frame[] => {
-  const frames: Frame[] = [];
-  let offset = 0;
-
-  while (offset < chunk.length) {
-    if (offset + 8 > chunk.length) {
-      // Incomplete header, treat rest as raw text.
-      frames.push({
-        text: chunk.subarray(offset).toString("utf-8"),
-        stream: "stdout",
-      });
-      break;
-    }
-
-    const streamType = chunk[offset] === 2 ? "stderr" : "stdout";
-    const size = chunk.readUInt32BE(offset + 4);
-    offset += 8;
-
-    if (size === 0) continue;
-
-    if (offset + size > chunk.length) {
-      frames.push({
-        text: chunk.subarray(offset).toString("utf-8"),
-        stream: streamType,
-      });
-      break;
-    }
-
-    frames.push({
-      text: chunk.subarray(offset, offset + size).toString("utf-8"),
-      stream: streamType,
-    });
-    offset += size;
-  }
-
-  return frames;
 };
 
 // Split Docker's RFC3339 timestamp prefix from the log text. With timestamps:true

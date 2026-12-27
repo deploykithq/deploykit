@@ -36,6 +36,7 @@ export const useApplicationActions = ({
   const deploy = trpc.application.deploy.useMutation({
     onSuccess: () => {
       invalidate();
+      utils.application.deployments.invalidate({ id: applicationId });
       setActiveTab("deployments");
     },
   });

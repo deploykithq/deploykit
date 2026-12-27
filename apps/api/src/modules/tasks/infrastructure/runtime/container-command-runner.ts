@@ -37,7 +37,7 @@ export class ContainerCommandRunner implements CommandRunner {
         ? query.applications.findFirst({ where: eq(applications.id, id), columns })
         : query.databases.findFirst({ where: eq(databases.id, id), columns }));
       const { docker } = await getDockerForServer(service?.serverId);
-      await docker.stopAndRemove(oneOffName(run.id));
+      await docker.removeOneOff(oneOffName(run.id));
     } catch {
       // It had ended, or its server is out of reach.
     }

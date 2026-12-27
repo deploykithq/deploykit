@@ -16,7 +16,9 @@ export class RemoteWorkspace implements Workspace {
     private readonly print: Print,
   ) {
     this.builder = new RemoteBuilder(shell);
-    this.root = `/tmp/deploykit-builds/${deploymentId}`;
+    // Not in a folder for all of them: it would belong to the first SSH user
+    // who deploys, and any other could not write in it.
+    this.root = `/tmp/deploykit-build-${deploymentId}`;
   }
 
   async clone(options: CloneOptions): Promise<Commit> {

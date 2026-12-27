@@ -21,7 +21,7 @@ vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: (id: string) => ({
       stop: async () => void h.done.push(`stop ${id}`),
-      remove: async () => void h.done.push(`remove ${id}`),
+      remove: async ({ v }: any) => void h.done.push(`remove ${id}${v ? " and volumes" : ""}`),
       start: async () => void h.done.push(`start ${id}`),
       inspect: async () => ({
         Config: { Image: "i", Env: ["A=1"], Labels: { l: "1" } },
@@ -56,7 +56,7 @@ vi.mock("@/shared/infrastructure/docker/docker-daemon", () => ({
         },
         wait: () => h.wait!(),
         kill: async () => void h.done.push(`kill ${id}`),
-        remove: async () => void h.done.push(`remove ${id}`),
+        remove: async ({ v }: any) => void h.done.push(`remove ${id}${v ? " and volumes" : ""}`),
       };
     },
   },
@@ -165,7 +165,7 @@ describe("a one-off command", () => {
     const result = await docker.runOneOff(spec, (text) => (printed += text));
     expect(result).toEqual({ exitCode: 3, containerId: "new-one", timedOut: false });
     expect(printed).toBe("printed");
-    expect(h.done.at(-1)).toBe("remove new-one");
+    expect(h.done.at(-1)).toBe("remove new-one and volumes");
     expect(h.created[0].HostConfig).toMatchObject({ RestartPolicy: { Name: "no" } });
     expect(h.created[0].HostConfig.PortBindings).toBeUndefined();
   });
@@ -180,9 +180,15 @@ describe("a one-off command", () => {
     });
   });
 
+  it("left behind is removed with its volumes; any other container keeps them", async () => {
+    await docker.removeOneOff("one");
+    await docker.stopAndRemove("db");
+    expect(h.done).toEqual(["stop one", "remove one and volumes", "stop db", "remove db"]);
+  });
+
   it("explains that the image has no shell, and leaves nothing", async () => {
     h.startFails = new Error("OCI runtime create failed");
     await expect(docker.runOneOff(spec, () => {})).rejects.toThrow("no /bin/sh");
-    expect(h.done.at(-1)).toBe("remove new-one");
+    expect(h.done.at(-1)).toBe("remove new-one and volumes");
   });
 });

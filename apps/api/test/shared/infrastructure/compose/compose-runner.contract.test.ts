@@ -131,7 +131,7 @@ describe("here", () => {
     expect(h.killed).toBe(1);
     // Killing the client does not stop the container.
     const [, timedOut, removal] = h.spawned.map(({ args }) => args);
-    expect(removal).toEqual(["rm", "-f", timedOut![timedOut!.indexOf("--name") + 1]]);
+    expect(removal).toEqual(["rm", "-f", "-v", timedOut![timedOut!.indexOf("--name") + 1]]);
   });
 
   it("writes a stack, and deletes it", async () => {
@@ -204,7 +204,7 @@ describe("on another machine", () => {
     expect(await runner.runOneOff(oneOff(undefined, 300))).toMatchObject({ timedOut: true });
     const [, timedOut, removal] = words();
     const name = timedOut![timedOut!.indexOf("--name") + 1];
-    expect(removal).toEqual(["sudo", "docker", "rm", "-f", name]);
+    expect(removal).toEqual(["sudo", "docker", "rm", "-f", "-v", name]);
     // Within double quotes too, `$HOME` is for the shell of the container.
     expect(server.commands[0]).toContain(`-lc 'echo "it'"'"'s" $HOME'`);
   });

@@ -235,10 +235,10 @@ export class RemoteDocker implements DockerHost {
   }
 
   /** Does not mind if they are not there. `names` are already escaped. */
-  private async remove(names: string, stopFlags = ""): Promise<void> {
+  private async remove(names: string, stopFlags = "", rmFlags = ""): Promise<void> {
     const { sudo } = this.shell;
     await this.shell.docker(
-      `stop ${stopFlags}${names} 2>/dev/null; ${sudo}docker rm -f ${names} 2>/dev/null || true`,
+      `stop ${stopFlags}${names} 2>/dev/null; ${sudo}docker rm -f ${rmFlags}${names} 2>/dev/null || true`,
       90_000,
     );
   }
@@ -307,6 +307,10 @@ export class RemoteDocker implements DockerHost {
       argv,
       opts,
     );
+  }
+
+  removeOneOff(name: string): Promise<void> {
+    return this.remove(shellEscape(name), "-t 10 ", "-v ");
   }
 
   /**

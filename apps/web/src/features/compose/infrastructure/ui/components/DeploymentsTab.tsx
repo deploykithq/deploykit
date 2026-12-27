@@ -6,9 +6,10 @@ import { LogViewer } from "@application/infrastructure/ui/components/LogViewer";
 
 import { useDeployLogs } from "@lib/socket";
 import { trpc } from "@lib/trpc";
-import { cn, timeAgo } from "@lib/utils";
+import { cn, isDeploying, timeAgo } from "@lib/utils";
 
 import { STATUS_ICONS } from "@application/infrastructure/ui/constants/application.constants";
+import { DEPLOYING_REFETCH_MS } from "@compose/infrastructure/ui/constants/compose.constants";
 
 interface DeploymentsTabPropsI {
   composeId: string;
@@ -23,9 +24,21 @@ interface DeploymentsTabPropsI {
  */
 export const DeploymentsTab: React.FC<DeploymentsTabPropsI> = memo(
   function DeploymentsTab({ composeId }) {
-    const { data: deploymentsList } = trpc.compose.deployments.useQuery({
-      id: composeId,
-    });
+    const utils = trpc.useUtils();
+    const { data: deploymentsList } = trpc.compose.deployments.useQuery(
+      { id: composeId },
+      {
+        // Mientras haya un despliegue en curso se sondea; el resto, no.
+        refetchInterval: (query) =>
+          query.state.data?.some(isDeploying) ? DEPLOYING_REFETCH_MS : false,
+      },
+    );
+
+    // La cabecera muestra el estado del stack, que cambia con el suyo.
+    const latestStatus = deploymentsList?.[0]?.status;
+    useEffect(() => {
+      if (latestStatus) utils.compose.byId.invalidate({ id: composeId });
+    }, [latestStatus, composeId, utils]);
 
     const [selectedDeployId, setSelectedDeployId] = useState<string | null>(
       null,
@@ -34,9 +47,7 @@ export const DeploymentsTab: React.FC<DeploymentsTabPropsI> = memo(
     // Al entrar desde el botón de deploy, abrir el despliegue en curso.
     useEffect(() => {
       if (selectedDeployId || !deploymentsList?.length) return;
-      const active = deploymentsList.find(
-        (d) => d.status === "queued" || d.status === "deploying",
-      );
+      const active = deploymentsList.find(isDeploying);
       if (active) setSelectedDeployId(active.id);
     }, [deploymentsList, selectedDeployId]);
 

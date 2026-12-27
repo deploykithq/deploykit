@@ -890,7 +890,7 @@ describe("on a remote server", () => {
     await configure({ envVars: await environment({ A: "1" }), rootDirectory: "node" });
     await configure({ buildArgs: { ARG: "v" }, dockerfilePath: "D", scanEnabled: true });
     expect(await run()).toBe("ok");
-    const path = `/tmp/deploykit-builds/${deploymentId}`;
+    const path = `/tmp/deploykit-build-${deploymentId}`;
     const image = `deploykit/web:${"b".repeat(12)}`;
     expect(call("remote clone")).toEqual([
       { url: repository, branch: "main", destPath: path, token: undefined },
@@ -915,7 +915,7 @@ it("what was cloned on a remote server is deleted even if it cannot be built", a
   await configure({ envVars: await environment({ A: "1" }) });
   h.fail = { "remote build": new Error("no space") };
   expect(await run()).toBe("no space");
-  expect(call("remote cleanup")).toEqual([`/tmp/deploykit-builds/${deploymentId}`]);
+  expect(call("remote cleanup")).toEqual([`/tmp/deploykit-build-${deploymentId}`]);
 });
 
 describe("a deployment that fails", () => {

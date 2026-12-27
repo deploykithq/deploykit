@@ -356,6 +356,12 @@ export class LocalDocker implements DockerHost {
     return execInLocalContainer(containerId, argv, opts);
   }
 
+  async removeOneOff(name: string): Promise<void> {
+    const container = docker.getContainer(name);
+    await container.stop({ t: 10 }).catch(() => {});
+    await container.remove({ force: true, v: true });
+  }
+
   /**
    * Env goes through the Docker API rather than a `-e` flag, so a service's
    * secrets never appear in the host's process list. AutoRemove is off because
@@ -410,7 +416,7 @@ export class LocalDocker implements DockerHost {
       // behind in "created" state — holding its name against a retry.
       stdout.destroy();
       stderr.destroy();
-      await container.remove({ force: true }).catch(() => {});
+      await container.remove({ force: true, v: true }).catch(() => {});
       throw new Error(explainStartFailure(err, spec.image));
     }
 
@@ -431,7 +437,7 @@ export class LocalDocker implements DockerHost {
       clearTimeout(timer);
       stdout.destroy();
       stderr.destroy();
-      await container.remove({ force: true }).catch(() => {});
+      await container.remove({ force: true, v: true }).catch(() => {});
     }
   }
 }

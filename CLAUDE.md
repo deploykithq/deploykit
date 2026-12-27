@@ -163,6 +163,8 @@ it. Rules that are easy to break:
 
 - **The application is read again once it is built**: building takes minutes,
   and what was edited meanwhile must count.
+- **A remote checkout has no folder shared with others** in `/tmp`: it would
+  belong to the first SSH user who deploys, and no other could write in it.
 - **A checkout is always discarded**, on a remote server too: its `.env` holds
   the decrypted environment. The clone token is taken out of `.git/config`,
   which ends up in the build context.
@@ -194,6 +196,9 @@ Work the API repeats by itself goes through `repeat` / `repeatDaily`
   stored is lost.
 - **A log stream goes on after the last line stored** (`lastKeptOf` in
   `docker-log-streams.ts`); with a plain `tail` every restart keeps lines twice.
+- **What Docker streams arrives cut anywhere**: `LogSplitter` keeps what is
+  incomplete for the next chunk. One line PostgreSQL refuses (a NUL) loses the
+  whole batch, everybody's.
 - **A failure must be logged** (`forEachService`). `Promise.allSettled` with
   nobody reading it hid that no history was ever stored.
 
@@ -481,6 +486,10 @@ run --rm --env-file` over SSH); stack services go through `docker compose run
 with `DK_DB_*` exported and the tool's own password variable (`PGPASSWORD`,
 `MYSQL_PWD`, `REDISCLI_AUTH`) set, and the data volume is deliberately not
 mounted.
+
+**A one-off container is removed with its anonymous volumes** (`v: true`,
+`removeOneOff`), or each run of a database command would leave one. Never do that
+to any other container: they may hold somebody's data.
 
 **Killing the client does not stop the command.** `docker compose run`, here or
 over SSH, leaves its container working, so a stack's one-off has a name
