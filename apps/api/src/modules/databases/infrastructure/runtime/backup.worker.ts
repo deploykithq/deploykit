@@ -1,10 +1,10 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../lib/redis";
+import { redis } from "../../../../shared/infrastructure/redis/redis";
 
 import type { RunBackupHandler } from "../../application/jobs/run-backup.handler";
 
-/** The queue tries a failed backup again: see `backupQueue` in `lib/redis.ts`. */
+/** The queue tries a failed backup again: see `backup-queue.ts`. */
 export const startWorker = (backup: RunBackupHandler): void => {
   const worker = new Worker<{ databaseId: string }>(
     "backup",

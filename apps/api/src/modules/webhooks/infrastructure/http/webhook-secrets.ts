@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { eq } from "drizzle-orm";
 
 import { githubApps } from "../../../../db/schema/index";
-import { decrypt } from "../../../../lib/encryption";
+import { decrypt } from "../../../../shared/infrastructure/security/encryption";
 
 import type { DB } from "../../../../db/index";
 import type { WebhookTokens } from "../../domain/webhook-tokens";

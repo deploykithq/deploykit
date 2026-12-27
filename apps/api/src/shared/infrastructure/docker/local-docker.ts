@@ -1,6 +1,6 @@
 import { PassThrough } from "stream";
 
-import { connectToNetwork, docker, ensureNetwork } from "../../../lib/docker";
+import { connectToNetwork, docker, ensureNetwork } from "./docker-daemon";
 import { execInLocalContainer } from "./container-exec";
 import { usageIn } from "./container-usage";
 import { deployApp, SHARED_NETWORK } from "./deploy-app";

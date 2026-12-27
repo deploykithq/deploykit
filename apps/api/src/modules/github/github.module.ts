@@ -4,8 +4,8 @@
  */
 import { db } from "../../db/index";
 import { invalidateRepositoryCache } from "./infrastructure/runtime/github-app";
-import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { aesSecretBox as secretBox } from "../../shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { projectAccess } from "../projects/projects.api";
 import { AppRegistrar } from "./application/app-registrar";
 import { CompleteManifestHandler } from "./application/commands/complete-manifest.handler";

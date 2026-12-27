@@ -1,9 +1,9 @@
 import { PassThrough } from "stream";
 
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { GAME_NETWORK } from "./game-isolation";
-import { emitContainerLog } from "../../../../lib/socket";
-import { decryptEnvVars } from "../../../../lib/encryption";
+import { emitContainerLog } from "../../../../shared/infrastructure/realtime/socket";
+import { decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import { rconExec, RconError } from "./rcon";

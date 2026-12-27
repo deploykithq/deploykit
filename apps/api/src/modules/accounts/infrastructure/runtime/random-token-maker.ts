@@ -1,4 +1,4 @@
-import { generateApiToken } from "../../../../lib/api-tokens";
+import { generateApiToken } from "./api-tokens";
 
 import type { TokenMaker } from "../../domain/token-maker";
 

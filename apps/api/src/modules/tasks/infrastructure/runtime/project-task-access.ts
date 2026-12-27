@@ -2,7 +2,7 @@ import {
   getProjectRoleByAppId,
   getProjectRoleByComposeId,
   getProjectRoleByDbId,
-} from "../../../../lib/permissions";
+} from "../../../projects/projects.api";
 
 import type { TaskAccess } from "../../domain/task-access";
 

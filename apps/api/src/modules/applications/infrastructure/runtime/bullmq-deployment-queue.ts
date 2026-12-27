@@ -2,8 +2,8 @@ import {
   hasActiveDeployment,
   releaseDeployLock,
   tryAcquireDeployLock,
-} from "../../../../lib/deploy-lock";
-import { deployQueue } from "../../../../lib/redis";
+} from "../../../../shared/infrastructure/deployments/deploy-lock";
+import { deployQueue } from "./deploy-queue";
 
 import type { DeploymentQueue } from "../../domain/deployment-queue";
 

@@ -1,4 +1,4 @@
-import { getIO } from "../../../../lib/socket";
+import { getIO } from "../../../../shared/infrastructure/realtime/socket";
 
 import type { MetricsFeed } from "../../domain/metrics-feed";
 

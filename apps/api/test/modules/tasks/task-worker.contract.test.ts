@@ -49,12 +49,14 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  taskQueue: { getJobs: async () => [] },
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/lib/socket", () => ({
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) => ({ task: { getJobs: async () => [] } })[name] ?? {},
+}));
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
   emitTaskLog: (...args: unknown[]) => h.emitted.push(["log", ...args]),
   emitTaskStatus: (...args: unknown[]) => h.emitted.push(["status", ...args]),
 }));
@@ -130,7 +132,8 @@ const fire = (data: object) => h.process({ id: "1", data });
 
 beforeEach(async () => {
   await db.delete(projects);
-  const { encrypt, encryptEnvVars } = await import("../../../src/lib/encryption");
+  const { encrypt, encryptEnvVars } =
+    await import("../../../src/shared/infrastructure/security/encryption");
   [projectId] = (await db.insert(projects).values({ name: "p" }).returning()).map((p) => p.id) as [
     string,
   ];

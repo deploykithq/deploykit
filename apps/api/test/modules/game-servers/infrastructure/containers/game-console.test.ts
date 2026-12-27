@@ -10,7 +10,7 @@ import { PassThrough } from "stream";
 const execCalls: any[] = [];
 const emitted: string[] = [];
 
-vi.mock("../../../../../src/lib/docker", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({
       inspect: async () => ({ State: { Running: true } }),
@@ -34,10 +34,10 @@ vi.mock("../../../../../src/lib/docker", () => ({
     },
   },
 }));
-vi.mock("../../../../../src/lib/socket", () => ({
+vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({
   emitContainerLog: (_id: string, line: string) => emitted.push(line),
 }));
-vi.mock("../../../../../src/lib/encryption", () => ({ decryptEnvVars: () => ({}) }));
+vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({ decryptEnvVars: () => ({}) }));
 
 const { sendConsoleCommand } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-console");
 

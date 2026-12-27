@@ -1,12 +1,11 @@
-import { taskQueue } from "../../../../lib/redis";
-import { removeTaskSchedule, upsertTaskSchedule } from "../../../../lib/task-scheduler";
+import { scheduleTask, taskQueue, unscheduleTask } from "./task-queue";
 
 import type { RunQueue } from "../../domain/run-queue";
 import type { TaskSchedule } from "../../domain/task-schedule";
 
 export const bullmqTaskSchedule: TaskSchedule = {
-  apply: (task) => upsertTaskSchedule(task.toState()),
-  remove: (taskId) => removeTaskSchedule(taskId),
+  apply: (task) => scheduleTask(task.toState()),
+  remove: (taskId) => unscheduleTask(taskId),
 };
 
 export const bullmqRunQueue: RunQueue = {

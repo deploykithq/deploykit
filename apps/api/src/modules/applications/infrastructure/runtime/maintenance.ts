@@ -14,7 +14,7 @@
  * silently reopen an app that is meant to be closed.
  */
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
-import { buildTraefikLabels } from "../../../../lib/traefik";
+import { buildTraefikLabels } from "../../../../shared/infrastructure/docker/traefik-labels";
 
 const MAINTENANCE_IMAGE = "nginx:alpine";
 const MAINTENANCE_PRIORITY = 10_000;

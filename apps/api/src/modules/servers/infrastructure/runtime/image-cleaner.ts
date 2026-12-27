@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, max } from "drizzle-orm";
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { db } from "../../../../db/index";
 import { applications, deployments, servers } from "../../../../db/schema/index";
 import { builtImage } from "../../../../shared/domain/built-image";

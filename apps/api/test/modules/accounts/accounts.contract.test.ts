@@ -33,23 +33,23 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
+  isRateLimited: async (...args: unknown[]) => {
+    h.limited.push(args);
+    return h.isLimited;
+  },
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
+vi.mock("../../../src/modules/accounts/infrastructure/runtime/refresh-token-store", () => ({
   refreshTokenStore: {
     set: async (token: string, userId: string) => void h.sessions.set(token, userId),
     get: async (token: string) => h.sessions.get(token) ?? null,
     del: async (token: string) => void h.sessions.delete(token),
     revokeAll: async (userId: string, at: number) => void h.revoked.set(userId, at),
     revokedAt: async (userId: string) => h.revoked.get(userId) ?? 0,
-  },
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
-  isRateLimited: async (...args: unknown[]) => {
-    h.limited.push(args);
-    return h.isLimited;
   },
 }));
 // The real cost would take most of a second for each password.
@@ -253,6 +253,23 @@ describe("registering", () => {
 });
 
 describe("sessions", () => {
+  it("are not refused because the database is away: a 401 logs the web out", async () => {
+    const { accessToken } = await login();
+    const token = await as("viewer").apiToken.create({ name: "x", scope: "read" });
+    h.db = {
+      query: new Proxy({}, { get: () => ({ findFirst: () => Promise.reject(new Error("away")) }) }),
+    };
+    try {
+      await expect(bearer(accessToken)).rejects.toThrow("away");
+      await expect(bearer(token.token)).rejects.toThrow("away");
+      // Without asking the database it is known to be a bad one.
+      expect(await code((await bearer("nonsense")).auth.me())).toBe("UNAUTHORIZED");
+    } finally {
+      h.db = db;
+    }
+    expect(await code((await bearer(accessToken)).auth.me())).toBe("ok");
+  });
+
   it("start with the right password", async () => {
     const { user, accessToken, refreshToken } = await login();
     expect(user).toEqual(await publicRow(people.viewer.id));

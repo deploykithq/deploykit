@@ -32,7 +32,7 @@ vi.mock("drizzle-orm", async (orig) => ({
   ...(await orig<typeof import("drizzle-orm")>()),
   eq: (_col: unknown, key: string) => ({ __key: key }),
 }));
-vi.mock("../../../../../src/lib/encryption", () => ({
+vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({
   encrypt: (s: string) => `enc(${s})`,
   decrypt: (s: string) => s.replace(/^enc\((.*)\)$/, "$1"),
 }));

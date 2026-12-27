@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
 import { deployments } from "../../../../db/schema/index";
-import { emitDeployStatus } from "../../../../lib/socket";
-import { deploymentLog } from "../../../../shared/infrastructure/deployment-log";
+import { emitDeployStatus } from "../../../../shared/infrastructure/realtime/socket";
+import { deploymentLog } from "../../../../shared/infrastructure/deployments/deployment-log";
 
 import type { DB } from "../../../../db/index";
 import type { DeploymentReport, DeploymentReports } from "../../domain/deployment-reports";

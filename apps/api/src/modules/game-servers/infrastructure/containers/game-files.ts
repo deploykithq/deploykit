@@ -2,7 +2,7 @@ import * as path from "path";
 import { PassThrough, type Readable } from "stream";
 import tar from "tar-stream";
 
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { GAME_HARDENING } from "./game-isolation";
 import { DomainError } from "../../../../shared/domain/errors";
 

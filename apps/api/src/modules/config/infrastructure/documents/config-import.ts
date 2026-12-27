@@ -27,12 +27,10 @@ import {
   servers,
   users,
 } from "../../../../db/schema/index";
-import { assertValidCron, InvalidCronError } from "../../../../lib/cron";
-import { encrypt, encryptEnvVars, generatePassword } from "../../../../lib/encryption";
-import {
-  upsertBackupSchedule,
-  upsertTaskSchedule,
-} from "../../../../lib/task-scheduler";
+import { assertValidCron, InvalidCronError } from "../../../../shared/infrastructure/queue/cron";
+import { encrypt, encryptEnvVars, generatePassword } from "../../../../shared/infrastructure/security/encryption";
+import { scheduleBackups } from "../../../databases/databases.api";
+import { scheduleTask } from "../../../tasks/tasks.api";
 import { listComposeServices } from "../../../compose/compose.api";
 import { installationCanAccessRepo } from "../../../github/github.api";
 import {
@@ -989,10 +987,10 @@ const runImport = async (opts: RunImportOptsI): Promise<ImportPlanI> => {
   });
 
   // Redis, after the commit. Without these the cron patterns would only start
-  // firing after the next restart, when reconcileSchedules() runs.
-  for (const task of createdTasks) await upsertTaskSchedule(task);
+  // firing after the next restart, when they are restored.
+  for (const task of createdTasks) await scheduleTask(task);
   for (const database of createdDatabases)
-    if (database.backupEnabled) await upsertBackupSchedule(database);
+    if (database.backupEnabled) await scheduleBackups(database);
 
   // Re-link imported applications to this instance's GitHub App, by repo id.
   // Outside the transaction on purpose: it talks to GitHub, and a failure here

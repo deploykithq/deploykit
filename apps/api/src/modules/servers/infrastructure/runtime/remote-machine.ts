@@ -1,4 +1,4 @@
-import { shellEscape } from "../../../../lib/shell";
+import { shellEscape } from "../../../../shared/infrastructure/ssh/shell-escape";
 import { sshExec, sshTestConnection } from "../../../../shared/infrastructure/ssh/ssh-client";
 
 import type { SSHConnectionOpts } from "../../../../shared/infrastructure/ssh/ssh-client";

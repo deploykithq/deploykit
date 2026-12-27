@@ -38,18 +38,15 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
 }));
-vi.mock("../../../src/lib/docker", async (orig) => ({
-  ...(await orig<typeof import("../../../src/lib/docker")>()),
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", async (orig) => ({
+  ...(await orig<typeof import("../../../src/shared/infrastructure/docker/docker-daemon")>()),
   docker: {
     ping: async () => {
       if (!h.ping) throw new Error("no socket");
@@ -79,8 +76,8 @@ vi.mock("../../../src/modules/servers/infrastructure/runtime/image-cleaner", () 
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/lib/encryption");
-let keygen: typeof import("../../../src/lib/ssh-keygen");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
+let keygen: typeof import("../../../src/modules/servers/infrastructure/runtime/ssh-keygen");
 let pair: { privateKey: string; publicKey: string; fingerprint: string };
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
@@ -93,8 +90,8 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/lib/encryption");
-  keygen = await import("../../../src/lib/ssh-keygen");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
+  keygen = await import("../../../src/modules/servers/infrastructure/runtime/ssh-keygen");
   pair = keygen.generateKeyPair("ed25519", "me");
   for (const role of ROLES) {
     const [user] = await db

@@ -1,4 +1,4 @@
-import { shellEscape } from "../../../lib/shell";
+import { shellEscape } from "../ssh/shell-escape";
 import { RemoteShell } from "../ssh/remote-shell";
 import { SshTimeoutError } from "../ssh/ssh-client";
 import { execInRemoteContainer } from "./container-exec";

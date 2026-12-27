@@ -16,7 +16,7 @@ vi.mock("fs", async (orig) => ({
   ...(await orig<typeof import("fs")>()),
   existsSync: (path: string) => path === "/.dockerenv" && h.isContainer,
 }));
-vi.mock("../../../../../src/lib/docker", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({ inspect: async () => ({ NetworkSettings: { Networks: h.networks } }) }),
   },

@@ -30,8 +30,14 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({ redis: {}, deployQueue: {}, isRateLimited: vi.fn() }));
-vi.mock("../../../src/lib/docker", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: {},
+  isRateLimited: vi.fn(),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     listImages: async (options: unknown) => ((h.asked = options), h.images),
     getImage: (id: string) => ({

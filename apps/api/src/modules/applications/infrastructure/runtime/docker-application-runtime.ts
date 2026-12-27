@@ -1,4 +1,4 @@
-import { autoMapImageVolumes } from "../../../../lib/volumes";
+import { autoMapImageVolumes } from "./image-volumes";
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 
 import type {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { NOTIFICATION_EVENTS } from "../../../../../db/schema/index";
-import { isLiterallyPublicUrl } from "../../../../../lib/ssrf";
+import { isLiterallyPublicUrl } from "../../../../../shared/infrastructure/security/ssrf";
 
 const type = z.enum(["discord", "slack", "telegram", "email", "webhook"]);
 const events = z.array(z.enum(NOTIFICATION_EVENTS as unknown as [string, ...string[]])).min(1);

@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
   wait: undefined as undefined | (() => Promise<{ StatusCode: number }>),
   stream: undefined as any,
 }));
-vi.mock("../../../../src/lib/docker", () => ({
+vi.mock("../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   ensureNetwork: async (name: string) => void h.done.push(`network ${name}`),
   connectToNetwork: async (id: string, name: string) => void h.done.push(`connect ${id} ${name}`),
   docker: {

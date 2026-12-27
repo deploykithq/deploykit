@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../lib/redis";
+import { redis } from "../../../../shared/infrastructure/redis/redis";
 
 import type {
   DeploymentJob,

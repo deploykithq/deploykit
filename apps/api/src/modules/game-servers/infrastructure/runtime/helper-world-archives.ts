@@ -3,7 +3,7 @@ import * as path from "path";
 import { PassThrough } from "stream";
 import { pipeline } from "stream/promises";
 
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { ensureHelper, execIn, helperName, MOUNT_ROOT } from "../containers/game-files";
 import { gameBackupDir } from "../containers/game-server";
 import { toRow } from "../persistence/game-server.mapper";

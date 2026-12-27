@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 
-import { decrypt, encrypt } from "../../lib/encryption";
-import { parsePrivateKey } from "../../lib/ssh-keygen";
+import { decrypt, encrypt } from "../../shared/infrastructure/security/encryption";
+import { parsePrivateKey } from "../../modules/servers/servers.api";
 
 interface LegacyServerRowI {
   id: string;

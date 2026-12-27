@@ -3,8 +3,8 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { getProjectRole, getProjectRoleByDbId } from "../../lib/permissions";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { getProjectRole, getProjectRoleByDbId } from "../projects/projects.api";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { CreateDatabaseHandler } from "./application/commands/create-database.handler";
 import { DeleteBackupHandler } from "./application/commands/delete-backup.handler";
 import { DeleteDatabaseHandler } from "./application/commands/delete-database.handler";
@@ -54,3 +54,5 @@ export const databaseRouter = createDatabasesRouter({
 
 export const startBackupWorker = (): void =>
   startWorker(new RunBackupHandler(databases, files, news));
+
+export { restoreBackupSchedules } from "./infrastructure/runtime/backup-queue";

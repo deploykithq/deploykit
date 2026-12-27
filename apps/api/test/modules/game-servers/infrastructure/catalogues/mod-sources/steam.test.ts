@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  * belong to the game's Workshop app.
  */
 
-vi.mock("../../../../../../src/lib/redis", () => ({
+vi.mock("../../../../../../src/shared/infrastructure/redis/redis", () => ({
   redis: { get: vi.fn(async () => null), set: vi.fn(async () => "OK") },
 }));
 

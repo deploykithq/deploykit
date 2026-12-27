@@ -1,4 +1,4 @@
-import { decrypt } from "../../../../lib/encryption";
+import { decrypt } from "../../../../shared/infrastructure/security/encryption";
 import { getInstallationById, getInstallationToken } from "../../../github/github.api";
 
 /**

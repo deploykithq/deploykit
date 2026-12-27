@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  * so they are listed but not installable.
  */
 
-vi.mock("../../../../../../src/lib/redis", () => ({
+vi.mock("../../../../../../src/shared/infrastructure/redis/redis", () => ({
   redis: { get: vi.fn(async () => null), set: vi.fn(async () => "OK") },
 }));
 

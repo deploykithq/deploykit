@@ -8,9 +8,11 @@ import { gameSpecSchema } from "@deploykit/shared";
  */
 
 vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/lib/docker", () => ({ docker: {} }));
-vi.mock("../../../../../src/lib/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
-vi.mock("../../../../../src/lib/redis", () => ({ redis: {} }));
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
+vi.mock("../../../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: {},
+}));
 vi.mock("../../../../../src/shared/infrastructure/docker/docker-for-server", () => ({ getDockerForServer: vi.fn() }));
 
 const { resolveSafePath, parseStatLines, assertFileName, GameFilesError } = await import(

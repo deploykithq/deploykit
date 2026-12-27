@@ -19,10 +19,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
 - **`modules/`** — Business modules in clean architecture, one folder each (see below), which hold every router: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`, `template.*`), `game-servers` (`gameServer.*`, `settings.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) `accounts` (`auth.*`, `user.*`, `apiToken.*`), `notifications` (`notification.*`), `config` (`config.*`), `terminal` (the web shell, over Socket.IO) and `monitoring` (`metrics.*`, `logs.*`, `status.*`, `dashboard.*`, `audit.*`)
-- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`; and in `infrastructure/`, Docker (`docker/`), SSH (`ssh/`), `docker compose` (`compose/`) and the template registry (`registry/`)
+- **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`; and in `infrastructure/`, Docker (`docker/`), SSH (`ssh/`), `docker compose` (`compose/`), the template registry (`registry/`), Redis (`redis/`), queues and cron (`queue/`), Socket.IO (`realtime/`), what every request goes through (`http/`), encryption, SSRF and redaction (`security/`), the audit log (`audit/`) and what deployments share (`deployments/`)
 - **`routers/`** — `index.ts` assembles `appRouter` out of the modules' routers
 - **`db/schema/`** — Drizzle table definitions with relations
-- **`lib/`** — Utilities: AES-256-GCM encryption, audit logging, permissions, Redis client, Socket.IO init
 
 ### Modules (clean architecture)
 
@@ -45,7 +44,7 @@ modules/projects/
 
 Dependencies point inwards only: `infrastructure` → `application` → `domain`.
 The two inner layers import nothing but each other and their `shared/`
-counterparts — not even a type from `db/`, `lib/` or a package.
+counterparts — not even a type from `db/` or a package.
 `test/architecture.test.ts` fails otherwise.
 
 - **Domain** — entities hold the rules and change only through their methods;
@@ -61,14 +60,16 @@ counterparts — not even a type from `db/`, `lib/` or a package.
 - **Routers** pick the procedure builder, validate the DTO and run one handler.
 - **`<name>.api.ts`** is the only door of a module: others import it, never its
   insides. Only a `.module.ts`, or a file outside the modules, may also import
-  another `.module.ts`. `shared/` imports no module, and there is no `services/` folder: what
-  a file does belongs to a module or to `shared/`. The same test checks it.
+  another `.module.ts`. `shared/` imports no module. There is no `services/` or
+  `lib/` folder: what a file does belongs to a module or to a subject of
+  `shared/infrastructure/`. The same test checks it.
 - **`<name>.module.ts`** is the composition root, the only file that knows every
   layer. It replaces Nest's DI container: handlers are plain classes, called
   directly rather than through a command bus, which would lose tRPC's types.
 
 Tests live in `apps/api/test/`, never in `src/`, under the path of what they
-test (`src/lib/cron.ts` → `test/lib/cron.test.ts`). In-memory ports are in
+test (`src/shared/infrastructure/queue/cron.ts` →
+`test/shared/infrastructure/queue/cron.test.ts`). In-memory ports are in
 `test/modules/<name>/application/in-memory.ts` and helpers in `test/support/`.
 `tsconfig.json` checks the types of both folders; `tsconfig.build.json` builds
 only `src/`.
@@ -94,15 +95,15 @@ procedure builder in `trpc.ts`:
   privilege field) from client input** (e.g. `auth.updateProfile` accepts `email` only).
 
 **2. Project role** (`project_members.role`, per-project) — enforced **inside the handler**
-(or, in a module, inside the use case) via helpers in `lib/permissions.ts`, which
-re-exports them from `shared/domain/project-role.ts` and `modules/projects`:
+(or, in a module, inside the use case) via the lookups of
+`modules/projects/projects.api.ts` and the rules of `shared/domain/project-role.ts`:
 - `getProjectRole(user, projectId)` / `getProjectRoleByAppId(user, appId)` /
   `getProjectRoleByDbId(user, dbId)` / `getProjectRoleByComposeId(user, stackId)` →
   returns the effective role or `null` (no access).
   Global admins always resolve to `admin`.
 - Gate with `canView` (any member), `canOperate` (operator+), `isAdmin`, `canViewSecrets`
   (decrypt env vars / connection strings). For `serviceId`-keyed endpoints
-  (metrics/logs) use `canViewService` from `lib/socket-auth.ts`.
+  (metrics/logs) use `canViewService` / `serviceRole` from `projects.api.ts`.
 
 **THE CRITICAL RULE:** almost every `application.*`, `database.*`, `compose.*`, and
 `projectMember.*` procedure is a `protectedProcedure`, so the real authorization lives **inside the handler**.
@@ -190,7 +191,8 @@ Work the API repeats by itself goes through `repeat` / `repeatDaily`
 
 ### API tokens
 
-A Bearer starting with `dk_` is an **API token** (`api_tokens`, `lib/api-tokens.ts`),
+A Bearer starting with `dk_` is an **API token** (`api_tokens`,
+`modules/accounts/infrastructure/runtime/api-tokens.ts`),
 the credential for non-browser clients such as the MCP server. `createContext`
 resolves it by its SHA-256 — the only form stored — and sets `ctx.apiToken`.
 
@@ -207,7 +209,7 @@ resolves it by its SHA-256 — the only form stored — and sets `ctx.apiToken`.
   leaked token could mint more tokens or lock its owner out.
 - Socket.IO verifies JWTs on its own, so a token opens no rooms and no
   terminal; `game-files.routes.ts` rejects tokens explicitly.
-- `logAction` records `metadata.apiToken` (`id`, `name`) for anything done with
+- The audit log records `metadata.apiToken` (`id`, `name`) for anything done with
   a token.
 
 ### Alerts
@@ -216,7 +218,7 @@ Rules and events only carry a `serviceId`, so who may see them is worked out fro
 the service's project: lists and totals are limited to the caller's projects,
 changing a rule takes `canOperate` there, and `channelConfig` (it may hold a
 secret URL) is only shown to operators. Live events go through `emitToViewers`
-in `lib/socket.ts`, never `io.emit`, which reaches everyone connected.
+in `shared/infrastructure/realtime/socket.ts`, never `io.emit`, which reaches everyone connected.
 
 ### Notifications and the web terminal
 
@@ -225,9 +227,12 @@ in `lib/socket.ts`, never `io.emit`, which reaches everyone connected.
   An address a user wrote goes through `postJsonToUser`, which checks it.
 - **Never trust the data of a Socket.IO event**: nobody catches what a listener
   throws, and it stops the whole API. `terminal.gateway.ts` reads every field
-  through a check; do the same in any new one.
+  through a check, and `listen` in `realtime/socket.ts` catches what fails; do
+  the same in any new one. PostgreSQL throws if a uuid is compared with
+  something else, so check that too.
 - A module listens to sockets through a gateway given to `initSocket` in
-  `index.ts`; `lib/socket.ts` knows no module.
+  `index.ts`, along with who may see what (`access`): `realtime/socket.ts` knows
+  no module.
 
 ### Sessions
 
@@ -243,7 +248,7 @@ and has to be in Redis (`refreshTokenStore`).
   `onRequest` hook in `index.ts` looks at the route Fastify matched, not at
   `req.url`, which may spell it in other ways.
 - **Never answer 401 for anything but a bad credential**: the web logs the user
-  out on it.
+  out on it. `createContext` therefore throws when the database is away.
 
 ### Database backups
 
@@ -480,14 +485,16 @@ travel as `-e KEY=VALUE`: locally env goes through the dockerode API, remotely
 through 0600 temp files, deleted afterwards (`remote-env.ts`): `--env-file`, and
 for values of several lines, which it would cut, a script that exports them.
 
-**All cron in DeployKit is BullMQ job schedulers** (`lib/task-scheduler.ts`),
-database backups included — there is no polling scheduler left.
-`reconcileSchedules()` runs at boot and makes Redis match the DB, but every
-mutation that changes a schedule must call `upsertTaskSchedule` /
-`upsertBackupSchedule` itself, or the change only lands after a restart.
-Scheduler ids are namespaced `task:<id>` / `backup:<id>` so the two can be
-reconciled independently. Backups intentionally pass no `tz`, preserving the
-process-local semantics the old matcher had. Validation uses `lib/cron.ts`,
+**All cron in DeployKit is BullMQ job schedulers** (`CronSchedules` in
+`shared/infrastructure/queue/`), database backups included — there is no polling scheduler left.
+Each queue is made in its module, with `createQueue`, next to its schedules:
+`task-queue.ts`, `backup-queue.ts`, `game-backup-queue.ts`. At boot each
+`restore…Schedules()` makes Redis match the DB, but every mutation that changes a
+schedule must call `scheduleTask` / `scheduleBackups` / `scheduleGameBackups`
+itself, or the change only lands after a restart. Scheduler ids are namespaced
+(`task:<id>`, `backup:<id>`, `gamebackup:<id>`) and restored on their own, so a
+failure in one leaves the others alone. Backups intentionally pass no `tz`, preserving the
+process-local semantics the old matcher had. Validation uses `queue/cron.ts`,
 which wraps **cron-parser 4.x — the exact version BullMQ resolves** — so a
 pattern the API accepts is one the scheduler will really run; it is imported by
 default and destructured, because its named exports are not statically

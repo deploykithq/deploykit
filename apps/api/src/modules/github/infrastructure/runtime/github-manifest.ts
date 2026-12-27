@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 
-import { redis } from "../../../../lib/redis";
-import { isLiterallyPublicUrl } from "../../../../lib/ssrf";
+import { redis } from "../../../../shared/infrastructure/redis/redis";
+import { isLiterallyPublicUrl } from "../../../../shared/infrastructure/security/ssrf";
 import { ghRequest } from "./github-client";
 
 /**

@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  * that: what a user still gets when the registry is down, when the cache is
  * old, when it is poisoned, and when there is nothing at all.
  *
- * `lib/redis` opens real connections at import time, so it is mocked rather
+ * `redis/redis` opens real connections at import time, so it is mocked rather
  * than stubbed after the fact.
  */
 
@@ -23,8 +23,10 @@ const redisMock = {
 
 const assertSafeUrl = vi.fn(async (_url: string): Promise<void> => {});
 
-vi.mock("../../../../../src/lib/redis", () => ({ redis: redisMock }));
-vi.mock("../../../../../src/lib/ssrf", () => ({
+vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: redisMock,
+}));
+vi.mock("../../../../../src/shared/infrastructure/security/ssrf", () => ({
   assertSafeUrl: (url: string) => assertSafeUrl(url),
 }));
 

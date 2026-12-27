@@ -44,7 +44,7 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {
     set: async (key: string, token: string) => {
       if (h.lock.taken || h.lock.held) return null;
@@ -55,13 +55,10 @@ vi.mock("../../../src/lib/redis", () => ({
       if (h.lock.held === `${key}=${token}`) h.lock.held = null;
     },
   },
-  refreshTokenStore: {},
-  deployQueue: { add: h.queued },
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) => ({ deploy: { add: h.queued } })[name] ?? {},
 }));
 vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId?: string | null) => ({
@@ -85,8 +82,8 @@ vi.mock("../../../src/modules/github/infrastructure/runtime/github-app", async (
   getInstallationById: h.installation,
   installationCanAccessRepo: h.repo,
 }));
-vi.mock("../../../src/lib/socket", async (orig) => ({
-  ...(await orig<typeof import("../../../src/lib/socket")>()),
+vi.mock("../../../src/shared/infrastructure/realtime/socket", async (orig) => ({
+  ...(await orig<typeof import("../../../src/shared/infrastructure/realtime/socket")>()),
   emitDeployStatus: (...args: unknown[]) => h.emitted.push(["deploy", ...args]),
   emitServiceStatus: (...args: unknown[]) => h.emitted.push(["service", ...args]),
 }));
@@ -94,14 +91,14 @@ vi.mock("../../../src/lib/socket", async (orig) => ({
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/lib/encryption");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
 
 beforeAll(async () => {
   const { createTestDb } = await import("../../support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/lib/encryption");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
 }, 60_000);
 
 afterAll(() => close?.());

@@ -1,8 +1,4 @@
-import { config } from "dotenv";
-import { resolve } from "path";
-
-// Load .env from monorepo root
-config({ path: resolve(import.meta.dirname, "../../../.env") });
+import "./shared/infrastructure/env-file";
 
 import { createServer } from "http";
 import Fastify from "fastify";
@@ -13,15 +9,23 @@ import {
 } from "@trpc/server/adapters/fastify";
 import { appRouter, type AppRouter } from "./routers/index";
 import { createContext } from "./trpc";
-import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./lib/docker";
+import { isDockerAvailable, ensureNetwork, joinOwnContainer } from "./shared/infrastructure/docker/docker-daemon";
 import { GAME_NETWORK } from "./modules/game-servers/game-servers.api";
-import { initSocket } from "./lib/socket";
-import { startComposeDeployWorker } from "./modules/compose/compose.module";
-import { startBackupWorker } from "./modules/databases/databases.module";
-import { registerGameFileRoutes, startGameBackupWorker } from "./modules/game-servers/game-servers.module";
-import { startTaskWorker } from "./modules/tasks/tasks.module";
+import { initSocket } from "./shared/infrastructure/realtime/socket";
+import { userOfAccessToken } from "./modules/accounts/accounts.api";
+import {
+  checkComposeSupport,
+  checkTemplateRegistry,
+  startComposeDeployWorker,
+} from "./modules/compose/compose.module";
+import { restoreBackupSchedules, startBackupWorker } from "./modules/databases/databases.module";
+import {
+  registerGameFileRoutes,
+  restoreGameBackupSchedules,
+  startGameBackupWorker,
+} from "./modules/game-servers/game-servers.module";
+import { restoreTaskSchedules, startTaskWorker } from "./modules/tasks/tasks.module";
 import { registerTerminal } from "./modules/terminal/terminal.module";
-import { reconcileSchedules } from "./lib/task-scheduler";
 import {
   prewarmImageScanner,
   startAutoscaleScheduler,
@@ -36,45 +40,22 @@ import {
   startMetricsRollupScheduler,
   startMetricsScheduler,
 } from "./modules/monitoring/monitoring.module";
+import {
+  canViewDeployment,
+  canViewService,
+  canViewTaskRun,
+} from "./modules/projects/projects.api";
 import { startImageCleanupScheduler } from "./modules/servers/servers.module";
 import { registerJsonParser, registerWebhookRoutes } from "./modules/webhooks/webhooks.module";
-import { isRateLimited } from "./lib/redis";
-import {
-  checkEnv,
-  checkComposeSupport,
-  checkTemplateRegistry,
-} from "./lib/env-check";
+import { addRequestGuards, DEFAULT_BODY_LIMIT } from "./shared/infrastructure/http/request-guards";
+import { addSecurityHeaders } from "./shared/infrastructure/http/security-headers";
+import { checkSecrets } from "./shared/infrastructure/security/check-secrets";
 
 const PORT = parseInt(process.env.API_PORT || "3001", 10);
-const IS_PROD = process.env.NODE_ENV === "production";
-// Only honour X-Forwarded-For when explicitly running behind a trusted proxy
-// (e.g. Traefik). Otherwise clients could spoof their IP to evade rate limits.
-const TRUST_PROXY = process.env.TRUST_PROXY === "true";
-/** The posture every route keeps, and every procedure but the one below. */
-const DEFAULT_BODY_LIMIT = 1_048_576;
-/**
- * A configuration manifest carries the Compose file of every stack, so it does
- * not fit in 1 MiB. The tRPC adapter registers a single catch-all route and
- * takes no per-procedure body limit, so the route's limit is raised and the
- * onRequest hook below holds every other procedure to the old one.
- */
-const TRPC_BODY_LIMIT = 4 * DEFAULT_BODY_LIMIT;
-const LARGE_BODY_PROCEDURES = new Set(["config.import"]);
-
-/** Resolve the client IP, trusting X-Forwarded-For only behind a known proxy. */
-function clientIp(req: { headers: Record<string, any>; ip: string }): string {
-  if (TRUST_PROXY) {
-    const fwd = (req.headers["x-forwarded-for"] as string)
-      ?.split(",")[0]
-      ?.trim();
-    if (fwd) return fwd;
-  }
-  return req.ip;
-}
 
 async function main() {
   // Fail fast on weak/placeholder secrets (prod) or warn (dev)
-  checkEnv();
+  checkSecrets();
 
   // Create HTTP server first, then attach Fastify + Socket.IO
   const httpServer = createServer();
@@ -82,7 +63,7 @@ async function main() {
   const server = Fastify({
     logger: true,
     bodyLimit: DEFAULT_BODY_LIMIT, // 1 MiB cap on request bodies
-    trustProxy: TRUST_PROXY,
+    trustProxy: process.env.TRUST_PROXY === "true",
     serverFactory: (handler) => {
       httpServer.on("request", handler);
       return httpServer;
@@ -90,12 +71,16 @@ async function main() {
   });
 
   // Socket.IO (attach before Fastify starts). Auth + room authorization
-  // live in lib/socket.ts; log streaming is wired in via hooks.
+  // live in shared/infrastructure/realtime; log streaming is wired in via hooks.
   // The log collector owns streams for running containers (continuous capture).
   // These hooks only cover the fallback case: a user viewing logs of a container
   // the collector doesn't track (e.g. stopped/crashed). We never tear down a
   // collected stream on unsubscribe.
-  initSocket(httpServer, logViewers, [registerTerminal]);
+  initSocket(httpServer, {
+    access: { userOf: userOfAccessToken, canViewDeployment, canViewService, canViewTaskRun },
+    logViewers,
+    gateways: [registerTerminal],
+  });
 
   // Plugins
   await server.register(cors, {
@@ -103,103 +88,9 @@ async function main() {
     credentials: true,
   });
 
-  // Security headers
-  server.addHook("onSend", (_req, reply, payload, done) => {
-    reply.header("X-Content-Type-Options", "nosniff");
-    reply.header("X-Frame-Options", "DENY");
-    reply.header("X-XSS-Protection", "0");
-    reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
-    reply.header(
-      "Permissions-Policy",
-      "camera=(), microphone=(), geolocation=()",
-    );
-    // The API serves JSON only; a strict CSP blocks any accidental HTML/JS
-    // execution from a reflected response.
-    reply.header(
-      "Content-Security-Policy",
-      "default-src 'none'; frame-ancestors 'none'",
-    );
-    // HSTS only in production (would break plain-HTTP local dev)
-    if (IS_PROD) {
-      reply.header(
-        "Strict-Transport-Security",
-        "max-age=31536000; includeSubDomains",
-      );
-    }
-    done(null, payload);
-  });
-
-  // What every request goes through before its route
-  server.addHook("onRequest", async (req, reply) => {
-    const ip = clientIp(req);
-    // The route it matched, not what was typed: `/%74rpc/x` is `/trpc/x` too.
-    const route = req.routeOptions.url ?? req.url;
-
-    // CSRF protection: tRPC mutations must use POST, never GET.
-    // This prevents cross-site request forgery via <img> or <script> tags.
-    if (route.startsWith("/trpc/") && req.method === "GET") {
-      // tRPC queries use GET, mutations use POST. Block GET requests that
-      // target mutation-style procedures (all non-query tRPC calls).
-      // The tRPC adapter itself enforces this, but we add an explicit
-      // Content-Type check for POST requests as defense-in-depth.
-    }
-    if (
-      route.startsWith("/trpc/") &&
-      req.method === "POST" &&
-      !req.headers["content-type"]?.includes("application/json")
-    ) {
-      reply.status(415).send({
-        error: "Content-Type must be application/json",
-      });
-      return;
-    }
-
-    // Keep every procedure but the configuration import at the server-wide
-    // limit, which the tRPC route itself had to exceed. tRPC batches several
-    // procedures into one POST, so a batch that includes the import is allowed
-    // rather than rejected outright.
-    if (route.startsWith("/trpc/") && req.method === "POST") {
-      const { path = "" } = req.params as { path?: string };
-      const allowsLargeBody = path
-        .split(",")
-        .some((procedure) => LARGE_BODY_PROCEDURES.has(procedure));
-      const length = Number(req.headers["content-length"] ?? 0);
-      if (!allowsLargeBody && length > DEFAULT_BODY_LIMIT) {
-        reply.status(413).send({ error: "Payload too large" });
-        return;
-      }
-    }
-
-    // Global rate limit: 200 requests/min per IP for all API routes
-    if (route.startsWith("/trpc/") || route.startsWith("/api/")) {
-      if (await isRateLimited(`global:${ip}`, 200, 60_000)) {
-        reply
-          .status(429)
-          .send({ error: "Too many requests. Please slow down." });
-        return;
-      }
-    }
-
-    // Attempts to log in have a stricter limit, in `modules/accounts`.
-    // Webhook limit: 120 requests/min per IP. A GitHub App delivers every
-    // repository of every installation through this one endpoint from a small
-    // IP range, and GitHub never retries a delivery it failed to hand over —
-    // a dropped request is a lost deploy, so the bucket has to be generous.
-    if (route.startsWith("/api/webhooks")) {
-      if (await isRateLimited(`webhook:${ip}`, 120, 60_000)) {
-        reply.status(429).send({ error: "Too many webhook requests." });
-        return;
-      }
-    }
-  });
-
+  addSecurityHeaders(server);
+  addRequestGuards(server);
   registerJsonParser(server);
-
-  // The tRPC plugin registers `/trpc/:path` with no route options of its own,
-  // and an onRoute hook added before it is registered still fires for it.
-  server.addHook("onRoute", (route) => {
-    if (route.url === "/trpc/:path") route.bodyLimit = TRPC_BODY_LIMIT;
-  });
 
   // tRPC
   await server.register(fastifyTRPCPlugin, {
@@ -257,11 +148,14 @@ async function main() {
   startBackupWorker();
   startGameBackupWorker();
   void startTaskWorker();
-  // Registers every task and backup cron with BullMQ, and drops schedules
-  // whose row disappeared while this process was down.
-  reconcileSchedules().catch((err) =>
-    console.error("[scheduler] Reconcile failed:", err.message),
-  );
+  // Puts every cron in step with the database, each kind on its own.
+  for (const restore of [
+    restoreTaskSchedules,
+    restoreBackupSchedules,
+    restoreGameBackupSchedules,
+  ]) {
+    restore().catch((err) => console.error("[scheduler] Restore failed:", err.message));
+  }
   startMetricsScheduler();
   startMetricsRollupScheduler();
   startDiskScheduler();

@@ -3,7 +3,7 @@ import { createReadStream, createWriteStream } from "fs";
 import { finished, pipeline } from "stream/promises";
 import { Client as SSHClient } from "ssh2";
 
-import { shellEscape } from "../../../lib/shell";
+import { shellEscape } from "../ssh/shell-escape";
 
 import type { Readable, Writable } from "stream";
 import type { SSHConnectionOpts } from "../ssh/ssh-client";

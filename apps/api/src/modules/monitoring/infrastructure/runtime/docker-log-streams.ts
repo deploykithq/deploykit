@@ -1,10 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import { docker } from "../../../../lib/docker";
-import { emitContainerLog } from "../../../../lib/socket";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { emitContainerLog } from "../../../../shared/infrastructure/realtime/socket";
 import { db } from "../../../../db/index";
 import { containerLogs, type NewContainerLogRowT } from "../../../../db/schema/index";
-import { redactSecrets } from "../../../../lib/redact";
+import { redactSecrets } from "../../../../shared/infrastructure/security/redact";
 
 import type { LogStreams } from "../../domain/log-streams";
 import type { ServiceType } from "../../domain/running-service";

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../../db/index";
 import { servers, sshKeys } from "../../../db/schema/index";
 
-import { decrypt } from "../../../lib/encryption";
+import { decrypt } from "../security/encryption";
 
 import type { SSHConnectionOpts } from "./ssh-client";
 

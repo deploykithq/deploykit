@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 
 import { projects } from "../../../../db/schema/index";
-import { toPublicProject } from "../../../../lib/sanitize";
+import { toPublicProject } from "../../../../shared/infrastructure/security/public-rows";
 
 import type { SQL } from "drizzle-orm";
 import type { DB } from "../../../../db/index";

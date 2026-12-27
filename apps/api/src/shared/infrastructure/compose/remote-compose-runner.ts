@@ -1,6 +1,6 @@
 import path from "path";
 
-import { shellEscape } from "../../../lib/shell";
+import { shellEscape } from "../ssh/shell-escape";
 import { sshExec, SshTimeoutError } from "../ssh/ssh-client";
 import {
   assertContainedPath,

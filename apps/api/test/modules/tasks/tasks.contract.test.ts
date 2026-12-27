@@ -33,19 +33,19 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {
-    add: async (...args: unknown[]) => h.calls.push(["add", ...args]),
-    upsertJobScheduler: async (...args: unknown[]) => h.calls.push(["schedule", ...args]),
-    removeJobScheduler: async (...args: unknown[]) => h.calls.push(["unschedule", ...args]),
-  },
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) =>
+    ({
+      task: {
+        add: async (...args: unknown[]) => h.calls.push(["add", ...args]),
+        upsertJobScheduler: async (...args: unknown[]) => h.calls.push(["schedule", ...args]),
+        removeJobScheduler: async (...args: unknown[]) => h.calls.push(["unschedule", ...args]),
+      },
+    })[name] ?? {},
 }));
 
 let db: DB;

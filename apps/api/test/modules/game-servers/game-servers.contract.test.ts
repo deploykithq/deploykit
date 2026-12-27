@@ -58,26 +58,24 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  taskQueue: {},
-  gameBackupQueue: {
-    add: async (name: string, data: unknown) => did("queue", name, data),
-    upsertJobScheduler: async (id: string, repeat: unknown, job: unknown) =>
-      did("schedule", id, repeat, job),
-    removeJobScheduler: async (id: string) => did("unschedule", id),
-  },
   isRateLimited: async (key: string, max: number, windowMs: number) => {
     h.limits.push([key, max, windowMs]);
     return h.limited.has(key.split(":")[0]!);
   },
 }));
-vi.mock("../../../src/lib/docker", async (orig) => ({
-  ...(await orig<typeof import("../../../src/lib/docker")>()),
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) =>
+    ({ "game-backup": {
+    add: async (name: string, data: unknown) => did("queue", name, data),
+    upsertJobScheduler: async (id: string, repeat: unknown, job: unknown) =>
+      did("schedule", id, repeat, job),
+    removeJobScheduler: async (id: string) => did("unschedule", id),
+  } })[name] ?? {},
+}));
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", async (orig) => ({
+  ...(await orig<typeof import("../../../src/shared/infrastructure/docker/docker-daemon")>()),
   docker: {
     listContainers: async ({ filters }: any = {}) => {
       const label = filters?.label?.[0]?.split("=");
@@ -196,7 +194,7 @@ vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/lib/encryption");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
 let ModSourceError: typeof import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index").ModSourceError;
 
 beforeAll(async () => {
@@ -204,7 +202,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/lib/encryption");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
   ({ ModSourceError } = await import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index"));
 }, 60_000);
 afterAll(() => close?.());

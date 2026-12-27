@@ -8,8 +8,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const redisMock = { get: vi.fn(), set: vi.fn(), del: vi.fn(), keys: vi.fn() };
 
-vi.mock("../../../../../src/lib/redis", () => ({ redis: redisMock }));
-vi.mock("../../../../../src/lib/ssrf", () => ({ assertSafeUrl: async () => {} }));
+vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: redisMock,
+}));
+vi.mock("../../../../../src/shared/infrastructure/security/ssrf", () => ({ assertSafeUrl: async () => {} }));
 
 const { listGames, getGame, refreshGameCatalog } = await import("../../../../../src/modules/game-servers/infrastructure/catalogues/game-catalog");
 

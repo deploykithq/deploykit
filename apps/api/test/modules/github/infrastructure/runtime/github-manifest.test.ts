@@ -14,7 +14,9 @@ const redisStub = {
   }),
 };
 
-vi.mock("../../../../../src/lib/redis", () => ({ redis: redisStub }));
+vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: redisStub,
+}));
 
 let mod: typeof import("../../../../../src/modules/github/infrastructure/runtime/github-manifest");
 const ORIGINAL_WEB_URL = process.env.WEB_URL;

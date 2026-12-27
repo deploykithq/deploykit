@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
-import { refreshTokenStore } from "../../../../lib/redis";
 import { DomainError } from "../../../../shared/domain/errors";
+import { refreshTokenStore } from "./refresh-token-store";
 
 import type { Sessions } from "../../domain/sessions";
 
@@ -29,7 +29,7 @@ const read = (refreshToken: string): RefreshPayloadI => {
 };
 
 /**
- * Pairs of JWTs. `createContext` in `trpc.ts` checks the access token by its
+ * Pairs of JWTs. `access-token.ts` checks the access token by its
  * signature alone; the refresh token has to be in Redis too, where it can be
  * revoked.
  */

@@ -32,7 +32,7 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {
     get: async (key: string) => h.redis.get(key) ?? null,
     set: async (key: string, value: string) => void h.redis.set(key, value),
@@ -43,13 +43,10 @@ vi.mock("../../../src/lib/redis", () => ({
       return value;
     },
   },
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
 }));
 
 const newKey = () =>
@@ -94,7 +91,7 @@ vi.stubGlobal("fetch", async (url: string, init: any) => {
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/lib/encryption");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
 let forgetApps: () => void;
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
@@ -112,7 +109,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/lib/encryption");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
   ({ invalidateGitHubApp: forgetApps } =
     await import("../../../src/modules/github/infrastructure/runtime/github-app"));
   for (const [name, [role]] of Object.entries(PEOPLE)) {

@@ -1,14 +1,12 @@
-import { join, resolve } from "path";
+import "../shared/infrastructure/env-file";
+
+import { join } from "path";
 import postgres from "postgres";
-import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
 import { backfillSshKeys } from "./backfill/ssh-keys.backfill";
 import { assertJournalIsApplicable } from "./journal";
-
-// Load .env from monorepo root
-config({ path: resolve(import.meta.dirname, "../../../../.env") });
 
 const main = async () => {
   const connectionString = process.env.DATABASE_URL!;

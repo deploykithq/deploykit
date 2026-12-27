@@ -8,3 +8,9 @@ export {
   getProjectRoleByGameServerId,
   projectAccess,
 } from "./infrastructure/persistence/drizzle-project-access";
+export {
+  canViewDeployment,
+  canViewService,
+  canViewTaskRun,
+  serviceRole,
+} from "./infrastructure/persistence/drizzle-service-access";

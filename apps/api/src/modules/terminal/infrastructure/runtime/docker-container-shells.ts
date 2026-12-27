@@ -1,4 +1,4 @@
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 
 import type { ContainerShell, ContainerShells, Size } from "../../domain/container-shell";
 

@@ -1,4 +1,4 @@
-import { generateKeyPair, parsePrivateKey, SshKeyParseError } from "../../../../lib/ssh-keygen";
+import { generateKeyPair, parsePrivateKey, SshKeyParseError } from "./ssh-keygen";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { KeyMaker } from "../../domain/key-maker";

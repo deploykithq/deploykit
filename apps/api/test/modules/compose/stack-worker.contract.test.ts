@@ -55,12 +55,14 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  composeDeployQueue: {},
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/lib/deploy-lock", () => ({
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
+vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
   hasActiveComposeDeployment: vi.fn(),
   hasActiveDeployment: vi.fn(),
   acquireDeployLock: async (id: string, token: string, onWait: () => void) => {
@@ -69,7 +71,7 @@ vi.mock("../../../src/lib/deploy-lock", () => ({
   },
   releaseDeployLock: async (id: string, token: string) => did("unlock", id, token),
 }));
-vi.mock("../../../src/lib/socket", () => ({
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
   emitDeployLog: (_id: string, text: string) => void (h.logged += text),
   emitDeployStatus: (...args: unknown[]) => did("status", ...args),
   emitServiceStatus: vi.fn(),
@@ -112,7 +114,7 @@ afterAll(() => close?.());
 
 beforeEach(async () => {
   await db.delete(projects);
-  const { encryptEnvVars } = await import("../../../src/lib/encryption");
+  const { encryptEnvVars } = await import("../../../src/shared/infrastructure/security/encryption");
   projectId = (await db.insert(projects).values({ name: "p" }).returning())[0]!.id;
   stackId = (
     await db

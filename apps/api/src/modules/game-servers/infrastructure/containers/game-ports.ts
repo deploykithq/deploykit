@@ -2,7 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 
 import { db } from "../../../../db/index";
 import { gameServerPorts } from "../../../../db/schema/index";
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 
 import type { GamePortT } from "@deploykit/shared";
 

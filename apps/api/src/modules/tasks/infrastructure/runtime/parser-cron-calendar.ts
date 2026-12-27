@@ -1,4 +1,8 @@
-import { assertValidCron, InvalidCronError, nextRuns } from "../../../../lib/cron";
+import {
+  assertValidCron,
+  InvalidCronError,
+  nextRuns,
+} from "../../../../shared/infrastructure/queue/cron";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { CronCalendar } from "../../domain/cron-calendar";

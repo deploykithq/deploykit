@@ -1,8 +1,4 @@
-import { config } from "dotenv";
-import { resolve } from "path";
-
-// Load .env from monorepo root (needed because ESM hoists imports above dotenv in index.ts)
-config({ path: resolve(import.meta.dirname, "../../../../.env") });
+import "../shared/infrastructure/env-file";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";

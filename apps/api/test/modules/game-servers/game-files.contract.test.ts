@@ -37,7 +37,13 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({ redis: {}, gameBackupQueue: {}, isRateLimited: vi.fn() }));
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: {},
+  isRateLimited: vi.fn(),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
 vi.mock("../../../src/modules/game-servers/infrastructure/containers/game-files", async (orig) => ({
   ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/containers/game-files")>()),
   uploadFile: async (
@@ -197,7 +203,7 @@ describe("who may do what", () => {
   });
 
   it("no API token will do", async () => {
-    const { generateApiToken } = await import("../../../src/lib/api-tokens");
+    const { generateApiToken } = await import("../../../src/modules/accounts/infrastructure/runtime/api-tokens");
     const { token, hash, prefix } = generateApiToken();
     await db.insert(apiTokens).values({
       userId: people.admin.id,

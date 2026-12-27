@@ -1,6 +1,6 @@
 import { deployments } from "../../../../db/schema/index";
-import { hasActiveComposeDeployment } from "../../../../lib/deploy-lock";
-import { composeDeployQueue } from "../../../../lib/redis";
+import { hasActiveComposeDeployment } from "../../../../shared/infrastructure/deployments/deploy-lock";
+import { composeDeployQueue } from "./compose-deploy-queue";
 
 import type { DB } from "../../../../db/index";
 import type { DeployMode, StackDeployments } from "../../domain/stack-deployments";

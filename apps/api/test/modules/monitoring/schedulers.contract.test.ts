@@ -49,7 +49,7 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => {
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => {
   const list = (key: string): string[] => h.redis.get(key) ?? [];
   const ops: Record<string, (...args: any[]) => unknown> = {
     get: (key) => h.redis.get(key) ?? null,
@@ -79,7 +79,7 @@ vi.mock("../../../src/lib/redis", () => {
   for (const [name, op] of Object.entries(ops)) redis[name] = async (...a: unknown[]) => op(...a);
   return { redis, isRateLimited: vi.fn() };
 });
-vi.mock("../../../src/lib/docker", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: (id: string) => ({
       stats: async () => {
@@ -106,7 +106,7 @@ vi.mock("../../../src/lib/docker", () => ({
     },
   },
 }));
-vi.mock("../../../src/lib/socket", () => ({
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
   getIO: () => ({
     to: (room: string) => ({ emit: (...args: unknown[]) => h.sent.push([room, ...args]) }),
   }),

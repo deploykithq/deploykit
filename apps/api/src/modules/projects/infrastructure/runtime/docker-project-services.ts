@@ -1,10 +1,9 @@
 import { eq } from "drizzle-orm";
 
 import { applications, composeServices, databases, gameServers } from "../../../../db/schema/index";
-import { removeGameBackupSchedule } from "../../../../lib/task-scheduler";
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";
-import { removeGameServer } from "../../../game-servers/game-servers.api";
+import { removeGameServer, unscheduleGameBackups } from "../../../game-servers/game-servers.api";
 import { disableMaintenance } from "../../../applications/applications.api";
 
 import type { DB } from "../../../../db/index";
@@ -63,7 +62,7 @@ export class DockerProjectServices implements ProjectServices {
   }
 
   async unscheduleGameBackups(gameServerId: string): Promise<void> {
-    await removeGameBackupSchedule(gameServerId);
+    await unscheduleGameBackups(gameServerId);
   }
 
   async removeGameServer(gameServerId: string): Promise<void> {

@@ -3,11 +3,14 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { acquireDeployLock, releaseDeployLock } from "../../lib/deploy-lock";
-import { getProjectRole, getProjectRoleByAppId } from "../../lib/permissions";
-import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
-import { deploymentLog } from "../../shared/infrastructure/deployment-log";
+import {
+  acquireDeployLock,
+  releaseDeployLock,
+} from "../../shared/infrastructure/deployments/deploy-lock";
+import { getProjectRole, getProjectRoleByAppId } from "../projects/projects.api";
+import { aesSecretBox as secrets } from "../../shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
+import { deploymentLog } from "../../shared/infrastructure/deployments/deployment-log";
 import { repeat } from "../../shared/infrastructure/schedule";
 import { AddDomainHandler } from "./application/commands/add-domain.handler";
 import { ClosePreviewHandler } from "./application/commands/close-preview.handler";

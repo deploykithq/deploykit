@@ -1,4 +1,4 @@
-import { isRateLimited } from "../../../../lib/redis";
+import { isRateLimited } from "../../../../shared/infrastructure/redis/redis";
 import { DomainError } from "../../../../shared/domain/errors";
 
 import type { LoginAttempts } from "../../domain/login-attempts";

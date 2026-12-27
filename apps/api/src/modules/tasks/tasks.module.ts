@@ -3,7 +3,7 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { CreateTaskHandler } from "./application/commands/create-task.handler";
 import { DeleteTaskHandler } from "./application/commands/delete-task.handler";
 import { ExecuteQueuedRunHandler } from "./application/commands/execute-queued-run.handler";
@@ -67,3 +67,5 @@ export const startTaskWorker = (): Promise<void> => {
     new ExecuteQueuedRunHandler(runs, executor),
   );
 };
+
+export { restoreTaskSchedules } from "./infrastructure/runtime/task-queue";

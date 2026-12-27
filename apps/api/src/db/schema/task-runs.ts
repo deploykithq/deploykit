@@ -46,7 +46,7 @@ const taskRuns = pgTable("task_runs", {
   timeoutSeconds: integer("timeout_seconds").default(300).notNull(),
   status: varchar("status", { length: 20 }).default("running").notNull(),
   exitCode: integer("exit_code"),
-  /** Tail of the combined stdout+stderr, capped by lib/output-tail.ts. */
+  /** Tail of the combined stdout+stderr, capped by `output-tail.ts`. */
   output: text("output"),
   outputTruncated: boolean("output_truncated").default(false).notNull(),
   trigger: varchar("trigger", { length: 20 }).notNull(),

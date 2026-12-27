@@ -32,9 +32,12 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: { del: async (key: string) => h.calls.push(["forget", key]) },
-  deployQueue: { add: async (...args: unknown[]) => h.calls.push(["queue", ...args]) },
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) =>
+    ({ deploy: { add: async (...args: unknown[]) => h.calls.push(["queue", ...args]) } })[name] ?? {},
 }));
 vi.mock("../../../src/shared/infrastructure/docker/docker-for-server", () => ({
   getDockerForServer: async (serverId: string | null) => ({
@@ -54,13 +57,13 @@ vi.mock("../../../src/modules/applications/infrastructure/runtime/github-status"
 let db: DB;
 let close: () => Promise<void>;
 let server: FastifyInstance;
-let encryption: typeof import("../../../src/lib/encryption");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
 
 beforeAll(async () => {
   const { createTestDb } = await import("../../support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
-  encryption = await import("../../../src/lib/encryption");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
   const { registerJsonParser, registerWebhookRoutes } = await import("../../../src/modules/webhooks/webhooks.module");
   server = Fastify();
   registerJsonParser(server);

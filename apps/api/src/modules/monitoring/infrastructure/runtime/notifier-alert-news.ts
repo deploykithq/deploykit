@@ -1,4 +1,4 @@
-import { emitToViewers } from "../../../../lib/socket";
+import { emitToViewers } from "../../../../shared/infrastructure/realtime/socket";
 import { notify } from "../../../notifications/notifications.api";
 
 import type { AlertNews } from "../../domain/alerts";

@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 
-import { redis } from "../../../../../lib/redis";
+import { redis } from "../../../../../shared/infrastructure/redis/redis";
 
 /**
  * HTTP for mod catalogues. Only fixed provider hosts are ever requested —

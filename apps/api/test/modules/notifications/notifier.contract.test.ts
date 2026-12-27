@@ -24,10 +24,10 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/socket", () => ({
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
   emitToViewers: async (...args: unknown[]) => void h.viewers.push(args),
 }));
-vi.mock("../../../src/lib/ssrf", () => ({
+vi.mock("../../../src/shared/infrastructure/security/ssrf", () => ({
   assertSafeUrl: async () => {
     if (h.unsafe) throw new Error("not a public address");
   },

@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../lib/redis";
+import { redis } from "../../../../shared/infrastructure/redis/redis";
 import { GAME_BACKUP_ROOT } from "../containers/game-server";
 
 import type { ReleaseAbandonedHandler } from "../../application/jobs/release-abandoned.handler";

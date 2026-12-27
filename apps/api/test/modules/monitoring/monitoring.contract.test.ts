@@ -34,17 +34,14 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {
     lrange: async (key: string) => (h.ring[key] ?? []).map((sample) => JSON.stringify(sample)),
   },
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
 }));
 
 let db: DB;

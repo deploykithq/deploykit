@@ -1,4 +1,4 @@
-import { buildTraefikLabels } from "../../../lib/traefik";
+import { buildTraefikLabels } from "./traefik-labels";
 
 import type { AppSpec, ContainerHost, ImageHost } from "./docker-host";
 

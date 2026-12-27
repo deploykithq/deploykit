@@ -58,16 +58,19 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  gameBackupQueue: { getJobs: async () => h.jobs },
   isRateLimited: vi.fn(),
 }));
-vi.mock("../../../src/lib/docker", async (orig) => ({
-  ...(await orig<typeof import("../../../src/lib/docker")>()),
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) =>
+    ({ "game-backup": { getJobs: async () => h.jobs } })[name] ?? {},
+}));
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", async (orig) => ({
+  ...(await orig<typeof import("../../../src/shared/infrastructure/docker/docker-daemon")>()),
   docker: { modem: { demuxStream: (stream: Readable, out: any) => stream.pipe(out) } },
 }));
-vi.mock("../../../src/lib/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({ emitServiceStatus: vi.fn(), emitContainerLog: vi.fn() }));
 vi.mock("../../../src/modules/notifications/infrastructure/runtime/notifier", () => ({
   fireNotification: async ({ event, title }: any) => did("notify", event, title),
 }));

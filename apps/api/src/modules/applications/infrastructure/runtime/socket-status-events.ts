@@ -1,4 +1,7 @@
-import { emitDeployStatus, emitServiceStatus } from "../../../../lib/socket";
+import {
+  emitDeployStatus,
+  emitServiceStatus,
+} from "../../../../shared/infrastructure/realtime/socket";
 
 import type { StatusEvents } from "../../domain/status-events";
 

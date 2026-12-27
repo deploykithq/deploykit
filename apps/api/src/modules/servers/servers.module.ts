@@ -3,8 +3,8 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { aesSecretBox as secretBox } from "../../shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { projectAccess } from "../projects/projects.api";
 import { repeatDaily } from "../../shared/infrastructure/schedule";
 import { CheckServerHealthHandler } from "./application/commands/check-server-health.handler";

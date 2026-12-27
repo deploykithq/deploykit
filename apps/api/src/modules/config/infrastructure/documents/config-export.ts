@@ -14,7 +14,7 @@ import {
   servers,
   users,
 } from "../../../../db/schema/index";
-import { decrypt, decryptEnvVars } from "../../../../lib/encryption";
+import { decrypt, decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
 import { buildManifest } from "./config-manifest";
 
 import type { SQL } from "drizzle-orm";

@@ -24,7 +24,7 @@ const h = vi.hoisted(() => ({
   beforeStart: undefined as undefined | (() => void),
 }));
 
-vi.mock("../../../src/lib/docker", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: (id: string) => ({
       inspect: async () => {
@@ -65,8 +65,10 @@ vi.mock("../../../src/lib/docker", () => ({
     }),
   },
 }));
-vi.mock("../../../src/lib/socket-auth", () => ({
-  verifySocketAuth: async (token: string) => (token === "good" ? h.user : null),
+vi.mock("../../../src/modules/accounts/accounts.api", () => ({
+  userOfAccessToken: async (token: string) => (token === "good" ? h.user : null),
+}));
+vi.mock("../../../src/modules/terminal/infrastructure/runtime/terminal-role", () => ({
   terminalAccess: async (...args: unknown[]) => (h.asked.push(args), h.access),
 }));
 

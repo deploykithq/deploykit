@@ -72,8 +72,10 @@ const redisStub = {
   }),
 };
 
-vi.mock("../../../../../src/lib/redis", () => ({ redis: redisStub }));
-vi.mock("../../../../../src/lib/encryption", () => ({
+vi.mock("../../../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: redisStub,
+}));
+vi.mock("../../../../../src/shared/infrastructure/security/encryption", () => ({
   // The cache stores ciphertext; a reversible marker is enough to prove the
   // value round-trips through encrypt/decrypt rather than being stored raw.
   encrypt: (s: string) => `enc(${s})`,

@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 
 import { taskRuns } from "../../../../db/schema/index";
-import { createOutputTail } from "../../../../lib/output-tail";
-import { emitTaskLog } from "../../../../lib/socket";
+import { createOutputTail } from "./output-tail";
+import { emitTaskLog } from "../../../../shared/infrastructure/realtime/socket";
 
 import type { DB } from "../../../../db/index";
 import type { RunOutput, RunOutputs } from "../../domain/run-output";

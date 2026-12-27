@@ -1,4 +1,4 @@
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { resolveSshOpts } from "../../../../shared/infrastructure/ssh/server-connection";
 import { sshTestConnection } from "../../../../shared/infrastructure/ssh/ssh-client";
 import { sshDockerHealthCheck, sshGetServerInfo, sshInstallDocker } from "./remote-machine";

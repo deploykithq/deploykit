@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 
 import { applications, deployments } from "../../../../db/schema/index";
-import { toPublicApplication } from "../../../../lib/sanitize";
+import { toPublicApplication } from "../../../../shared/infrastructure/security/public-rows";
 
 import type { DB } from "../../../../db/index";
 import type { DeploymentT } from "../../../../db/schema/index";

@@ -3,10 +3,13 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { acquireDeployLock, releaseDeployLock } from "../../lib/deploy-lock";
-import { getProjectRoleByComposeId } from "../../lib/permissions";
-import { aesSecretBox as secrets } from "../../shared/infrastructure/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import {
+  acquireDeployLock,
+  releaseDeployLock,
+} from "../../shared/infrastructure/deployments/deploy-lock";
+import { getProjectRoleByComposeId } from "../projects/projects.api";
+import { aesSecretBox as secrets } from "../../shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { projectAccess } from "../projects/projects.api";
 import { AddStackDomainHandler } from "./application/commands/add-stack-domain.handler";
 import { CreateStackHandler } from "./application/commands/create-stack.handler";
@@ -91,3 +94,8 @@ export const startComposeDeployWorker = (): void =>
       news,
     ),
   );
+
+export {
+  checkComposeSupport,
+  checkTemplateRegistry,
+} from "./infrastructure/runtime/startup-checks";

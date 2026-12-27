@@ -1,13 +1,14 @@
-import { docker } from "../../../../lib/docker";
-import { terminalAccess, verifySocketAuth } from "../../../../lib/socket-auth";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
+import { userOfAccessToken } from "../../../accounts/accounts.api";
 import { TerminalRefused } from "../../domain/terminal-access";
+import { terminalAccess } from "./terminal-role";
 
 import type { TerminalAccess } from "../../domain/terminal-access";
 
 /** Both roles: operator on the instance, and on the project that owns the container. */
 export const containerTerminalAccess: TerminalAccess = {
   async check(token, container) {
-    const user = await verifySocketAuth(token);
+    const user = await userOfAccessToken(token);
     if (!user || (user.role !== "admin" && user.role !== "operator")) {
       throw new TerminalRefused("Unauthorized — operator or admin role required");
     }

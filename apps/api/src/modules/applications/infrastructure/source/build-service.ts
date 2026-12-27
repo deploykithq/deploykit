@@ -2,7 +2,7 @@ import { spawn } from "child_process";
 import { existsSync, readdirSync, statSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 
 import type { BuildType } from "@deploykit/shared";
 

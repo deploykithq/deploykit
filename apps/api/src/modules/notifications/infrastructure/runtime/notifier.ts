@@ -2,7 +2,7 @@ import { and, eq, isNull, or } from "drizzle-orm";
 
 import { db } from "../../../../db/index";
 import { notificationChannels } from "../../../../db/schema/index";
-import { emitToViewers } from "../../../../lib/socket";
+import { emitToViewers } from "../../../../shared/infrastructure/realtime/socket";
 import { sendTo } from "../channels/index";
 
 import type { NotificationEvent } from "../../../../db/schema/index";

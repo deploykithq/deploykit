@@ -9,7 +9,7 @@ import { gamePortSchema } from "@deploykit/shared";
  */
 
 vi.mock("../../../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../../../src/lib/docker", () => ({ docker: {} }));
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({ docker: {} }));
 
 const { resolvePortPlan, describeConflicts, portKey } = await import("../../../../../src/modules/game-servers/infrastructure/containers/game-ports");
 

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { applications, composeServices, databases } from "../../../../db/schema/index";
-import { decrypt, decryptEnvVars } from "../../../../lib/encryption";
+import { decrypt, decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
 import { listComposeServices } from "../../../compose/compose.api";
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { getComposeRunnerForServer } from "../../../../shared/infrastructure/compose/compose-for-server";

@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 
-import { redis } from "../../../../lib/redis";
+import { redis } from "../../../../shared/infrastructure/redis/redis";
 
 import type { RunDeploymentHandler } from "../../application/jobs/run-deployment.handler";
 import type { DeployMode } from "../../domain/stack-deployments";

@@ -40,15 +40,12 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: { add: h.queued },
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: (name: string) => ({ "compose-deploy": { add: h.queued } })[name] ?? {},
 }));
 function recorder(serverId?: string | null): any {
   return new Proxy(
@@ -80,14 +77,14 @@ vi.mock("../../../src/modules/compose/infrastructure/catalogue/template-catalog"
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let encryption: typeof import("../../../src/lib/encryption");
+let encryption: typeof import("../../../src/shared/infrastructure/security/encryption");
 
 beforeAll(async () => {
   const { createTestDb } = await import("../../support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  encryption = await import("../../../src/lib/encryption");
+  encryption = await import("../../../src/shared/infrastructure/security/encryption");
 }, 60_000);
 afterAll(() => close?.());
 

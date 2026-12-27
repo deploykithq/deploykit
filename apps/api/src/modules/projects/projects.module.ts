@@ -3,7 +3,7 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { AddProjectMemberHandler } from "./application/commands/add-project-member.handler";
 import { CreateProjectHandler } from "./application/commands/create-project.handler";
 import { DeleteProjectHandler } from "./application/commands/delete-project.handler";

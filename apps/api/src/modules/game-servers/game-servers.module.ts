@@ -3,9 +3,9 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { getProjectRoleByGameServerId } from "../../lib/permissions";
-import { aesSecretBox as secretBox } from "../../shared/infrastructure/aes-secret-box";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { getProjectRoleByGameServerId } from "../projects/projects.api";
+import { aesSecretBox as secretBox } from "../../shared/infrastructure/security/aes-secret-box";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { projectAccess } from "../projects/projects.api";
 import { BackupLauncher } from "./application/backup-launcher";
 import { TransferFilesHandler } from "./application/commands/transfer-files.handler";
@@ -180,3 +180,5 @@ export const startGameBackupWorker = (): void => {
     releaseAbandoned: new ReleaseAbandonedHandler(servers, jobs, runtime),
   });
 };
+
+export { restoreGameBackupSchedules } from "./infrastructure/runtime/game-backup-queue";

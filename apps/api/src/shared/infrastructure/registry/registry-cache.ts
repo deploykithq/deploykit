@@ -1,5 +1,5 @@
-import { redis } from "../../../lib/redis";
-import { assertSafeUrl } from "../../../lib/ssrf";
+import { redis } from "../redis/redis";
+import { assertSafeUrl } from "../security/ssrf";
 
 /**
  * Reading from the public registry (`deploykithq/deploykit-templates`), shared

@@ -1,9 +1,8 @@
 import * as fs from "fs";
 import * as path from "path";
 
-import { assertValidCron } from "../../../../lib/cron";
-import { isRateLimited } from "../../../../lib/redis";
-import { removeGameBackupSchedule, upsertGameBackupSchedule } from "../../../../lib/task-scheduler";
+import { assertValidCron } from "../../../../shared/infrastructure/queue/cron";
+import { isRateLimited } from "../../../../shared/infrastructure/redis/redis";
 import { sendConsoleCommand } from "../containers/game-console";
 import { catalogueImage, checkImageUpdate, resolveFor } from "../containers/game-image";
 import { ensureHelper, helperName } from "../containers/game-files";
@@ -19,6 +18,7 @@ import { getDockerForServer } from "../../../../shared/infrastructure/docker/doc
 import { resolveHostAddress } from "../../../../shared/infrastructure/host-address";
 import { DomainError } from "../../../../shared/domain/errors";
 import { toRow } from "../persistence/game-server.mapper";
+import { scheduleGameBackups, unscheduleGameBackups } from "./game-backup-queue";
 
 import type { RateLimiter } from "../../application/rate-limiter";
 import type { BackupArchives } from "../../domain/backup-archives";
@@ -91,8 +91,8 @@ export const backupSchedule: BackupSchedule = {
       throw new DomainError("BAD_REQUEST", (err as Error).message);
     }
   },
-  apply: (server) => upsertGameBackupSchedule(server.toState()),
-  remove: (serverId) => removeGameBackupSchedule(serverId),
+  apply: (server) => scheduleGameBackups(server.toState()),
+  remove: (serverId) => unscheduleGameBackups(serverId),
 };
 
 export const redisRateLimiter: RateLimiter = {

@@ -12,7 +12,7 @@ const imageInspect = vi.fn();
 const distribution = vi.fn();
 
 vi.mock("../../../../../src/modules/game-servers/infrastructure/catalogues/game-catalog", () => ({ getGame: (id: string) => getGame(id) }));
-vi.mock("../../../../../src/lib/docker", () => ({
+vi.mock("../../../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getContainer: () => ({ inspect: () => containerInspect() }),
     getImage: (ref: string) => ({

@@ -11,11 +11,11 @@ import {
 
 import { db } from "../../../../db/index";
 import { gameServers, gameServerPorts } from "../../../../db/schema/index";
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { GAME_HARDENING, GAME_NETWORK } from "./game-isolation";
-import { emitServiceStatus } from "../../../../lib/socket";
+import { emitServiceStatus } from "../../../../shared/infrastructure/realtime/socket";
 import { DomainError } from "../../../../shared/domain/errors";
-import { decryptEnvVars } from "../../../../lib/encryption";
+import { decryptEnvVars } from "../../../../shared/infrastructure/security/encryption";
 
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 import { forgetConsole, isRunning, sendConsoleCommand } from "./game-console";

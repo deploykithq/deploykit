@@ -3,7 +3,7 @@
  * adapter here, and each handler the ports it asks for.
  */
 import { db } from "../../db/index";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { ChangePasswordHandler } from "./application/commands/change-password.handler";
 import { ChangeRoleHandler } from "./application/commands/change-role.handler";
 import { CreateApiTokenHandler } from "./application/commands/create-api-token.handler";

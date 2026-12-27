@@ -8,15 +8,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ urls: [] as string[], fail: null as Error | null }));
 
 vi.mock("../../../src/db/index", () => ({ db: {} }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
 }));
 const LIST = { templates: [{ id: "blog" }], source: "stale", cachedAt: "x" };
 vi.mock("../../../src/modules/compose/infrastructure/catalogue/template-catalog", async (orig) => ({

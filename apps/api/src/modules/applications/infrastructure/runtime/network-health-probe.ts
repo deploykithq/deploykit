@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { createConnection } from "net";
 
-import { docker } from "../../../../lib/docker";
+import { docker } from "../../../../shared/infrastructure/docker/docker-daemon";
 import { getDockerForServer } from "../../../../shared/infrastructure/docker/docker-for-server";
 
 import type { RemoteDocker } from "../../../../shared/infrastructure/docker/remote-docker";

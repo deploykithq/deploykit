@@ -21,15 +21,12 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
 }));
 vi.mock("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index", async (orig) => ({
   ...(await orig<typeof import("../../../src/modules/game-servers/infrastructure/catalogues/mod-sources/index")>()),

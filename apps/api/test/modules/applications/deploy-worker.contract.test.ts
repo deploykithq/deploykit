@@ -105,8 +105,14 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({ redis: {}, deployQueue: {}, isRateLimited: vi.fn() }));
-vi.mock("../../../src/lib/deploy-lock", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
+  redis: {},
+  isRateLimited: vi.fn(),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
+}));
+vi.mock("../../../src/shared/infrastructure/deployments/deploy-lock", () => ({
   hasActiveDeployment: vi.fn(),
   tryAcquireDeployLock: vi.fn(),
   acquireDeployLock: async (id: string, token: string, onWait: () => void) => {
@@ -115,7 +121,7 @@ vi.mock("../../../src/lib/deploy-lock", () => ({
   },
   releaseDeployLock: async (id: string, token: string) => did("unlock", id, token),
 }));
-vi.mock("../../../src/lib/socket", () => ({
+vi.mock("../../../src/shared/infrastructure/realtime/socket", () => ({
   emitDeployLog: (_id: string, text: string) => void (h.logged += text),
   emitDeployStatus: (...args: unknown[]) => did("status", ...args),
   emitServiceStatus: vi.fn(),
@@ -138,7 +144,7 @@ vi.mock("../../../src/modules/github/infrastructure/runtime/github-app", () => (
     return "ghs_app";
   },
 }));
-vi.mock("../../../src/lib/docker", () => ({
+vi.mock("../../../src/shared/infrastructure/docker/docker-daemon", () => ({
   docker: {
     getImage: (tag: string) => ({
       remove: async () => {
@@ -281,7 +287,9 @@ const queue = async (values: Partial<typeof deployments.$inferInsert> = {}) => {
   )[0]!.id;
 };
 const environment = async (variables: Record<string, string>) =>
-  (await import("../../../src/lib/encryption")).encryptEnvVars(variables);
+  (await import("../../../src/shared/infrastructure/security/encryption")).encryptEnvVars(
+    variables,
+  );
 
 beforeEach(async () => {
   vi.restoreAllMocks();
@@ -848,7 +856,7 @@ describe("the credentials", () => {
   it("are the App's, then its own token, then none", async () => {
     await run();
     expect(token()).toBeUndefined();
-    const { encrypt } = await import("../../../src/lib/encryption");
+    const { encrypt } = await import("../../../src/shared/infrastructure/security/encryption");
     await configure({ sourceToken: encrypt("pat") });
     h.calls = [];
     await run();
@@ -868,7 +876,7 @@ describe("the credentials", () => {
 });
 
 it("a token never reaches the image, which .git may", async () => {
-  const { encrypt } = await import("../../../src/lib/encryption");
+  const { encrypt } = await import("../../../src/shared/infrastructure/security/encryption");
   const url = "https://git.example.com/web";
   await configure({ repositoryUrl: url, sourceToken: encrypt("s3cret-pat") });
   // Git goes to the test's repository instead, if it is given the token.

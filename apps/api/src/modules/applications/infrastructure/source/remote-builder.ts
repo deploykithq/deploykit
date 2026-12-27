@@ -1,4 +1,4 @@
-import { shellEscape } from "../../../../lib/shell";
+import { shellEscape } from "../../../../shared/infrastructure/ssh/shell-escape";
 import { credentialStoreLine, sanitizeGitRef } from "./git-url";
 
 import type { RemoteShell } from "../../../../shared/infrastructure/ssh/remote-shell";

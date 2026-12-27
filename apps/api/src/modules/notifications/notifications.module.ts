@@ -4,7 +4,7 @@
  */
 import { db } from "../../db/index";
 import { sendTestNotification } from "./infrastructure/runtime/notifier";
-import { createAuditLog } from "../../shared/infrastructure/audit.adapter";
+import { createAuditLog } from "../../shared/infrastructure/audit/audit.adapter";
 import { projectAccess } from "../projects/projects.api";
 import { ChannelGuard } from "./application/channel-guard";
 import { ManageChannelsHandler } from "./application/commands/manage-channels.handler";

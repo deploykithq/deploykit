@@ -1,4 +1,4 @@
-import { gameBackupQueue } from "../../../../lib/redis";
+import { gameBackupQueue } from "./game-backup-queue";
 
 import type { GameServerJobs } from "../../domain/game-server-jobs";
 

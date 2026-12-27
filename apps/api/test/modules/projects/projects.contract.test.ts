@@ -38,15 +38,12 @@ vi.mock("../../../src/db/index", () => ({
     return h.db;
   },
 }));
-vi.mock("../../../src/lib/redis", () => ({
+vi.mock("../../../src/shared/infrastructure/redis/redis", () => ({
   redis: {},
-  refreshTokenStore: {},
-  deployQueue: {},
-  composeDeployQueue: {},
-  backupQueue: {},
-  gameBackupQueue: {},
-  taskQueue: {},
   isRateLimited: vi.fn(async () => false),
+}));
+vi.mock("../../../src/shared/infrastructure/queue/job-queue", () => ({
+  createQueue: () => ({}),
 }));
 function on(serverId: string | null | undefined) {
   return async (what: string) => {
@@ -82,22 +79,31 @@ vi.mock(
     removeGameServer: h.removeGameServer,
   }),
 );
-vi.mock("../../../src/lib/task-scheduler", async (orig) => ({
-  ...(await orig<typeof import("../../../src/lib/task-scheduler")>()),
-  removeGameBackupSchedule: h.removeGameBackupSchedule,
-}));
+vi.mock(
+  "../../../src/modules/game-servers/infrastructure/runtime/game-backup-queue",
+  async (orig) => ({
+    ...(await orig<
+      typeof import("../../../src/modules/game-servers/infrastructure/runtime/game-backup-queue")
+    >()),
+    unscheduleGameBackups: h.removeGameBackupSchedule,
+  }),
+);
 
 let db: DB;
 let close: () => Promise<void>;
 let appRouter: typeof import("../../../src/routers/index").appRouter;
-let permissions: typeof import("../../../src/lib/permissions");
+let permissions: typeof import("../../../src/modules/projects/projects.api") &
+  typeof import("../../../src/shared/domain/project-role");
 
 beforeAll(async () => {
   const { createTestDb } = await import("../../support/test-db");
   ({ db, close } = await createTestDb());
   h.db = db;
   ({ appRouter } = await import("../../../src/routers/index"));
-  permissions = await import("../../../src/lib/permissions");
+  permissions = {
+    ...(await import("../../../src/modules/projects/projects.api")),
+    ...(await import("../../../src/shared/domain/project-role")),
+  };
 }, 60_000);
 
 afterAll(() => close?.());
@@ -741,7 +747,7 @@ describe("project members", () => {
 });
 
 /** Every other router authorizes through these. */
-describe("lib/permissions", () => {
+describe("project permissions", () => {
   const resolvers = () =>
     [
       [permissions.getProjectRole, projectId],
