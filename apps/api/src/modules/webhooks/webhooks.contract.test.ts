@@ -147,6 +147,36 @@ const push = (extra = {}) => ({
 /** As a GitHub App delivers it. */
 const appPush = (extra = {}) => push({ installation: { id: 9 }, ...extra });
 
+it("deploys nothing when the branch was deleted", async () => {
+  await addApplication();
+  const zeros = "0".repeat(40);
+  const nothing = {
+    status: 200,
+    body: { triggered: false, message: "Branch deleted — nothing to deploy" },
+  };
+  const deleted = push({ deleted: true, after: zeros, head_commit: null });
+  expect(await github("push", deleted)).toEqual(nothing);
+  expect(
+    await post(
+      "gitlab",
+      {
+        object_kind: "push",
+        ref: "refs/heads/main",
+        after: zeros,
+        checkout_sha: null,
+        repository: { git_http_url: REPO },
+      },
+      { "x-gitlab-token": "instance-secret" },
+    ),
+  ).toEqual(nothing);
+  const generic = push({ after: zeros, head_commit: null });
+  expect(await post("generic", generic, { "x-webhook-token": "instance-secret" })).toEqual(nothing);
+  expect(await allDeployments()).toEqual([]);
+  // A new branch comes from zeros instead, and is deployed.
+  await github("push", push({ before: zeros, after: SHA, deleted: false }));
+  expect(await allDeployments()).toHaveLength(1);
+});
+
 describe("a GitHub signature", () => {
   it.each(["org-secret", "personal-secret", "instance-secret"])(
     "may be made with %s",

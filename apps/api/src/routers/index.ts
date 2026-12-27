@@ -1,6 +1,5 @@
 import { router } from "../trpc";
-import { authRouter } from "./auth";
-import { userRouter } from "./user";
+import { apiTokenRouter, authRouter, userRouter } from "../modules/accounts/accounts.module";
 import { taskRouter } from "../modules/tasks/tasks.module";
 import { logsRouter } from "./logs";
 import { configRouter } from "./config";
@@ -16,7 +15,6 @@ import { dashboardRouter } from "./dashboard";
 import { applicationRouter } from "../modules/applications/applications.module";
 import { gameServerRouter } from "../modules/game-servers/game-servers.module";
 import { settingsRouter } from "./settings";
-import { apiTokenRouter } from "./api-token";
 import { notificationRouter } from "./notification";
 import { projectRouter, projectMemberRouter } from "../modules/projects/projects.module";
 

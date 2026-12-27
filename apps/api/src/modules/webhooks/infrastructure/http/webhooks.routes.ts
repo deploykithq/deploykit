@@ -1,6 +1,6 @@
 import { DomainError } from "../../../../shared/domain/errors";
 import { rawBodyOf } from "./json-parser";
-import { anyPush, gitlab } from "./payloads";
+import { anyPush, deletesBranch, gitlab } from "./payloads";
 import { instanceSecret } from "./webhook-secrets";
 
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -72,6 +72,7 @@ export const createWebhookRoutes =
       const body = req.body as any;
       switch (body.object_kind) {
         case "push": {
+          if (deletesBranch(body)) return nothing("Branch deleted — nothing to deploy");
           const push = gitlab.push(body);
           return push ? deployPush.execute(push) : nothing("Missing branch or repo URL");
         }
@@ -88,6 +89,7 @@ export const createWebhookRoutes =
     });
 
     receive("generic", async (req) => {
+      if (deletesBranch(req.body)) return nothing("Branch deleted — nothing to deploy");
       const push = anyPush(req.body);
       return push
         ? deployPush.executeWithToken(push, header(req, "x-webhook-token"))

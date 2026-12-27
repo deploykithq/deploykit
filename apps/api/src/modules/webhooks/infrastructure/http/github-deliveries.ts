@@ -1,6 +1,6 @@
 import { getInstallationByGithubId } from "../../../../services/github-app";
 import { installationFrom } from "../../../github/infrastructure/runtime/github-json";
-import { github } from "./payloads";
+import { deletesBranch, github } from "./payloads";
 
 import type { FollowInstallationsHandler } from "../../../github/application/commands/follow-installations.handler";
 import type { DeployPushHandler } from "../../application/commands/deploy-push.handler";
@@ -25,6 +25,7 @@ export class GithubDeliveries {
   ): Promise<DeliveryResult> {
     switch (event) {
       case "push": {
+        if (deletesBranch(body)) return nothing("Branch deleted — nothing to deploy");
         const push = github.push(body);
         if (!push) return nothing("Missing branch or repo URL");
         return this.deployPush.execute(await this.identify(push, body));

@@ -18,9 +18,9 @@ A self-hosted PaaS (open-source Vercel/Heroku alternative) for deploying applica
 
 - **`index.ts`** — Server entry: Fastify setup, CORS, security headers, rate limiting, tRPC adapter, Socket.IO, webhook routes, worker startup
 - **`trpc.ts`** — tRPC context (db, user, ip, apiToken) and middleware: `publicProcedure`, `protectedProcedure`, `adminProcedure`, `operatorProcedure`, `sessionProcedure`, `adminSessionProcedure`
-- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`) and `webhooks` (`/api/webhooks/*`, no tRPC)
+- **`modules/`** — Business modules in clean architecture, one folder each (see below). The API is being moved here module by module; so far: `projects` (`project.*`, `projectMember.*`), `applications` (`application.*`), `databases` (`database.*`), `compose` (`compose.*`), `game-servers` (`gameServer.*`), `tasks` (`task.*` and its worker), `servers` (`server.*`, `sshKey.*`), `github` (`github.*`), `webhooks` (`/api/webhooks/*`, no tRPC) and `accounts` (`auth.*`, `user.*`, `apiToken.*`)
 - **`shared/`** — What modules share: `DomainError`, the project-role rules, the `ProjectAccess` and `AuditLog` ports, the `Actor`
-- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (auth, template, user, audit, metrics, notification, dashboard, …)
+- **`routers/`** — `index.ts` assembles `appRouter`; the other files are the routers not moved to a module yet (template, audit, metrics, notification, dashboard, …)
 - **`db/schema/`** — Drizzle table definitions with relations
 - **`services/`** — Business logic: build orchestration (Nixpacks/Dockerfile/Buildpacks), Docker operations, SSH, git, log streaming, metrics collection, notifications
 - **`workers/`** — BullMQ workers not moved to a module yet: deploy, compose-deploy, backup, game-backup, and scheduled jobs (metrics, image cleanup, audit cleanup)

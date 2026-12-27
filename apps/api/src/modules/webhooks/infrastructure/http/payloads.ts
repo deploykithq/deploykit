@@ -11,6 +11,13 @@ const UNKNOWN = "unknown";
 
 const branchOf = (body: any): string | undefined => body.ref?.replace("refs/heads/", "");
 
+/**
+ * Whether the push is that a branch was deleted: there is nothing to deploy.
+ * GitHub says so; elsewhere, the branch is left at a commit of all zeros.
+ */
+export const deletesBranch = (body: any): boolean =>
+  body.deleted === true || /^0{40,64}$/.test(body.after ?? "");
+
 const pushOf = (branch: string | undefined, url: string | undefined, commit: Commit) =>
   branch && url ? { repository: { url }, branch, commit } : null;
 
