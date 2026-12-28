@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/deploykithq/deploykit/compare/v0.8.0...v0.8.1) (2026-12-28)
+
+
+### Refactors
+
+* API architecture refactoring ([#38](https://github.com/deploykithq/deploykit/issues/38)) ([902f1e3](https://github.com/deploykithq/deploykit/commit/902f1e3286266bb3341cd6af6e281c2d6ed65a7a))
+
 ## [0.8.0](https://github.com/deploykithq/deploykit/compare/v0.7.4...v0.8.0) (2026-11-13)
 
 
