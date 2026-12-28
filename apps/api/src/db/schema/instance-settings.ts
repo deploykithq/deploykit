@@ -5,7 +5,7 @@ import { users } from "./users";
 /**
  * Instance-wide settings an admin edits at runtime (third-party API keys).
  * `value` is always `encrypt(...)` output; read it through
- * `services/instance-settings.ts`, never directly.
+ * `instance-settings.ts` in `modules/game-servers`, never directly.
  */
 const instanceSettings = pgTable("instance_settings", {
   key: varchar("key", { length: 100 }).primaryKey(),

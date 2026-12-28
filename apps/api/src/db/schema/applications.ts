@@ -107,7 +107,7 @@ const applications = pgTable("applications", {
   // that comment instead of posting a second one
   previewPrCommentId: bigint("preview_pr_comment_id", { mode: "number" }),
   // Maintenance mode: while enabled, a dk-maint-<id> container answers every
-  // domain of the app with a 503 page (services/maintenance.ts)
+  // domain of the app with a 503 page (modules/applications)
   maintenanceEnabled: boolean("maintenance_enabled").default(false).notNull(),
   maintenanceMessage: text("maintenance_message"),
   // Timestamps

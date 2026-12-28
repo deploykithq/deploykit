@@ -63,7 +63,8 @@ fails, edit the title and the check re-runs on its own, no need to push again.
 | Path | Description |
 |------|-------------|
 | `apps/api/src/routers/` | tRPC API endpoints |
-| `apps/api/src/services/` | Business logic |
+| `apps/api/src/modules/` | Business modules in clean architecture (see `CLAUDE.md`) |
+| `apps/api/src/services/` | Business logic not moved to a module yet |
 | `apps/api/src/workers/` | BullMQ background jobs |
 | `apps/api/src/db/schema/` | Drizzle ORM table definitions |
 | `apps/web/src/features/` | React feature modules |

@@ -42,7 +42,7 @@ const composeServices = pgTable("compose_services", {
   /** The Compose file as authored — labels and networks are injected at deploy time. */
   composeFile: text("compose_file").notNull(),
   /**
-   * Encrypted `.env` contents (lib/encryption). Written next to the Compose
+   * Encrypted `.env` contents (`security/encryption.ts`). Written next to the Compose
    * file at deploy time so Compose interpolates `${VAR}` from it.
    */
   envVars: text("env_vars"),

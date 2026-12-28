@@ -22,7 +22,7 @@ import { githubInstallations } from "./github-installations";
  * is also why the base URLs are columns and not constants.
  *
  * privateKey, webhookSecret and clientSecret hold AES-256-GCM blobs
- * (lib/encryption.ts). The private key is the most sensitive secret in the
+ * (`security/encryption.ts`). The private key is the most sensitive secret in the
  * system: it can mint a token for every repository the App is installed on.
  */
 const githubApps = pgTable(

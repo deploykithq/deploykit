@@ -1,26 +1,22 @@
-import { router } from "../trpc";
-import { authRouter } from "./auth";
-import { userRouter } from "./user";
-import { taskRouter } from "./task";
-import { logsRouter } from "./logs";
-import { configRouter } from "./config";
-import { auditRouter } from "./audit";
-import { githubRouter } from "./github";
-import { serverRouter } from "./server";
-import { sshKeyRouter } from "./ssh-key";
-import { statusRouter } from "./status";
-import { composeRouter } from "./compose";
-import { projectRouter } from "./project";
-import { metricsRouter } from "./metrics";
-import { templateRouter } from "./template";
-import { databaseRouter } from "./database";
-import { dashboardRouter } from "./dashboard";
-import { applicationRouter } from "./application";
-import { gameServerRouter } from "./game-server";
-import { settingsRouter } from "./settings";
-import { apiTokenRouter } from "./api-token";
-import { notificationRouter } from "./notification";
-import { projectMemberRouter } from "./project-member";
+import { router } from "@/trpc";
+import { configRouter } from "@/modules/config/config.module";
+import {
+  auditRouter,
+  dashboardRouter,
+  logsRouter,
+  metricsRouter,
+  statusRouter,
+} from "@/modules/monitoring/monitoring.module";
+import { notificationRouter } from "@/modules/notifications/notifications.module";
+import { apiTokenRouter, authRouter, userRouter } from "@/modules/accounts/accounts.module";
+import { taskRouter } from "@/modules/tasks/tasks.module";
+import { githubRouter } from "@/modules/github/github.module";
+import { serverRouter, sshKeyRouter } from "@/modules/servers/servers.module";
+import { composeRouter, templateRouter } from "@/modules/compose/compose.module";
+import { databaseRouter } from "@/modules/databases/databases.module";
+import { applicationRouter } from "@/modules/applications/applications.module";
+import { gameServerRouter, settingsRouter } from "@/modules/game-servers/game-servers.module";
+import { projectRouter, projectMemberRouter } from "@/modules/projects/projects.module";
 
 export const appRouter = router({
   auth: authRouter,

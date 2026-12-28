@@ -7,6 +7,13 @@
     "declarationMap": false,
     "paths": {
       "@/*": ["./src/*"],
+      // The type of the API's router comes from its source, where `@/` is
+      // `apps/api/src`. Only types: Vite knows nothing of these.
+      "@/db/*": ["../api/src/db/*"],
+      "@/modules/*": ["../api/src/modules/*"],
+      "@/routers/*": ["../api/src/routers/*"],
+      "@/shared/*": ["../api/src/shared/*"],
+      "@/trpc": ["../api/src/trpc"],
       "@shared/*": ["./src/shared/*"],
       "@lib/*": ["./src/lib/*"],
       "@layout/*": ["./src/features/layout/*"],

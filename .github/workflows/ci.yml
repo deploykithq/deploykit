@@ -32,5 +32,8 @@ jobs:
       - name: Type check
         run: pnpm lint
 
+      - name: Test
+        run: pnpm --filter @deploykit/api test
+
       - name: Build
         run: pnpm build

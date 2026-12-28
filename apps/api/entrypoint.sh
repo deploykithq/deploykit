@@ -34,4 +34,5 @@ fi
 
 echo "Starting API server..."
 cd /app
-exec tsx apps/api/src/index.ts
+# tsx looks for the `@/` alias in the tsconfig of the current directory.
+exec tsx --tsconfig apps/api/tsconfig.json apps/api/src/index.ts
