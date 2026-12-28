@@ -1,8 +1,12 @@
+<p align="center">
+  <a href="https://deploykit.es"><img src=".github/images/logo.svg" alt="DeployKit" width="260" /></a>
+</p>
+
 <h1 align="center">Your own cloud, one <code>git push</code> away.</h1>
 
 <p align="center">
-  Deploy apps, databases and Docker Compose stacks on your own servers —<br>
-  auto-builds, SSL, real-time logs, backups and previews. MIT licensed, zero vendor lock-in.
+  Open-source, self-hosted PaaS: an alternative to Vercel, Heroku and Netlify on your own servers.<br>
+  Deploy apps, databases, Docker Compose stacks and game servers, with SSL, previews, logs and backups.
 </p>
 
 <p align="center">
@@ -13,17 +17,88 @@
 </p>
 
 <p align="center">
+  <a href="https://deploykit.es">Website</a> &middot;
+  <a href="https://deploykit.es/docs">Docs</a> &middot;
   <a href="#installation">Installation</a> &middot;
-  <a href="#why-deploykit">Why DeployKit</a> &middot;
   <a href="#features">Features</a> &middot;
-  <a href="#development">Development</a> &middot;
-  <a href="#configuration">Configuration</a> &middot;
-  <a href="#license">License</a>
+  <a href="https://github.com/deploykithq/deploykit/discussions">Discussions</a> &middot;
+  <a href="#contributing">Contributing</a>
 </p>
 
----
+<p align="center">
+  <img src=".github/images/dashboard.webp" alt="DeployKit dashboard with running applications, databases, recent deployments and activity" width="900" />
+</p>
 
-https://github.com/user-attachments/assets/5570d7f3-c9fd-4012-a8d1-f227df413fdd
+## Quick start
+
+On a Linux VPS with Node.js >= 20 and a domain pointing to it:
+
+```bash
+sudo npx @deploykit/cli install --domain deploy.example.com --email you@example.com
+```
+
+Open your domain, sign in, connect a repository and push. The [quickstart](https://deploykit.es/docs/quickstart) takes you to your first deployed app.
+
+## Why DeployKit
+
+- **Plain Docker underneath.** No Swarm, no Kubernetes: just Docker, Compose and Traefik. Uninstall DeployKit and your containers keep running.
+- **Runs on a small VPS.** 1 vCPU and 1 GB of RAM are enough to start. Add more servers over SSH later.
+- **Failed deploys roll themselves back.** If the new version does not start, or fails a required health check, DeployKit goes back to the previous image.
+- **Operations included.** Metrics history, alerts, searchable logs, scheduled tasks, vulnerability scanning and a public status page.
+- **Built for teams.** Admin, Operator and Viewer roles with per-project overrides, secrets hidden from anyone who should not see them, and an audit log.
+- **Your instance as a YAML file.** Export projects, apps, databases and stacks, keep the file in Git, and import it on a fresh server.
+- **Game servers next to your apps.** Minecraft, Valheim, CS2, Terraria and more, with mods, a live console and world backups.
+
+DeployKit is pre-1.0 and younger than Coolify, Dokploy or CapRover. An app runs on one server, with no clustering. The [full comparison](https://deploykit.es/blog/deploykit-vs-coolify-vs-dokploy-vs-caprover) says where each one fits better, and where DeployKit is behind.
+
+## Screenshots
+
+| Monitoring | One-click templates |
+|---|---|
+| <img src=".github/images/monitoring.webp" alt="CPU, memory, disk and network history of an application" /> | <img src=".github/images/templates.webp" alt="Template catalogue with Gitea, Grafana, Metabase and others" /> |
+
+<p align="center">
+  <img src=".github/images/game-servers.webp" alt="Game server catalogue with Counter-Strike 2, Eco, Minecraft and Project Zomboid" width="460" />
+</p>
+
+<p align="center"><sub>Screenshots show sample data.</sub></p>
+
+## Features
+
+**Deploy**
+- From GitHub, GitLab, any Git repository or a Docker image, with [Nixpacks, a Dockerfile or Cloud Native Buildpacks](https://deploykit.es/docs/applications)
+- Automatic deploys on push, and [preview environments](https://deploykit.es/docs/preview-deployments) for pull and merge requests
+- [GitHub App](https://deploykit.es/docs/github-app): private repositories without personal tokens, and commit statuses
+- [Custom domains](https://deploykit.es/docs/domains) with automatic Let's Encrypt certificates
+- One-click rollbacks, replicas, autoscaling by CPU or memory, and maintenance mode
+- [Remote servers](https://deploykit.es/docs/servers) over SSH
+
+**Data and stacks**
+- One-click [PostgreSQL, MySQL, MariaDB, MongoDB and Redis](https://deploykit.es/docs/databases), with scheduled backups and restore
+- Whole [Docker Compose stacks](https://deploykit.es/docs/templates), with routing, logs and metrics per service
+- Templates from a [community catalogue](https://github.com/deploykithq/deploykit-templates): n8n, Grafana, Gitea, Umami, Vaultwarden, Uptime Kuma and more
+- Environment variables encrypted at rest with AES-256-GCM
+
+**Operate**
+- Live and historical [CPU, memory, disk and network metrics](https://deploykit.es/docs/monitoring), with alert rules
+- Real-time build, deploy and container logs, and a web terminal
+- [Scheduled tasks](https://deploykit.es/docs/scheduled-tasks) and one-off commands in isolated containers
+- Optional Trivy scan of every image built on the local server
+- Public [status pages](https://deploykit.es/docs/status-pages)
+- [Notifications](https://deploykit.es/docs/notifications) to Discord, Slack, Telegram, email or a webhook
+
+**Govern**
+- [Global and per-project roles](https://deploykit.es/docs/users-rbac), and an [audit log](https://deploykit.es/docs/audit-logs)
+- [Export and import](https://deploykit.es/docs/export-import) of the whole instance as YAML
+- API tokens for scripts and AI agents, read-only or read and write
+
+**Game servers** ([docs](https://deploykit.es/docs/game-servers))
+- Minecraft: Java Edition, Terraria, tModLoader, Valheim, Counter-Strike 2, Project Zomboid and Eco
+- Mods from Modrinth, CurseForge and the Steam Workshop, depending on the game
+- Settings form, file manager and world backups, and a live console where the game has one
+- They run on the local server only, in a network isolated from your apps
+
+---
 
 ## Installation
 
@@ -61,6 +136,9 @@ The CLI will:
 
 **Requirements:** Linux VPS with 1 vCPU, 1 GB RAM, 10 GB disk, Node.js >= 20, and ports 80/443 open.
 
+<details>
+<summary><b>Update, logs, restart and uninstall</b></summary>
+
 ### Update
 
 ```bash
@@ -92,47 +170,34 @@ sudo deploykit uninstall --yes --delete-data  # also wipe Postgres/Redis volumes
 
 User-deployed containers are not affected by uninstall.
 
----
-
-## Why DeployKit
-
-- **Runs on a $5 VPS.** 1 vCPU and 1 GB of RAM are enough to host the panel and your apps on the same box — or add more servers over SSH later.
-- **Access control built for teams.** Global Admin / Operator / Viewer roles plus per-project roles, secrets hidden from anyone who shouldn't see them, and every action in the audit log.
-- **Your whole instance as a YAML file.** Export projects, apps, databases and stacks, keep the file in Git, and import it on a fresh server.
-- **First-class GitHub App.** Register one for your instance in a couple of clicks: private repos without personal tokens, commit statuses on every deploy, and preview environments for pull requests.
-- **More than containers.** Compose stacks, one-click templates, cron jobs and one-off commands, autoscaling, vulnerability scanning and a public status page ship in the box.
-- **No lock-in.** It's plain Docker, Compose and Traefik underneath. Uninstall DeployKit and your containers keep running.
+</details>
 
 ---
 
-## Features
+## How It Works
 
-| Feature | Description |
-|---------|-------------|
-| **App Deployments** | Deploy from GitHub, GitLab, any Git repo, or Docker images |
-| **Auto-Build** | Nixpacks (auto-detect), Dockerfile, or Cloud Native Buildpacks |
-| **Databases** | One-click PostgreSQL, MongoDB, Redis, MySQL, MariaDB |
-| **Auto-Deploy** | GitHub/GitLab webhooks trigger deploys on push |
-| **Preview Deployments** | Automatic PR/MR preview environments with subdomain routing |
-| **Environment Variables** | Managed in the UI, encrypted at rest with AES-256-GCM |
-| **Custom Domains** | Automatic SSL certificates via Let's Encrypt + Traefik |
-| **Real-Time Logs** | Build, deploy, and container logs streamed via Socket.IO |
-| **Monitoring** | CPU, memory, and network stats per container |
-| **Automated Backups** | Database backups with configurable retention and restore |
-| **Multi-Project** | Organize services into logical projects |
-| **Role-Based Access** | Admin, Operator, and Viewer roles with project-level overrides |
-| **Remote Servers** | Deploy to remote servers via SSH |
-| **Rollbacks** | One-click rollback to any previous deployment |
-| **Audit Logs** | Full action history with automatic retention cleanup |
-| **Notifications** | Discord, Slack, Telegram, Email, and Webhook channels |
-| **Docker Compose Stacks** | Deploy a whole `docker-compose.yml` as a unit, with routing, logs and metrics per service |
-| **One-Click Templates** | Ready-to-deploy stacks from the [community catalogue](https://github.com/deploykithq/deploykit-templates), with secrets generated per install |
-| **GitHub App** | Private repos without personal tokens, commit statuses and PR previews |
-| **Scheduled Tasks** | Cron jobs and one-off commands (migrations, scripts) in isolated containers |
-| **Vulnerability Scanning** | Optional Trivy scan of every built image, without ever blocking a deploy |
-| **Config Export/Import** | Move an entire instance between servers as a single YAML file |
-| **Autoscaling** | Automatically scale replicas by average CPU/memory load |
-| **Status Page** | Publish a public, no-login status page showing the live state and uptime of selected applications |
+```
+Push to GitHub/GitLab
+        │
+        ▼
+  Webhook received ──▶ Verify signature ──▶ Match app by repo + branch
+        │
+        ▼
+  Queue deploy job (BullMQ/Redis)
+        │
+        ▼
+  Deploy Worker
+   ├── git clone --depth 1
+   ├── Detect build strategy (Nixpacks / Dockerfile / Buildpacks)
+   ├── docker build ──▶ tag as deploykit/{name}:{commit}
+   ├── Stop previous container
+   ├── Start new container with env vars + Traefik labels
+   ├── Run health check (HTTP/TCP)
+   └── Update status ──▶ Socket.IO ──▶ Dashboard refreshes
+        │
+        ▼
+  App live at https://your-domain.com (auto-SSL)
+```
 
 ---
 
@@ -177,10 +242,6 @@ cp .env.production .env
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-> **Upgrading an existing install:** Redis now requires a password. Add
-> `REDIS_PASSWORD=$(openssl rand -hex 32)` to `.env` before `up` — Compose
-> refuses to start without it.
-
 ---
 
 ## Tech Stack
@@ -218,30 +279,16 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 ---
 
-## How It Works
+## Contributing
 
-```
-Push to GitHub/GitLab
-        │
-        ▼
-  Webhook received ──▶ Verify signature ──▶ Match app by repo + branch
-        │
-        ▼
-  Queue deploy job (BullMQ/Redis)
-        │
-        ▼
-  Deploy Worker
-   ├── git clone --depth 1
-   ├── Detect build strategy (Nixpacks / Dockerfile / Buildpacks)
-   ├── docker build ──▶ tag as deploykit/{name}:{commit}
-   ├── Stop previous container
-   ├── Start new container with env vars + Traefik labels
-   ├── Run health check (HTTP/TCP)
-   └── Update status ──▶ Socket.IO ──▶ Dashboard refreshes
-        │
-        ▼
-  App live at https://your-domain.com (auto-SSL)
-```
+Bug reports, ideas and pull requests are welcome.
+
+- **Add a template.** It is the easiest first contribution: a `docker-compose.yml` and a `template.json` in [deploykit-templates](https://github.com/deploykithq/deploykit-templates/blob/master/CONTRIBUTING.md). Once merged, it reaches every install without a new release.
+- **Work on DeployKit.** Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [open issues](https://github.com/deploykithq/deploykit/issues).
+- **Ask or suggest something** in [Discussions](https://github.com/deploykithq/deploykit/discussions).
+- **Found a vulnerability?** Follow [SECURITY.md](SECURITY.md), not a public issue.
+
+If DeployKit is useful to you, a star helps other people find it.
 
 ---
 
