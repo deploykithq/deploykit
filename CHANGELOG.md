@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/deploykithq/deploykit/compare/v0.8.1...v0.8.2) (2026-12-28)
+
+
+### Documentation
+
+* update README ([b6346de](https://github.com/deploykithq/deploykit/commit/b6346debe119bc9522cc52ef01f722bbb9b286de))
+
 ## [0.8.1](https://github.com/deploykithq/deploykit/compare/v0.8.0...v0.8.1) (2026-12-28)
 
 
